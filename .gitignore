@@ -24,6 +24,7 @@ htmlcov/
 # Local runtime files
 *.log
 /work/
+/runtime/
 
 # Editor and OS files
 .idea/
