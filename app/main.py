@@ -9,7 +9,7 @@ import sys
 import time
 
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -66,7 +66,7 @@ def publish(body: dict):
 
 
 @app.get("/api/recommend")
-def recommend(user_id: str, k: int = 10):
+def recommend(user_id: str, k: int = Query(default=10, ge=1, le=100)):
     """给指定用户返回 Top-K 推荐, 并附可核验的理由。"""
     if user_id not in {u["user_id"] for u in DATA["users"]}:
         raise HTTPException(404, "user not found")
@@ -76,7 +76,8 @@ def recommend(user_id: str, k: int = 10):
     i = int(user_id[1:]) - 1
     S = ENGINE["rec"].score(R)
     # 过滤掉该用户已经交互过的内容, 只保留未读候选
-    cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] > 0][:k]
+    # Stable descending order gives tied scores a reproducible item order.
+    cand = [j for j in np.argsort(-S[i], kind="stable") if R[i, j] == 0][:k]
     items = {it["item_id"]: it for it in DATA["items"]}
     out = []
     for j in cand:

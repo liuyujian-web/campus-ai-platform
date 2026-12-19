@@ -103,7 +103,7 @@ class BaselineSmokeTests(unittest.TestCase):
         self.assertEqual(status, 404)
 
     def test_recommendation_response(self):
-        status, items = self.request("/api/recommend?user_id=u0002&k=10")
+        status, items = self.request("/api/recommend?user_id=u0100&k=10")
         self.assertEqual(status, 200)
         self.assertEqual(len(items), 10)
         self.assertEqual(len({item["item_id"] for item in items}), 10)
@@ -148,14 +148,43 @@ class BaselineSmokeTests(unittest.TestCase):
         self.assertEqual(rows[0]["text"], text)
         self.assertEqual(rows[0]["label"], "ad")
 
-    @unittest.expectedFailure
-    def test_known_issue_recommendations_should_be_unread(self):
+    def test_recommendations_should_be_unread(self):
         with (ROOT / "data" / "interactions.csv").open(encoding="utf-8", newline="") as stream:
             seen = {row["item_id"] for row in csv.DictReader(stream)
-                    if row["user_id"] == "u0002"}
-        _, items = self.request("/api/recommend?user_id=u0002&k=10")
+                    if row["user_id"] == "u0100"}
+        _, items = self.request("/api/recommend?user_id=u0100&k=10")
         self.assertTrue(items)
         self.assertFalse({item["item_id"] for item in items} & seen)
+
+    def test_recommendation_limit_validation(self):
+        for k in ("0", "-1", "101", "abc"):
+            with self.subTest(k=k):
+                status, _ = self.request(f"/api/recommend?user_id=u0100&k={k}")
+                self.assertEqual(status, 422)
+
+    def test_recommendation_candidate_exhaustion(self):
+        with (ROOT / "data" / "interactions.csv").open(encoding="utf-8", newline="") as stream:
+            seen = {row["item_id"] for row in csv.DictReader(stream)
+                    if row["user_id"] == "u0100"}
+        status, items = self.request("/api/recommend?user_id=u0100&k=100")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(items), 60 - len(seen))
+        self.assertFalse({item["item_id"] for item in items} & seen)
+
+    def test_recommendations_for_user_without_candidates(self):
+        with (ROOT / "data" / "interactions.csv").open(encoding="utf-8", newline="") as stream:
+            seen = {row["item_id"] for row in csv.DictReader(stream)
+                    if row["user_id"] == "u0001"}
+        self.assertEqual(len(seen), 60)
+        status, items = self.request("/api/recommend?user_id=u0001&k=10")
+        self.assertEqual(status, 200)
+        self.assertEqual(items, [])
+
+    def test_cold_user_has_deterministic_tie_order(self):
+        status, items = self.request("/api/recommend?user_id=u0320&k=10")
+        self.assertEqual(status, 200)
+        self.assertEqual([item["item_id"] for item in items],
+                         [f"i{index:04d}" for index in range(1, 11)])
 
     @unittest.expectedFailure
     def test_known_issue_published_content_should_enter_pool(self):
