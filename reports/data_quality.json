@@ -1,0 +1,67 @@
+{
+  "issues": [
+    {
+      "code": "weekend_mismatch",
+      "column": "is_weekend",
+      "count": 2110,
+      "message": "Weekend flag differs from the calendar date; generator needs correction.",
+      "sample_rows": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "severity": "warning",
+      "table": "context"
+    }
+  ],
+  "notes": [
+    "is_noise is a synthetic marker, not an invalid-data verdict.",
+    "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+    "Repeated text templates are counted, not automatically removed or treated as invalid."
+  ],
+  "ok": true,
+  "schema_version": 1,
+  "statistics": {
+    "duplicate_text_rows": 779,
+    "items_without_interactions": 0,
+    "label_counts": {
+      "abuse": 170,
+      "ad": 190,
+      "normal": 400,
+      "privacy": 140
+    },
+    "label_source_counts": {
+      "groupA": 824,
+      "groupB": 76
+    },
+    "noise_marked_interactions": 264,
+    "users_without_interactions": 1
+  },
+  "status": "warn",
+  "summary": {
+    "error_count": 0,
+    "warning_count": 2110
+  },
+  "tables": {
+    "context": {
+      "rows": 5290
+    },
+    "interactions": {
+      "rows": 5290
+    },
+    "items": {
+      "rows": 60
+    },
+    "social": {
+      "rows": 971
+    },
+    "texts": {
+      "rows": 900
+    },
+    "users": {
+      "rows": 320
+    }
+  }
+}

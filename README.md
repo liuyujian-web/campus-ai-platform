@@ -34,6 +34,7 @@ export LLM_BACKEND=zhipu LLM_API_KEY=sk-xxx
 
 ```bash
 python scripts/gen_data.py                 # 生成 D1/D2/D3 数据集到 data/
+python scripts/check_data.py               # 只读检查；错误返回非零退出码
 python ml/train.py --all                   # 跑全部基线, 结果写入 reports/
 python app/main.py                         # 打开 http://127.0.0.1:8000
 ```
@@ -42,6 +43,7 @@ python app/main.py                         # 打开 http://127.0.0.1:8000
 
 ```
 ml/data.py          数据加载、矩阵构建、切分
+ml/quality.py       六张 CSV 的只读质量检查与统计
 ml/supervised.py    逻辑回归 / KNN / 高斯朴素贝叶斯 / CART 决策树
 ml/cluster.py       K-Means 与轮廓系数
 ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启动指标
@@ -50,6 +52,7 @@ ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
 app/static/         前端页面
 scripts/gen_data.py 数据生成
+scripts/check_data.py 数据检查命令行入口
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -87,3 +90,37 @@ python -m venv .venv
 - 当前为本机、单进程教学演示，用户编号不是身份认证；缓存失效只协调本进程，
   不应作为公网服务或多进程生产部署。真实鉴权、审核失败策略与性能优化仍待后续实现。
 - 约 40 次真实提交的阶段安排见 [开发计划](docs/开发计划.md)，包含首次基线提交。
+
+## 6. 数据质量检查
+
+在项目根目录执行；不需要模型、网络或额外依赖：
+
+```powershell
+./.venv/Scripts/python.exe scripts/check_data.py --data-dir data --output reports/data_quality.json
+```
+
+省略 `--output` 时只向终端输出 JSON。退出码：0 表示无错误（可能仍有警告），
+1 表示数据有错误，2 表示参数或报告写入失败。`status` 区分 `pass`、`warn`、`fail`；
+警告不会阻止后续实验，但不代表字段语义已正确。报告不得写入源数据目录，
+也不得通过链接覆盖源 CSV；检查器不会清洗或改写任何输入文件。
+
+- 检查 UTF-8/CSV 可读性、必需列、重复列、行宽、空值、唯一编号和外键。
+  额外列仅警告；训练必需表不能为空，社交边允许为空，未交互用户/内容合法。
+- 核对当前合成数据的类别、标签、设备和动作词表，以及整数范围和有限社交权重。
+  年龄范围为 1–120，分组和创建偏移非负，注册日为正，小时为 0–23，
+  停留时长非负，二值标记为 0/1，社交权重为 (0, 1]；不硬编码样本规模。
+- 依现有矩阵构建约定，用户/内容编号须从 u0001/i0001 连续编号；
+  交互用户-内容对不可重复，无向社交边不允许反向重复或自环。
+- 交互时间须为有效的 YYYY-MM-DD HH:MM:SS，小时须与时间一致；
+  context 与 interactions 必须等长且用户、内容、小时、设备逐行对应。
+- 按实际日期核对周末标记。目前基线有 2,110 条不一致，归为已知语义警告，
+  生成器仍使用小时判断周末，修正属于后续情境特征任务，本次不改动原始 CSV。
+- 统计合成噪声标记、冷启动实体、标签来源分布与重复文本，不自动去重，
+  不把合成噪声等同于无效记录。label_source 不是同一文本的两份独立标注，
+  不能据此报告双人标注一致性。
+
+检查结果见 `reports/data_quality.json`；当前无格式/关联错误，但保留上述周末警告。
+问题按类型汇总精确出现次数，每类最多保留 5 个示例记录号（表头为 1，
+带换行的引号字段仍算一条记录），不输出原始文本；结构损坏的表跳过依赖它的检查。
+相同输入产生相同 JSON，不包含当前时间或机器绝对路径。计数是问题出现次数，
+同一记录存在多种问题时可被分别计数；检查通过不等同于模型质量或标注正确性认证。
