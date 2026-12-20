@@ -5,9 +5,9 @@
 产物:
   users.csv         用户属性(含院系/社团归属、设备)
   items.csv         内容属性
-  interactions.csv  交互日志 D1(含 5% 误点噪声 is_noise)
+  interactions.csv  交互日志 D1(约 5% 随机 is_noise 标记，未实际扰动交互)
   social.csv        社交关系 D3
-  texts.csv         群消息语料 D2(4 类标签, 含 8% 标注噪声)
+  texts.csv         群消息语料 D2(4 类标签，以 8% 概率替换文本模板但保留标签)
   context.csv       情境特征(与 interactions 对齐)
 
 设计要点: 文本用「共享话题 + 类别意图」拼接, 制造类间词汇重叠,
@@ -52,7 +52,10 @@ def gen_social(rng, users):
 
 
 def gen_interactions(rng, users, items, social, n_pos=6400):
-    """按 群偏好 + 社交影响 生成交互, 用户活跃度服从长尾, 并注入 5% 误点噪声。"""
+    """按群偏好与社交影响生成长尾交互，再随机标记 floor(N * 0.05) 行。
+
+    is_noise 不改变用户、内容或其他交互字段，不能视为已知真实误点。
+    """
     pref = {0: ["课程资料", "讲座信息"], 1: ["社团活动", "讲座信息"],
             2: ["二手交易", "失物招领"], 3: ["失物招领", "二手交易"]}
     friends = {}
@@ -94,7 +97,8 @@ def gen_texts(rng, n=900):
     """4 类群消息: normal / ad / abuse / privacy。
 
     每条 = 共享话题 + 类别意图, 类间存在词汇重叠;
-    其中 8% 由第二标注组给出, 含标注噪声, 用于讨论标注一致性。
+    以 8% 概率改用另一类别的正文模板，但仍保留原标签，并标记 groupB。
+    这是合成的正文/标签错配机制，不是同一文本的双人独立标注。
     """
     tpl = {
         "normal": ["{t}，有人一起吗", "求问{t}怎么安排", "{t}体验不错，分享给大家",
@@ -115,7 +119,7 @@ def gen_texts(rng, n=900):
             idx += 1
             text = rng.choice(tpl[label]).format(t=rng.choice(TOPICS))
             src = "groupA"
-            if rng.random() < 0.08:  # 第二标注组, 8% 与 A 组不一致
+            if rng.random() < 0.08:  # 替换模板；不修改 label，不生成第二份标注
                 other = rng.choice([x for x in tpl if x != label])
                 text = rng.choice(tpl[other]).format(t=rng.choice(TOPICS))
                 src = "groupB"

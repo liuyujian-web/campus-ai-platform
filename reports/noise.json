@@ -1,0 +1,460 @@
+{
+  "analysis": {
+    "interactions": {
+      "by_action": {
+        "click": {
+          "marked": 200,
+          "marked_rate": 0.05016302984700276,
+          "rows": 3987,
+          "unmarked": 3787
+        },
+        "collect": {
+          "marked": 64,
+          "marked_rate": 0.04911742133537989,
+          "rows": 1303,
+          "unmarked": 1239
+        }
+      },
+      "by_category": {
+        "二手交易": {
+          "marked": 57,
+          "marked_rate": 0.0479394449116905,
+          "rows": 1189,
+          "unmarked": 1132
+        },
+        "失物招领": {
+          "marked": 63,
+          "marked_rate": 0.05185185185185185,
+          "rows": 1215,
+          "unmarked": 1152
+        },
+        "社团活动": {
+          "marked": 45,
+          "marked_rate": 0.054878048780487805,
+          "rows": 820,
+          "unmarked": 775
+        },
+        "讲座信息": {
+          "marked": 53,
+          "marked_rate": 0.04358552631578947,
+          "rows": 1216,
+          "unmarked": 1163
+        },
+        "课程资料": {
+          "marked": 46,
+          "marked_rate": 0.05411764705882353,
+          "rows": 850,
+          "unmarked": 804
+        }
+      },
+      "by_device": {
+        "android": {
+          "marked": 78,
+          "marked_rate": 0.05397923875432526,
+          "rows": 1445,
+          "unmarked": 1367
+        },
+        "ios": {
+          "marked": 89,
+          "marked_rate": 0.049471928849360754,
+          "rows": 1799,
+          "unmarked": 1710
+        },
+        "web": {
+          "marked": 97,
+          "marked_rate": 0.04740957966764418,
+          "rows": 2046,
+          "unmarked": 1949
+        }
+      },
+      "by_hour": {
+        "00": {
+          "marked": 13,
+          "marked_rate": 0.05726872246696035,
+          "rows": 227,
+          "unmarked": 214
+        },
+        "01": {
+          "marked": 17,
+          "marked_rate": 0.07203389830508475,
+          "rows": 236,
+          "unmarked": 219
+        },
+        "02": {
+          "marked": 8,
+          "marked_rate": 0.0380952380952381,
+          "rows": 210,
+          "unmarked": 202
+        },
+        "03": {
+          "marked": 10,
+          "marked_rate": 0.045454545454545456,
+          "rows": 220,
+          "unmarked": 210
+        },
+        "04": {
+          "marked": 16,
+          "marked_rate": 0.0761904761904762,
+          "rows": 210,
+          "unmarked": 194
+        },
+        "05": {
+          "marked": 7,
+          "marked_rate": 0.03271028037383177,
+          "rows": 214,
+          "unmarked": 207
+        },
+        "06": {
+          "marked": 15,
+          "marked_rate": 0.0684931506849315,
+          "rows": 219,
+          "unmarked": 204
+        },
+        "07": {
+          "marked": 8,
+          "marked_rate": 0.036036036036036036,
+          "rows": 222,
+          "unmarked": 214
+        },
+        "08": {
+          "marked": 14,
+          "marked_rate": 0.0748663101604278,
+          "rows": 187,
+          "unmarked": 173
+        },
+        "09": {
+          "marked": 8,
+          "marked_rate": 0.03587443946188341,
+          "rows": 223,
+          "unmarked": 215
+        },
+        "10": {
+          "marked": 11,
+          "marked_rate": 0.04888888888888889,
+          "rows": 225,
+          "unmarked": 214
+        },
+        "11": {
+          "marked": 11,
+          "marked_rate": 0.0514018691588785,
+          "rows": 214,
+          "unmarked": 203
+        },
+        "12": {
+          "marked": 15,
+          "marked_rate": 0.06493506493506493,
+          "rows": 231,
+          "unmarked": 216
+        },
+        "13": {
+          "marked": 14,
+          "marked_rate": 0.06278026905829596,
+          "rows": 223,
+          "unmarked": 209
+        },
+        "14": {
+          "marked": 9,
+          "marked_rate": 0.03614457831325301,
+          "rows": 249,
+          "unmarked": 240
+        },
+        "15": {
+          "marked": 10,
+          "marked_rate": 0.044444444444444446,
+          "rows": 225,
+          "unmarked": 215
+        },
+        "16": {
+          "marked": 8,
+          "marked_rate": 0.03902439024390244,
+          "rows": 205,
+          "unmarked": 197
+        },
+        "17": {
+          "marked": 13,
+          "marked_rate": 0.059907834101382486,
+          "rows": 217,
+          "unmarked": 204
+        },
+        "18": {
+          "marked": 15,
+          "marked_rate": 0.06756756756756757,
+          "rows": 222,
+          "unmarked": 207
+        },
+        "19": {
+          "marked": 11,
+          "marked_rate": 0.05116279069767442,
+          "rows": 215,
+          "unmarked": 204
+        },
+        "20": {
+          "marked": 6,
+          "marked_rate": 0.027149321266968326,
+          "rows": 221,
+          "unmarked": 215
+        },
+        "21": {
+          "marked": 10,
+          "marked_rate": 0.04672897196261682,
+          "rows": 214,
+          "unmarked": 204
+        },
+        "22": {
+          "marked": 8,
+          "marked_rate": 0.03619909502262444,
+          "rows": 221,
+          "unmarked": 213
+        },
+        "23": {
+          "marked": 7,
+          "marked_rate": 0.029166666666666667,
+          "rows": 240,
+          "unmarked": 233
+        }
+      },
+      "cohorts": {
+        "all": {
+          "active_items": 60,
+          "active_users": 319,
+          "dwell_sec": {
+            "max": 300,
+            "mean": 153.36616257088846,
+            "median": 154.0,
+            "min": 5
+          },
+          "items_without_interactions": 0,
+          "rows": 5290,
+          "users_without_interactions": 1
+        },
+        "marked": {
+          "active_items": 60,
+          "active_users": 148,
+          "dwell_sec": {
+            "max": 299,
+            "mean": 159.9469696969697,
+            "median": 166.5,
+            "min": 6
+          },
+          "items_without_interactions": 0,
+          "rows": 264,
+          "users_without_interactions": 172
+        },
+        "unmarked": {
+          "active_items": 60,
+          "active_users": 319,
+          "dwell_sec": {
+            "max": 300,
+            "mean": 153.02049343414245,
+            "median": 153.0,
+            "min": 5
+          },
+          "items_without_interactions": 0,
+          "rows": 5026,
+          "users_without_interactions": 1
+        }
+      },
+      "hypothetical_drop_marked": {
+        "new_items_without_interactions": 0,
+        "new_users_without_interactions": 0,
+        "removed_rows": 264,
+        "retained_rate": 0.950094517958412
+      },
+      "marked_rate": 0.0499054820415879
+    },
+    "texts": {
+      "by_source": {
+        "groupA": {
+          "label_counts": {
+            "abuse": 153,
+            "ad": 173,
+            "normal": 369,
+            "privacy": 129
+          },
+          "rows": 824,
+          "share": 0.9155555555555556
+        },
+        "groupB": {
+          "label_counts": {
+            "abuse": 17,
+            "ad": 17,
+            "normal": 31,
+            "privacy": 11
+          },
+          "rows": 76,
+          "share": 0.08444444444444445
+        }
+      },
+      "exact_duplicates": {
+        "conflict_examples": [
+          {
+            "label_counts": {
+              "normal": 11,
+              "privacy": 1
+            },
+            "rows": 12,
+            "text_ids": [
+              "t0002",
+              "t0012",
+              "t0017",
+              "t0020",
+              "t0068"
+            ]
+          },
+          {
+            "label_counts": {
+              "abuse": 1,
+              "ad": 34,
+              "normal": 3
+            },
+            "rows": 38,
+            "text_ids": [
+              "t0005",
+              "t0328",
+              "t0400",
+              "t0402",
+              "t0405"
+            ]
+          },
+          {
+            "label_counts": {
+              "ad": 1,
+              "normal": 12
+            },
+            "rows": 13,
+            "text_ids": [
+              "t0006",
+              "t0029",
+              "t0143",
+              "t0160",
+              "t0192"
+            ]
+          },
+          {
+            "label_counts": {
+              "abuse": 2,
+              "normal": 12
+            },
+            "rows": 14,
+            "text_ids": [
+              "t0016",
+              "t0072",
+              "t0099",
+              "t0125",
+              "t0134"
+            ]
+          },
+          {
+            "label_counts": {
+              "abuse": 5,
+              "normal": 1
+            },
+            "rows": 6,
+            "text_ids": [
+              "t0018",
+              "t0611",
+              "t0681",
+              "t0698",
+              "t0700"
+            ]
+          }
+        ],
+        "conflicting_groups": 49,
+        "duplicate_rows_beyond_first": 779,
+        "minimum_disagreement_rate": 0.08444444444444445,
+        "minimum_disagreements_with_one_label_per_exact_text": 76,
+        "repeated_groups": 116,
+        "rows_in_conflicting_groups": 408,
+        "unique_texts": 121
+      },
+      "rows": 900
+    }
+  },
+  "input_sha256": {
+    "context.csv": "67708ff7f4120ab428987fe3d02fad854794716631f2e0b43dbcf677c5cf4196",
+    "interactions.csv": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360",
+    "items.csv": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0",
+    "social.csv": "86d9cfbc2f4819fc5532a7779cef3a5369246e7dde2675358f1fdd34da958392",
+    "texts.csv": "850f763e6ab38ba1f661aec85151ae0f9a98d7b53953feb1e50211d5163d1815",
+    "users.csv": "993e92ec47922f6ab0e39e4cb3769000499f8d641f027276cb15776b470d5341"
+  },
+  "notes": [
+    "Baseline gen_interactions randomly marks floor(0.05 * N) existing rows; it does not corrupt them.",
+    "Unmarked rows are not certified clean. Dropping marked rows measures coverage only, not model quality.",
+    "Baseline gen_texts uses a 0.08 replacement probability, replaces text with another label template, and keeps the original label. groupB is a source marker, not an independent annotation or verified error.",
+    "Source shares are observed proportions, not measured true noise rates; no agreement score is inferred.",
+    "Exact-text conflicts mean one text has multiple stored labels; they do not identify which label is correct.",
+    "Minimum disagreement is sum(group size - largest label count), divided by all text rows for the rate. It is a constraint on assigning one label per exact string, not an estimated true label-error rate.",
+    "Empty denominators and empty numeric summaries are null. Rates are fractions in [0, 1]."
+  ],
+  "ok": true,
+  "quality": {
+    "issues": [
+      {
+        "code": "weekend_mismatch",
+        "column": "is_weekend",
+        "count": 2110,
+        "message": "Weekend flag differs from the calendar date; generator needs correction.",
+        "sample_rows": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "severity": "warning",
+        "table": "context"
+      }
+    ],
+    "notes": [
+      "is_noise is a synthetic marker, not an invalid-data verdict.",
+      "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+      "Repeated text templates are counted, not automatically removed or treated as invalid."
+    ],
+    "ok": true,
+    "schema_version": 1,
+    "statistics": {
+      "duplicate_text_rows": 779,
+      "items_without_interactions": 0,
+      "label_counts": {
+        "abuse": 170,
+        "ad": 190,
+        "normal": 400,
+        "privacy": 140
+      },
+      "label_source_counts": {
+        "groupA": 824,
+        "groupB": 76
+      },
+      "noise_marked_interactions": 264,
+      "users_without_interactions": 1
+    },
+    "status": "warn",
+    "summary": {
+      "error_count": 0,
+      "warning_count": 2110
+    },
+    "tables": {
+      "context": {
+        "rows": 5290
+      },
+      "interactions": {
+        "rows": 5290
+      },
+      "items": {
+        "rows": 60
+      },
+      "social": {
+        "rows": 971
+      },
+      "texts": {
+        "rows": 900
+      },
+      "users": {
+        "rows": 320
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "warn"
+}
