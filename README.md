@@ -47,6 +47,7 @@ ml/quality.py       六张 CSV 的只读质量检查与统计
 ml/noise.py         噪声标记分布、假设剔除后的覆盖变化、相同文本标签冲突
 ml/annotation.py    独立复标抽样、文件校验与一致率/Cohen's κ
 ml/context.py       按日期派生情境、校验行对应关系、固定六列编码
+ml/text_features.py 训练集拟合的字符一元/二元 count、binary、TF-IDF 特征
 ml/supervised.py    逻辑回归 / KNN / 高斯朴素贝叶斯 / CART 决策树
 ml/cluster.py       K-Means 与轮廓系数
 ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启动指标
@@ -60,6 +61,7 @@ scripts/check_data.py 数据检查命令行入口
 scripts/analyze_noise.py 噪声分析命令行入口
 scripts/annotations.py 生成复标任务与评估两份标注
 scripts/analyze_context.py 情境特征诊断与统计
+scripts/analyze_text_features.py 分类特征诊断（不训练模型、不报告准确率）
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -340,3 +342,69 @@ score 必须是有限数值；统计计数非负，warm_sec 可为 null。
 JSON 解析失败回退逻辑仍存在，后续第 25–30 项需独立改造和测试。
 接口模型测试、真实 HTTP 测试与缓存响应边界测试均包含在现有 unittest 命令中，
 不需要添加新的测试依赖。
+
+## 11. 分类文本特征
+
+`ml/text_features.py` 提供独立的 CharVectorizer.fit / transform / fit_transform：
+默认提取字符一元与二元片段，词表按 Unicode 字符串排序，训练和推断列顺序固定。
+保留原字符串，包括大小写、空白、标点、emoji，不分词、不去空白、不做 Unicode 归一化。
+ngram_range 支持 (1,1)、(1,2)、(2,2)，二元片段不会跨文档边界。
+min_df 是包含该特征的训练文档数下限，默认 1，不能用总出现次数替代。
+
+| weighting | 数值定义 |
+|---|---|
+| count（默认） | 每行中该字符片段出现的次数 |
+| binary | 出现为 1，未出现为 0 |
+| tfidf | 原始计数 × 平滑 IDF，再按行做 L2 归一化 |
+
+IDF = log((1 + 训练文档数) / (1 + 包含该片段的训练文档数)) + 1。
+词表、文档频率、IDF 只在 fit 中学习；transform 不改变它们，
+未知片段直接忽略，不给测试集新增特征列。保留 IDF 诊断状态，
+但只有 tfidf 模式将其应用到计数矩阵。
+返回值为稠密 float32 矩阵，空转换为 (0, 特征数)，未知片段或空文本可产生零行。
+未拟合就转换、空训练集、过滤后无特征及非法参数会抛出 ValueError；
+单次 transform 的片段出现数、未知数及零行数可用 coverage 检查。
+稠密实现适用于当前教学数据，扩大词表前须考虑内存成本。
+
+```python
+from ml.data import load_all, train_test_split
+from ml.text_features import prepare_text_features
+
+rows = load_all("data")["texts"]
+train_rows, test_rows = train_test_split(rows, 0.25, seed=7)
+X_train, X_test, y_train, y_test, vectorizer = prepare_text_features(
+    train_rows, test_rows, ngram_range=(1, 2), weighting="count", min_df=1
+)
+# 新文本只能 transform，不能在测试/推断时重新 fit：
+X_new = vectorizer.transform(["今晚图书馆一起自习"])
+```
+
+固定标签顺序为 abuse、ad、normal、privacy，整数编码为 0–3。
+缺失或未知标签会被拒绝，测试中出现训练集未观察到的合法任务类别不会改变映射。
+特征只读取 text，不读取 label、label_source、text_id。
+后两者及标签的改变不能影响同一文本的特征值。
+旧 `ml.data.build_text_matrix` 保留为教师基线的全量单字计数函数，
+已更正文档，新的 run_supervised 不再使用它。
+
+分类训练入口已改为先按行划分，再以 count 模式拟合训练词表并转换测试集，
+写出的新训练报告会记录特征配置和剩余评估限制。
+本轮未重新覆盖 `reports/supervised.json/md`，其中分数仍属于旧的单字基线，
+不能当作本次新特征的成绩。逻辑回归更新公式仍待后续修复。
+
+可复现的只读特征诊断：
+
+```powershell
+./.venv/Scripts/python.exe scripts/analyze_text_features.py --data-dir data --output reports/text_features.json
+```
+
+沿用只读报告的输出保护和退出码。报告对三种模式使用相同划分，
+记录源内容、划分编号、词表与 IDF 的指纹，及矩阵形状、非零数、内存和未知片段统计；
+不包含原始正文、完整词表、模型准确率或 F1。
+当前 seed=7 的 675/225 行划分，得到 153 个一元特征和 300 个二元特征，
+共 453 列；三种模式词表一致。
+
+当前划分有 100 种相同正文跨越训练/测试两侧，225 条测试正文均曾在训练集中出现；
+诊断因此返回 status=warn（ok=true，命令退出码为 0），数据质量检查本身仍为 pass。
+训练集拟合词表只解决了词表统计范围，不能消除正文重复导致的评估泄漏。
+按正文分组隔离、独立验证集选参和最终测试集评估属于下一项工作；
+当前网格搜索仍使用测试集选参，不应作为最终无泄漏实验结果。

@@ -40,7 +40,11 @@ def train_test_split(rows, test_ratio=0.2, seed=42):
 
 
 def build_text_matrix(texts):
-    """词袋 + 二元特征, 返回 X, y, vocab。"""
+    """旧版全量字符计数，返回 X, y, vocab, labels；仅供复核教师基线。
+
+    不包含二元特征，不适合在划分前构建评估词表。
+    新训练代码使用 text_features.prepare_text_features。
+    """
     vocab = {w: i for i, w in enumerate(
         sorted({c for t in texts for c in t["text"]}))}
     X = np.zeros((len(texts), len(vocab)), dtype=np.float32)

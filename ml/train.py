@@ -17,6 +17,7 @@ import data as D
 import llm_client
 import recommend as RC
 import supervised as SV
+from text_features import LABELS, prepare_text_features
 
 REPORT_DIR = "reports"
 
@@ -45,9 +46,9 @@ def metrics(y, p):
 
 
 def run_supervised(d):
-    X, y, vocab, labels = D.build_text_matrix(d["texts"])
-    tr, te = D.train_test_split(list(range(len(y))), 0.25, seed=7)
-    Xtr, Xte, ytr, yte = X[tr], X[te], y[tr], y[te]
+    tr, te = D.train_test_split(d["texts"], 0.25, seed=7)
+    Xtr, Xte, ytr, yte, vectorizer = prepare_text_features(tr, te)
+    labels = list(LABELS)
     rows = []
     for name, kw_grid in [("logreg", {"lr": [0.2, 0.5], "l2": [0.001, 0.01, 0.1]}),
                           ("knn", {"k": [3, 5, 9]}),
@@ -62,9 +63,18 @@ def run_supervised(d):
             rows.append({"model": name, **kw, **mt, "sec": round(time.time() - t0, 2)})
     rows.sort(key=lambda r: -r["macro_f1"])
     _dump("supervised", {"labels": labels, "n_train": len(tr), "n_test": len(te),
+                         "features": {"ngram_range": list(vectorizer.ngram_range),
+                                      "weighting": vectorizer.weighting, "min_df": vectorizer.min_df,
+                                      "vocabulary_size": len(vectorizer.feature_names_),
+                                      "fit_scope": "training rows only"},
+                         "limitations": ["Random row split may share exact texts across train and test.",
+                                         "Grid selection uses this test split; validation selection is pending."],
                          "results": rows})
     _md("supervised", ["# 有监督模型基线", "",
                        f"训练 {len(tr)} 条 / 测试 {len(te)} 条, 标签 {labels}", "",
+                       f"训练集拟合字符 1–2 元计数，特征数 {len(vectorizer.feature_names_)}。", "",
+                       "注意：随机按行划分仍可能存在同文重叠，网格搜索使用测试集选参；"
+                       "当前结果不代表无泄漏的最终评估。", "",
                        "| 模型 | 参数 | Accuracy | Macro-F1 | 耗时(s) |",
                        "|---|---|---|---|---|"] +
                       [f"| {r['model']} | {({k: v for k, v in r.items() if k not in ('model','accuracy','macro_f1','sec')})} "

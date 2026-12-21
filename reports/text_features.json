@@ -1,0 +1,231 @@
+{
+  "analysis": {
+    "labels": [
+      "abuse",
+      "ad",
+      "normal",
+      "privacy"
+    ],
+    "source_content_sha256": "b7961da7dc79bb3f65dc4005553466cfb322c7c5951ac41007345f9e796c09a5",
+    "split": {
+      "kind": "random_rows",
+      "seed": 7,
+      "shared_exact_texts": 100,
+      "test_ids_sha256": "555772606d24aeb6bcae796728ff0ffa11f68142ab6a584f8273272742dfd098",
+      "test_ratio": 0.25,
+      "test_rows": 225,
+      "test_rows_with_text_seen_in_train": 225,
+      "train_ids_sha256": "11aebe2d01a722331f3e341f446c48f2999a5ab19f5c5c57fc2c8bdc8968c279",
+      "train_rows": 675
+    },
+    "variants": [
+      {
+        "bigrams": 300,
+        "fit_scope": "training rows only",
+        "idf_sha256": "e8ab54d87b5c8f3705605d2f7cc1e2b719ca68444f8f8ad9a3ef23368fa48914",
+        "min_df": 1,
+        "ngram_range": [
+          1,
+          2
+        ],
+        "test": {
+          "coverage": {
+            "ngram_occurrences": 6705,
+            "rows": 225,
+            "unknown_occurrences": 0,
+            "unknown_rate": 0.0,
+            "zero_feature_rows": 0
+          },
+          "dense_bytes": 407700,
+          "density": 0.06359578121167525,
+          "dtype": "float32",
+          "nonzero": 6482,
+          "shape": [
+            225,
+            453
+          ]
+        },
+        "train": {
+          "coverage": {
+            "ngram_occurrences": 20701,
+            "rows": 675,
+            "unknown_occurrences": 0,
+            "unknown_rate": 0.0,
+            "zero_feature_rows": 0
+          },
+          "dense_bytes": 1223100,
+          "density": 0.0652473223775652,
+          "dtype": "float32",
+          "nonzero": 19951,
+          "shape": [
+            675,
+            453
+          ]
+        },
+        "unigrams": 153,
+        "vocabulary_sha256": "9d7ae5593df987e2191d82a96848e1875904cf6257a6417d815dca0941a0f3f5",
+        "vocabulary_size": 453,
+        "weighting": "count"
+      },
+      {
+        "bigrams": 300,
+        "fit_scope": "training rows only",
+        "idf_sha256": "e8ab54d87b5c8f3705605d2f7cc1e2b719ca68444f8f8ad9a3ef23368fa48914",
+        "min_df": 1,
+        "ngram_range": [
+          1,
+          2
+        ],
+        "test": {
+          "coverage": {
+            "ngram_occurrences": 6705,
+            "rows": 225,
+            "unknown_occurrences": 0,
+            "unknown_rate": 0.0,
+            "zero_feature_rows": 0
+          },
+          "dense_bytes": 407700,
+          "density": 0.06359578121167525,
+          "dtype": "float32",
+          "nonzero": 6482,
+          "shape": [
+            225,
+            453
+          ]
+        },
+        "train": {
+          "coverage": {
+            "ngram_occurrences": 20701,
+            "rows": 675,
+            "unknown_occurrences": 0,
+            "unknown_rate": 0.0,
+            "zero_feature_rows": 0
+          },
+          "dense_bytes": 1223100,
+          "density": 0.0652473223775652,
+          "dtype": "float32",
+          "nonzero": 19951,
+          "shape": [
+            675,
+            453
+          ]
+        },
+        "unigrams": 153,
+        "vocabulary_sha256": "9d7ae5593df987e2191d82a96848e1875904cf6257a6417d815dca0941a0f3f5",
+        "vocabulary_size": 453,
+        "weighting": "binary"
+      },
+      {
+        "bigrams": 300,
+        "fit_scope": "training rows only",
+        "idf_sha256": "e8ab54d87b5c8f3705605d2f7cc1e2b719ca68444f8f8ad9a3ef23368fa48914",
+        "min_df": 1,
+        "ngram_range": [
+          1,
+          2
+        ],
+        "test": {
+          "coverage": {
+            "ngram_occurrences": 6705,
+            "rows": 225,
+            "unknown_occurrences": 0,
+            "unknown_rate": 0.0,
+            "zero_feature_rows": 0
+          },
+          "dense_bytes": 407700,
+          "density": 0.06359578121167525,
+          "dtype": "float32",
+          "nonzero": 6482,
+          "shape": [
+            225,
+            453
+          ]
+        },
+        "train": {
+          "coverage": {
+            "ngram_occurrences": 20701,
+            "rows": 675,
+            "unknown_occurrences": 0,
+            "unknown_rate": 0.0,
+            "zero_feature_rows": 0
+          },
+          "dense_bytes": 1223100,
+          "density": 0.0652473223775652,
+          "dtype": "float32",
+          "nonzero": 19951,
+          "shape": [
+            675,
+            453
+          ]
+        },
+        "unigrams": 153,
+        "vocabulary_sha256": "9d7ae5593df987e2191d82a96848e1875904cf6257a6417d815dca0941a0f3f5",
+        "vocabulary_size": 453,
+        "weighting": "tfidf"
+      }
+    ]
+  },
+  "notes": [
+    "Feature diagnostics only: no classifier is trained and no accuracy/F1 is reported.",
+    "Existing supervised model reports remain historical baseline results until explicitly regenerated.",
+    "Random row split uses test_ratio=0.25, seed=7; exact-text group isolation is not yet implemented.",
+    "Train-only vocabulary/IDF does not remove duplicate-text leakage or test-based hyperparameter selection.",
+    "Text strings are preserved verbatim; labels/source/IDs are excluded from feature extraction.",
+    "Fingerprints use parsed content or ordered names serialized as UTF-8 JSON with ensure_ascii=False, sort_keys=True, separators=(\",\", \":\").",
+    "Matrices are dense float32; increasing vocabulary or sample size increases memory use."
+  ],
+  "ok": true,
+  "quality": {
+    "issues": [],
+    "notes": [
+      "is_noise is a synthetic marker, not an invalid-data verdict.",
+      "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+      "Repeated text templates are counted, not automatically removed or treated as invalid."
+    ],
+    "ok": true,
+    "schema_version": 1,
+    "statistics": {
+      "duplicate_text_rows": 779,
+      "items_without_interactions": 0,
+      "label_counts": {
+        "abuse": 170,
+        "ad": 190,
+        "normal": 400,
+        "privacy": 140
+      },
+      "label_source_counts": {
+        "groupA": 824,
+        "groupB": 76
+      },
+      "noise_marked_interactions": 264,
+      "users_without_interactions": 1
+    },
+    "status": "pass",
+    "summary": {
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "tables": {
+      "context": {
+        "rows": 5290
+      },
+      "interactions": {
+        "rows": 5290
+      },
+      "items": {
+        "rows": 60
+      },
+      "social": {
+        "rows": 971
+      },
+      "texts": {
+        "rows": 900
+      },
+      "users": {
+        "rows": 320
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "warn"
+}
