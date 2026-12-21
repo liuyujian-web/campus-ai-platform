@@ -16,8 +16,14 @@
 import argparse
 import csv
 import os
+from pathlib import Path
 import random
+import sys
 from datetime import datetime, timedelta
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from ml.context import build_context
 
 CATEGORIES = ["课程资料", "社团活动", "二手交易", "失物招领", "讲座信息"]
 DEVICES = ["android", "ios", "web"]
@@ -148,8 +154,7 @@ def main():
     social = gen_social(rng, users)
     inter = gen_interactions(rng, users, items, social)
     texts = gen_texts(rng)
-    ctx = [{"user_id": r["user_id"], "item_id": r["item_id"], "hour": r["hour"],
-            "device": r["device"], "is_weekend": int(r["hour"] >= 18)} for r in inter]
+    ctx = build_context(inter)
     write_csv(f"{a.out}/users.csv", users)
     write_csv(f"{a.out}/items.csv", items)
     write_csv(f"{a.out}/social.csv", social)

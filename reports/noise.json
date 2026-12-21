@@ -371,7 +371,7 @@
     }
   },
   "input_sha256": {
-    "context.csv": "67708ff7f4120ab428987fe3d02fad854794716631f2e0b43dbcf677c5cf4196",
+    "context.csv": "ea4f9b5356d81f80355d598a34e33597f8fb236925c322fac09bc2a41cc80b12",
     "interactions.csv": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360",
     "items.csv": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0",
     "social.csv": "86d9cfbc2f4819fc5532a7779cef3a5369246e7dde2675358f1fdd34da958392",
@@ -389,23 +389,7 @@
   ],
   "ok": true,
   "quality": {
-    "issues": [
-      {
-        "code": "weekend_mismatch",
-        "column": "is_weekend",
-        "count": 2110,
-        "message": "Weekend flag differs from the calendar date; generator needs correction.",
-        "sample_rows": [
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "severity": "warning",
-        "table": "context"
-      }
-    ],
+    "issues": [],
     "notes": [
       "is_noise is a synthetic marker, not an invalid-data verdict.",
       "label_source is not two independent annotations of the same text; no agreement score is inferred.",
@@ -429,10 +413,10 @@
       "noise_marked_interactions": 264,
       "users_without_interactions": 1
     },
-    "status": "warn",
+    "status": "pass",
     "summary": {
       "error_count": 0,
-      "warning_count": 2110
+      "warning_count": 0
     },
     "tables": {
       "context": {
@@ -456,5 +440,5 @@
     }
   },
   "schema_version": 1,
-  "status": "warn"
+  "status": "pass"
 }

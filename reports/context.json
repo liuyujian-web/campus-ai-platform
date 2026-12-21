@@ -1,0 +1,157 @@
+{
+  "analysis": {
+    "calendar_weekday_convention": "Monday=0, Sunday=6",
+    "calendar_weekday_counts": {
+      "0": 723,
+      "1": 791,
+      "2": 791,
+      "3": 747,
+      "4": 757,
+      "5": 771,
+      "6": 710
+    },
+    "device_counts": {
+      "android": 1445,
+      "ios": 1799,
+      "web": 2046
+    },
+    "features": {
+      "columns": {
+        "device_android": {
+          "max": 1.0,
+          "min": 0.0
+        },
+        "device_ios": {
+          "max": 1.0,
+          "min": 0.0
+        },
+        "device_web": {
+          "max": 1.0,
+          "min": 0.0
+        },
+        "hour_cos": {
+          "max": 1.0,
+          "min": -1.0
+        },
+        "hour_sin": {
+          "max": 1.0,
+          "min": -1.0
+        },
+        "is_weekend": {
+          "max": 1.0,
+          "min": 0.0
+        }
+      },
+      "dtype": "float32",
+      "names": [
+        "hour_sin",
+        "hour_cos",
+        "is_weekend",
+        "device_android",
+        "device_ios",
+        "device_web"
+      ],
+      "shape": [
+        5290,
+        6
+      ]
+    },
+    "hour_counts": {
+      "00": 227,
+      "01": 236,
+      "02": 210,
+      "03": 220,
+      "04": 210,
+      "05": 214,
+      "06": 219,
+      "07": 222,
+      "08": 187,
+      "09": 223,
+      "10": 225,
+      "11": 214,
+      "12": 231,
+      "13": 223,
+      "14": 249,
+      "15": 225,
+      "16": 205,
+      "17": 217,
+      "18": 222,
+      "19": 215,
+      "20": 221,
+      "21": 214,
+      "22": 221,
+      "23": 240
+    },
+    "legacy_hour_rule_disagreements": 2110,
+    "rows": 5290,
+    "weekday_rows": 3809,
+    "weekend_rows": 1481
+  },
+  "fingerprint_policy": "SHA-256 of parsed CSV rows serialized as UTF-8 JSON with ensure_ascii=False, sort_keys=True, separators=(\",\", \":\").",
+  "input_sha256": {
+    "context.csv": "d998256473f7c750933d75cb186465ced2d018952d79ff5e4664374408b99a05",
+    "interactions.csv": "0dc64225c9cb259df11acfe50326744e5d8df187e9db1a69700488d4fe544b03"
+  },
+  "notes": [
+    "ts is the synthetic dataset local wall-clock time; no timezone conversion is performed.",
+    "Weekend means Saturday or Sunday, irrespective of hour; it does not model public holidays.",
+    "legacy_hour_rule_disagreements compares the old hour >= 18 rule with the event calendar date.",
+    "Feature row order equals interaction row order. Split both with the same indices.",
+    "No action, dwell time, noise flag, label, user ID or item ID enters the feature matrix.",
+    "These features are an interface for future experiments; current models do not consume them and no recommendation or classification improvement is claimed."
+  ],
+  "ok": true,
+  "quality": {
+    "issues": [],
+    "notes": [
+      "is_noise is a synthetic marker, not an invalid-data verdict.",
+      "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+      "Repeated text templates are counted, not automatically removed or treated as invalid."
+    ],
+    "ok": true,
+    "schema_version": 1,
+    "statistics": {
+      "duplicate_text_rows": 779,
+      "items_without_interactions": 0,
+      "label_counts": {
+        "abuse": 170,
+        "ad": 190,
+        "normal": 400,
+        "privacy": 140
+      },
+      "label_source_counts": {
+        "groupA": 824,
+        "groupB": 76
+      },
+      "noise_marked_interactions": 264,
+      "users_without_interactions": 1
+    },
+    "status": "pass",
+    "summary": {
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "tables": {
+      "context": {
+        "rows": 5290
+      },
+      "interactions": {
+        "rows": 5290
+      },
+      "items": {
+        "rows": 60
+      },
+      "social": {
+        "rows": 971
+      },
+      "texts": {
+        "rows": 900
+      },
+      "users": {
+        "rows": 320
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "pass"
+}

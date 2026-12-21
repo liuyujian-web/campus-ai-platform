@@ -46,6 +46,7 @@ ml/data.py          数据加载、矩阵构建、切分
 ml/quality.py       六张 CSV 的只读质量检查与统计
 ml/noise.py         噪声标记分布、假设剔除后的覆盖变化、相同文本标签冲突
 ml/annotation.py    独立复标抽样、文件校验与一致率/Cohen's κ
+ml/context.py       按日期派生情境、校验行对应关系、固定六列编码
 ml/supervised.py    逻辑回归 / KNN / 高斯朴素贝叶斯 / CART 决策树
 ml/cluster.py       K-Means 与轮廓系数
 ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启动指标
@@ -57,6 +58,7 @@ scripts/gen_data.py 数据生成
 scripts/check_data.py 数据检查命令行入口
 scripts/analyze_noise.py 噪声分析命令行入口
 scripts/annotations.py 生成复标任务与评估两份标注
+scripts/analyze_context.py 情境特征诊断与统计
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -117,13 +119,14 @@ python -m venv .venv
   交互用户-内容对不可重复，无向社交边不允许反向重复或自环。
 - 交互时间须为有效的 YYYY-MM-DD HH:MM:SS，小时须与时间一致；
   context 与 interactions 必须等长且用户、内容、小时、设备逐行对应。
-- 按实际日期核对周末标记。目前基线有 2,110 条不一致，归为已知语义警告，
-  生成器仍使用小时判断周末，修正属于后续情境特征任务，本次不改动原始 CSV。
+- 按实际日期核对周末标记。教师原始基线曾有 2,110 条不一致；
+  第六次功能提交修正生成器并更新 context.csv，此后生成的数据应无该警告。
+  外部旧数据仍会报告 weekend_mismatch，特征构建器会拒绝不正确的周末标记。
 - 统计合成噪声标记、冷启动实体、标签来源分布与重复文本，不自动去重，
   不把合成噪声等同于无效记录。label_source 不是同一文本的两份独立标注，
   不能据此报告双人标注一致性。
 
-检查结果见 `reports/data_quality.json`；当前无格式/关联错误，但保留上述周末警告。
+检查结果见 `reports/data_quality.json`；当前为 pass，错误和警告数均为 0。
 问题按类型汇总精确出现次数，每类最多保留 5 个示例记录号（表头为 1，
 带换行的引号字段仍算一条记录），不输出原始文本；结构损坏的表跳过依赖它的检查。
 相同输入产生相同 JSON，不包含当前时间或机器绝对路径。计数是问题出现次数，
@@ -166,7 +169,9 @@ python -m venv .venv
 
 生成器说明已按实现澄清：is_noise 只是随机标记；groupB 采用另一类别正文模板，
 仍保留原标签，并未收集第二位标注者对同一文本的意见。
-本次不修改生成逻辑或原始数据；真正的交互扰动实验、独立复标和模型对照仍待后续完成。
+噪声分析命令不修改生成逻辑或原始数据；真正的交互扰动实验和模型对照仍待后续完成。
+第六次功能提交修复 context.csv 后，已刷新本报告的质量诊断和输入指纹，
+上述噪声分析数值保持不变。独立复标流程见下节，真实标注仍待两位成员完成。
 
 ## 8. 独立复标与标注一致性
 
@@ -233,3 +238,54 @@ Cohen's κ 和分歧任务编号，原始 CSV 不变。
 `reports/annotation_status.json` 记录了提交时的空表状态：
 两位名称 pending-a/pending-b 仅为待指定成员的占位符，完成数均为 0，
 不存在真实一致性分数。`runtime/` 为 Git 忽略目录，实际标注需自行备份。
+
+## 9. 情境特征与周末修复
+
+生成器现按交互时间 ts 的日期判断周末：周六/周日为 1，其余为 0。
+时间按合成数据中存储的本地钟表时间解释，不做时区换算，也不判断法定节假日。
+hour 必须等于 ts 中的小时，不能用“18 点以后”替代周末。
+与修复前版本逐行比较，仅 context.csv 的 2,110 个 is_weekend 值改变；
+其余列、行顺序、交互和另外五张 CSV 均保持一致。
+默认种子 20260101 可重现修复后的全部六张表。
+
+只读检查并输出报告：
+
+```powershell
+./.venv/Scripts/python.exe scripts/analyze_context.py --data-dir data --output reports/context.json
+```
+
+报告按星期、小时和设备统计，包含特征名称、形状、类型、各列范围及输入内容指纹，
+使用解析后 CSV 行的规范 JSON 计算 SHA-256，不受 CSV 记录换行影响。
+当前 5,290 条交互中，周末 1,481 条、工作日 3,809 条；
+`legacy_hour_rule_disagreements=2110` 表示旧小时规则与日期判断相异的数量，
+不是修复后仍有错误。质量检查报告已更新为 0 错误、0 警告。
+旧诊断可从历史提交查看；模型基线报告没有重跑或覆盖。
+
+代码中按相同索引使用交互和特征：
+
+```python
+from ml.data import load_all
+from ml.context import FEATURE_NAMES, build_context_features
+
+data = load_all("data")
+X_context = build_context_features(data["inter"], data["context"])
+# float32，形状 (5290, 6)；行顺序与 data["inter"] 相同
+```
+
+| 列顺序 | 编码 |
+|---|---|
+| hour_sin, hour_cos | sin(2π × hour / 24)、cos(2π × hour / 24)，使 23 点和 0 点相邻 |
+| is_weekend | 按交互日期计算的 0/1 |
+| device_android, device_ios, device_web | 固定词表独热编码，每行恰有一列为 1 |
+
+编码不需要在数据上拟合词表或统计量，所有划分共用固定列含义。
+训练/测试划分时，必须对交互和特征应用同一组索引；不要分别打乱。
+输入须等长、逐行对应且日期字段正确；缺字段、陌生设备、小时矛盾、
+旧周末值或上下文错位会抛出带记录号的 ValueError，不静默补值或重排。
+空输入的形状为 (0, 6)。正文标签、action、dwell_sec、is_noise 和用户/内容编号
+均不进入特征矩阵；编号仅用于核对行对应关系。
+
+该命令沿用只读报告的退出码与输出保护；质量错误或特征校验失败时，
+analysis 为 null、退出码为 1。context 的日历警告也会导致特征校验失败，
+修正输入后再运行。此处完成字段修复和特征接口，现有模型尚未消费这些特征；
+是否提升效果需要后续固定划分下的对照实验，不能从数据检查通过推断。

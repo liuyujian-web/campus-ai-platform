@@ -79,11 +79,11 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(before, {path.name: path.read_bytes() for path in self.data_dir.iterdir()})
         self.assertNotIn('一起自习', json.dumps(report, ensure_ascii=False))
 
-    def test_repository_data_has_only_known_calendar_warning(self):
+    def test_repository_data_has_correct_calendar_context(self):
         report = check_data(ROOT / 'data')
         self.assertTrue(report['ok'], report)
-        self.assertEqual(report['status'], 'warn')
-        self.assertEqual({issue['code'] for issue in report['issues']}, {'weekend_mismatch'})
+        self.assertEqual(report['status'], 'pass')
+        self.assertEqual(report['issues'], [])
         self.assertGreater(report['statistics']['noise_marked_interactions'], 0)
 
     def test_missing_unreadable_or_malformed_csv(self):

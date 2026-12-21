@@ -175,7 +175,7 @@ def _check_times(audit, tables):
         if timestamp is not None and weekend in (0, 1):
             if weekend != int(timestamp.weekday() >= 5):
                 audit.add('context', 'weekend_mismatch',
-                          'Weekend flag differs from the calendar date; generator needs correction.',
+                          'Weekend flag differs from the calendar date; rebuild context from interactions.',
                           number, 'is_weekend', severity='warning')
 
 
