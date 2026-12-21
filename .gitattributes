@@ -1,0 +1,4 @@
+# Keep committed task and manifest byte fingerprints stable across Git checkouts.
+reports/annotation_tasks/* -text
+# csv.DictWriter emits CRLF records; keep normal whitespace checks, allowing CR at EOL.
+reports/annotation_tasks/*.csv whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

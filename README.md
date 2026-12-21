@@ -45,6 +45,7 @@ python app/main.py                         # 打开 http://127.0.0.1:8000
 ml/data.py          数据加载、矩阵构建、切分
 ml/quality.py       六张 CSV 的只读质量检查与统计
 ml/noise.py         噪声标记分布、假设剔除后的覆盖变化、相同文本标签冲突
+ml/annotation.py    独立复标抽样、文件校验与一致率/Cohen's κ
 ml/supervised.py    逻辑回归 / KNN / 高斯朴素贝叶斯 / CART 决策树
 ml/cluster.py       K-Means 与轮廓系数
 ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启动指标
@@ -55,6 +56,7 @@ app/static/         前端页面
 scripts/gen_data.py 数据生成
 scripts/check_data.py 数据检查命令行入口
 scripts/analyze_noise.py 噪声分析命令行入口
+scripts/annotations.py 生成复标任务与评估两份标注
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -165,3 +167,69 @@ python -m venv .venv
 生成器说明已按实现澄清：is_noise 只是随机标记；groupB 采用另一类别正文模板，
 仍保留原标签，并未收集第二位标注者对同一文本的意见。
 本次不修改生成逻辑或原始数据；真正的交互扰动实验、独立复标和模型对照仍待后续完成。
+
+## 8. 独立复标与标注一致性
+
+现有 label_source 不构成配对标注。本节提供复标工具，尚未收集真人独立标注，
+不能把测试中的手造标签或待填写表当作实验结果。
+`reports/annotation_tasks/` 已提供固定种子 20260101 的 100 条任务，
+从 900 行中的 121 种不同正文里均匀无放回抽样。
+相同正文按原字符串去重，以最小 text_id 代表；保留随机任务顺序。
+这衡量的是抽取的不同正文间的一致性，不代表原始 900 行频率加权的一致性，
+也不保留原标签的分层比例。
+
+两位成员分别领取 `annotator_a.csv` 和 `annotator_b.csv`。
+任务表包含 text_id、text、text_sha256、label，隐藏旧 label 和 label_source。
+在复制件中**只填写 label 列**，使用以下四个小写值：
+
+| 标签 | 本轮复标约定 |
+|---|---|
+| normal | 正常校园交流，不满足其余类别 |
+| ad | 商业引流、代写、刷课、售卖答案等推广 |
+| abuse | 侮辱、贬损、辱骂或人身攻击 |
+| privacy | 曝光他人身份、联系方式、住址或可识别的私密信息；合成示例中的掩码形式也按此意图判断 |
+
+若一段话涉及多类，本轮统一按 privacy、abuse、ad、normal 的优先级选一个。
+有歧义先留空并另行记录理由；规则需在两人开始前确认。
+两人应先独立完成，不看原始标签或对方答案，再冻结各自原始文件、运行评估，
+最后讨论分歧；讨论后的裁决另存，不能覆盖独立标注后再冒充初始一致性。
+代码能检查身份名称不同、文件分离，不能证明实际由两人独立完成。
+
+如需新批次，在项目根目录运行（目标目录必须不存在，且位于 data 之外）：
+
+```powershell
+./.venv/Scripts/python.exe scripts/annotations.py prepare --out-dir runtime/annotations/batch1 --size 100 --seed 20260101
+```
+
+此命令生成 manifest.json 和两份带 UTF-8 BOM 的空白 CSV，方便表格软件打开。
+不可改动正文、编号、文本指纹或清单；不能删除不确定的行，只能把标签留空。
+manifest 绑定源 texts.csv 解析内容的指纹、样本编号、文本指纹、种子和抽样规则；
+源指纹使用清单内明确规定的 UTF-8 JSON 序列化，不受 BOM 或 CSV 记录换行风格影响；
+正文内容本身必须一致。任务和清单在 Git 中保留原字节，避免自动换行转换改变其指纹。
+更换源数据或改清单后须重新建批次。可以调整行顺序，标签必须精确匹配词表，
+如表格软件改写了正文或指纹，校验会拒绝计算。
+
+两份表填写后，替换下面的成员代号，再运行：
+
+```powershell
+./.venv/Scripts/python.exe scripts/annotations.py evaluate --manifest runtime/annotations/batch1/manifest.json --a runtime/annotations/batch1/annotator_a.csv --b runtime/annotations/batch1/annotator_b.csv --annotator-a member1 --annotator-b member2 --output reports/agreement.json
+```
+
+评估严格核对全部样本，拒绝漏行、重复编号、陌生编号、非法标签或被修改的正文；
+输出文件必须在源数据及标注文件的目录之外，不能覆盖或链接到输入文件。
+有空标签时返回 `needs_annotations`，仅报告两人完成数和完整配对数，
+`metrics` 为 null，不按已填子集挑选性报告分数。
+全部完成后输出以 A 为行、B 为列的四类混淆矩阵、一致率、预期一致率、
+Cohen's κ 和分歧任务编号，原始 CSV 不变。
+
+κ = (观察一致率 − 预期一致率) / (1 − 预期一致率)，预期项来自两人的边际标签频率。
+若两人始终选择同一个类别，预期一致率为 1，κ 无定义，返回 null 并说明原因；
+一致率仍为 1。κ 可以为负，不能把一致性当作准确率或独立性的证明。
+输出含源数据、manifest、两份标注的 SHA-256 指纹，便于定位所用版本，
+不包含正文或机器绝对路径。评估时请保持输入文件稳定。
+
+本命令的退出码：0 = 完整评估；1 = 输入或写出失败；2 = 命令参数错误；
+3 = 任务生成成功但待复标，或仍有空标签。自动化流程应显式识别 3。
+`reports/annotation_status.json` 记录了提交时的空表状态：
+两位名称 pending-a/pending-b 仅为待指定成员的占位符，完成数均为 0，
+不存在真实一致性分数。`runtime/` 为 Git 忽略目录，实际标注需自行备份。

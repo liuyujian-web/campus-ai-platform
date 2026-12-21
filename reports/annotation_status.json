@@ -1,0 +1,33 @@
+{
+  "annotation_sha256": {
+    "a": "e0e3317b2848063760a8a471a9b32d9574ac9dec008e2f157113e7eecd4d039d",
+    "b": "e0e3317b2848063760a8a471a9b32d9574ac9dec008e2f157113e7eecd4d039d"
+  },
+  "annotators": {
+    "a": "pending-a",
+    "b": "pending-b"
+  },
+  "coverage": {
+    "completed_a": 0,
+    "completed_b": 0,
+    "paired": 0
+  },
+  "manifest_sha256": "5eacdb82c97e54f183c3db70273538b756b64ee462f89ff37188fc82cf937c06",
+  "metrics": null,
+  "notes": [
+    "This sample represents unique text templates, not the frequency distribution of all source rows.",
+    "Source fingerprint uses parsed row content, ignoring a UTF-8 BOM and CSV record line endings.",
+    "Existing label and label_source are withheld from both task files; do not consult source labels.",
+    "Two different people should work independently before comparing or adjudicating labels.",
+    "Annotator identifiers and independent work are user declarations; software cannot verify them.",
+    "Blank labels are pending; no partial-case agreement score is reported.",
+    "Agreement is not accuracy. Rater independence cannot be established from these files.",
+    "Cohen kappa = (observed - expected) / (1 - expected), using marginal label frequencies. Kappa is null when expected agreement is 1.",
+    "Disagreement IDs identify tasks for later adjudication; original source labels remain unchanged."
+  ],
+  "ok": true,
+  "sample_size": 100,
+  "schema_version": 1,
+  "source_sha256": "b7961da7dc79bb3f65dc4005553466cfb322c7c5951ac41007345f9e796c09a5",
+  "status": "needs_annotations"
+}
