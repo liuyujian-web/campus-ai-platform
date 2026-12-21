@@ -49,8 +49,9 @@ class LogisticRegression:
     类别支持任意整数标签，概率列对应 classes_；每次 fit 从零初始化。
     """
 
-    def __init__(self, lr=0.5, epochs=400, l2=0.01):
+    def __init__(self, lr=0.5, epochs=400, l2=0.01, record_history=False):
         self.lr, self.epochs, self.l2 = lr, epochs, l2
+        self.record_history = record_history
         self._validate_parameters()
 
     def _validate_parameters(self):
@@ -60,6 +61,19 @@ class LogisticRegression:
                 raise ValueError('lr must be finite and positive; l2 must be finite and nonnegative.')
         if type(self.epochs) is not int or self.epochs < 1:
             raise ValueError('epochs must be a positive integer.')
+        if type(self.record_history) is not bool:
+            raise ValueError('record_history must be a boolean.')
+
+    @property
+    def history_(self):
+        """Snapshot copies: epoch 0 is initial; epoch k is after k updates.
+
+        No holdout metrics, timing, checkpoint selection or early stopping.
+        Disabled recording yields an empty list after fit.
+        """
+        if not hasattr(self, '_history'):
+            raise ValueError('Fit logistic regression before reading history.')
+        return [dict(row) for row in self._history]
 
     @staticmethod
     def _matrix(X):
@@ -81,18 +95,29 @@ class LogisticRegression:
         d = X.shape[1]
         w = np.zeros((d, len(classes)))
         b = np.zeros(len(classes))
+        history = []
         # Keep an earlier fitted model intact if a new fit fails.
         with np.errstate(over='raise', invalid='raise', divide='raise', under='ignore'):
-            for _ in range(self.epochs):
+            for epoch in range(self.epochs + int(self.record_history)):
                 loss, grad_w, grad_b = _softmax_loss_gradient(X, encoded, w, b, self.l2)
                 if not np.isfinite(loss):
                     raise FloatingPointError('Nonfinite logistic regression objective.')
+                if self.record_history:
+                    row = {'epoch': epoch, 'objective': loss,
+                           'weight_gradient_l2': float(np.linalg.norm(grad_w)),
+                           'bias_gradient_l2': float(np.linalg.norm(grad_b))}
+                    if not all(np.isfinite(value) for value in row.values()):
+                        raise FloatingPointError('Nonfinite logistic regression history.')
+                    history.append(row)
+                if epoch == self.epochs:
+                    break
                 w -= self.lr * grad_w
                 b -= self.lr * grad_b
             if not np.isfinite(w).all() or not np.isfinite(b).all():
                 raise FloatingPointError('Nonfinite logistic regression parameters.')
         self.w_, self.b_, self.classes_ = w, b, classes
         self.n_cls_, self.n_features_in_ = len(classes), d
+        self._history, self.n_iter_ = history, self.epochs
         return self
 
     def predict(self, X):

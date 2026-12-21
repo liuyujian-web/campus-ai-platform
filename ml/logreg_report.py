@@ -12,7 +12,7 @@ from ml.text_features import LABELS, prepare_text_features
 from ml.text_split import split_text_groups
 
 
-def analyze_logreg_optimizer(data_dir='data'):
+def analyze_logreg_optimizer(data_dir='data', *, include_history=False):
     quality = check_data(data_dir)
     report = {
         'schema_version': 1, 'ok': quality['ok'], 'status': quality['status'],
@@ -38,7 +38,7 @@ def analyze_logreg_optimizer(data_dir='data'):
         training = split_text_groups(rows)['train']
         X, _, y, _, vectorizer = prepare_text_features(training, [])
         config = {'lr': 0.2, 'epochs': 400, 'l2': 0.01}
-        model = LogisticRegression(**config).fit(X, y)
+        model = LogisticRegression(**config, record_history=include_history).fit(X, y)
         repeated = LogisticRegression(**config).fit(np.tile(X, (2, 1)), np.tile(y, 2))
         # Translate fixed task labels into model probability-column indices.
         encoded = np.searchsorted(model.classes_, y)
@@ -65,9 +65,24 @@ def analyze_logreg_optimizer(data_dir='data'):
             'repeat_max_abs_weight_difference': w_error, 'repeat_max_abs_bias_difference': b_error,
             'checks': checks,
         }
+        if include_history:
+            report['analysis']['history'] = model.history_
+            report['analysis']['completed_updates'] = model.n_iter_
         if not all(checks.values()):
             report.update(ok=False, status='fail')
     except (OSError, UnicodeError, csv.Error, KeyError, ValueError, FloatingPointError) as error:
         report.update(ok=False, status='fail',
                       error=f'Cannot verify logistic optimizer ({type(error).__name__}).')
+    return report
+
+
+def analyze_logreg_training(data_dir='data'):
+    """Same fixed training diagnostic, now with all post-update checkpoints."""
+    report = analyze_logreg_optimizer(data_dir, include_history=True)
+    report['notes'] += [
+        'History epoch 0 is zero initialization; epoch k is the state after exactly k updates.',
+        'Each objective and both gradient L2 norms describe the same parameter state.',
+        'All 401 states are logged, including the final state after 400 updates; no checkpoint is selected.',
+        'History has no timestamps; floating point details may vary across NumPy/BLAS platforms.',
+    ]
     return report

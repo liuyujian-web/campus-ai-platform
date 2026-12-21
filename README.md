@@ -65,6 +65,8 @@ scripts/analyze_context.py 情境特征诊断与统计
 scripts/analyze_text_features.py 分类特征诊断（不训练模型、不报告准确率）
 scripts/analyze_text_split.py 正文分组划分、类别覆盖与词表诊断
 scripts/analyze_logreg.py 修正后的逻辑回归训练集诊断（不评估留出集）
+scripts/record_logreg_training.py 记录每轮训练目标与梯度范数
+scripts/plot_logreg_training.py 从已有日志导出 PNG/SVG/PDF 曲线
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -485,7 +487,7 @@ db = mean(P - Y, axis=0)
 L2 不除以 n，偏置不正则化。损失使用移位后的 log-sum-exp，
 不对可能下溢为零的概率直接取对数，也不以概率裁剪改变目标。
 内部使用 float64，固定轮数、零初始化的全批量梯度下降；
-未加入早停、自动步长、参数搜索或训练曲线，这些留待后续工作。
+尚未加入早停、自动步长或新的参数搜索；训练日志与曲线见第 14 节。
 有限正学习率不保证任意输入都收敛，溢出会明确失败，不返回非有限模型；
 一次失败的重新拟合会保留上一次成功拟合的状态。
 
@@ -515,3 +517,58 @@ predict 返回原始整数标签。支持单类训练及 (0, 特征数) 的空�
 旧 `supervised.json/md`、`supervised_grouped.json/md` 和教师参考报告均保留原内容。
 后续主动运行分类实验时，报告会带 `mean_cross_entropy_l2_v1` 优化器标识与损失定义，
 避免将旧成绩误记为修复后的结果。近似模板重复、存储标签冲突及最终留出数据仍需后续处理。
+
+## 14. 训练日志与损失曲线
+
+第十一次功能提交增加可选的逻辑回归训练记录：
+
+```python
+from ml.supervised import LogisticRegression
+
+model = LogisticRegression(lr=0.2, l2=0.01, epochs=400, record_history=True)
+model.fit(X_train, y_train)
+history = model.history_   # 独立复制的字典列表，修改它不影响模型内部日志
+print(model.n_iter_, history[0], history[-1])
+```
+
+record_history 默认为 False，拟合后 history_ 为空列表；未拟合时读取会明确报错。
+开启时，第 0 条为零初始化，epoch=k 表示完成 k 次更新后的参数状态。
+400 次更新对应 401 条记录，最后一条包含最后一次更新的结果。
+每条记录都包含该状态的 objective、weight_gradient_l2、bias_gradient_l2，
+目标值定义仍为平均交叉熵加权重 L2 正则，梯度包含对应正则项。
+不保存完整参数矩阵、正文、预测或机器时间，日志额外内存随轮数线性增长。
+开启日志会多计算一次最终目标和梯度，以及各记录的梯度范数；
+不会额外更新参数，也不会按曲线选择模型、改变学习率、早停或过滤目标上升的轮次。
+非有限计算明确失败；失败重训保留原模型和原日志，成功重训替换日志。
+
+记录固定训练集日志：
+
+```powershell
+./.venv/Scripts/python.exe scripts/record_logreg_training.py --data-dir data --output reports/logreg_training.json
+```
+
+沿用第 13 节的固定训练集、词表和参数，记录全部 401 个状态；
+初始/最终目标及最终梯度范数与旧优化器诊断一致。
+该命令不转换验证/测试正文，不计算分类分数，也不自动重跑完整分类网格。
+省略 --output 时只输出 JSON；输出保护和退出码与第 6 节一致。
+同一数值环境可复现日志，跨 NumPy/BLAS 平台的末位浮点数可能不同。
+
+绘图依赖是可选的，核心训练和服务不依赖 Matplotlib：
+
+```powershell
+./.venv/Scripts/python.exe -m pip install -r requirements-plots.txt
+./.venv/Scripts/python.exe scripts/plot_logreg_training.py --input reports/logreg_training.json --output reports/logreg_training.png
+```
+
+也可将输出后缀设为 .svg 或 .pdf。绘图仅消费已有 JSON，不加载数据集或训练模型，
+拒绝失败、缺轮次、错序、非有限或负值日志；不能覆盖输入日志或写入源数据目录。
+如果源数据不在默认 data 目录，绘图时通过 --data-dir 指定受保护的源目录。
+缺少绘图依赖、输入错误或输出失败均返回退出码 2，成功为 0。
+
+![固定训练集的目标值与梯度范数曲线](reports/logreg_training.png)
+
+左图为训练目标，右图为权重和偏置梯度范数，均使用线性刻度并保留所有记录。
+曲线来自 538 条训练记录、416 个特征，固定 lr=0.2、l2=0.01、400 次更新；
+目标从 1.386294 降至 0.363249。它显示本次训练过程，不能证明已经收敛、
+泛化效果改善或验证/测试成绩提升。历史模型报告及第 13 节诊断报告保留不变，
+后续网格实验和分类对照需要另行运行并记录。

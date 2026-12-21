@@ -1,0 +1,2 @@
+# Optional: plot saved training JSON. Core training does not require Matplotlib.
+matplotlib==3.10.8
