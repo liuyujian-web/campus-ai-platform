@@ -48,6 +48,7 @@ ml/noise.py         噪声标记分布、假设剔除后的覆盖变化、相同
 ml/annotation.py    独立复标抽样、文件校验与一致率/Cohen's κ
 ml/context.py       按日期派生情境、校验行对应关系、固定六列编码
 ml/text_features.py 训练集拟合的字符一元/二元 count、binary、TF-IDF 特征
+ml/text_split.py    按相同正文分组的固定训练/验证/测试划分
 ml/supervised.py    逻辑回归 / KNN / 高斯朴素贝叶斯 / CART 决策树
 ml/cluster.py       K-Means 与轮廓系数
 ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启动指标
@@ -62,6 +63,7 @@ scripts/analyze_noise.py 噪声分析命令行入口
 scripts/annotations.py 生成复标任务与评估两份标注
 scripts/analyze_context.py 情境特征诊断与统计
 scripts/analyze_text_features.py 分类特征诊断（不训练模型、不报告准确率）
+scripts/analyze_text_split.py 正文分组划分、类别覆盖与词表诊断
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -367,13 +369,14 @@ IDF = log((1 + 训练文档数) / (1 + 包含该片段的训练文档数)) + 1�
 稠密实现适用于当前教学数据，扩大词表前须考虑内存成本。
 
 ```python
-from ml.data import load_all, train_test_split
+from ml.data import load_all
 from ml.text_features import prepare_text_features
+from ml.text_split import split_text_groups
 
 rows = load_all("data")["texts"]
-train_rows, test_rows = train_test_split(rows, 0.25, seed=7)
-X_train, X_test, y_train, y_test, vectorizer = prepare_text_features(
-    train_rows, test_rows, ngram_range=(1, 2), weighting="count", min_df=1
+parts = split_text_groups(rows, seed=7)
+X_train, X_validation, y_train, y_validation, vectorizer = prepare_text_features(
+    parts["train"], parts["validation"], ngram_range=(1, 2), weighting="count", min_df=1
 )
 # 新文本只能 transform，不能在测试/推断时重新 fit：
 X_new = vectorizer.transform(["今晚图书馆一起自习"])
@@ -386,12 +389,12 @@ X_new = vectorizer.transform(["今晚图书馆一起自习"])
 旧 `ml.data.build_text_matrix` 保留为教师基线的全量单字计数函数，
 已更正文档，新的 run_supervised 不再使用它。
 
-分类训练入口已改为先按行划分，再以 count 模式拟合训练词表并转换测试集，
-写出的新训练报告会记录特征配置和剩余评估限制。
-本轮未重新覆盖 `reports/supervised.json/md`，其中分数仍属于旧的单字基线，
+分类训练入口现按相同正文分成训练、验证、测试三份，再以 count 模式拟合训练词表；
+写出的新报告记录特征配置、划分清单和剩余评估限制，详见第 12 节。
+`reports/supervised.json/md` 保留未覆盖，其中分数仍属于旧的单字基线，
 不能当作本次新特征的成绩。逻辑回归更新公式仍待后续修复。
 
-可复现的只读特征诊断：
+第八次功能提交的旧按行划分诊断仍可复现，用来说明重复正文的影响：
 
 ```powershell
 ./.venv/Scripts/python.exe scripts/analyze_text_features.py --data-dir data --output reports/text_features.json
@@ -400,11 +403,66 @@ X_new = vectorizer.transform(["今晚图书馆一起自习"])
 沿用只读报告的输出保护和退出码。报告对三种模式使用相同划分，
 记录源内容、划分编号、词表与 IDF 的指纹，及矩阵形状、非零数、内存和未知片段统计；
 不包含原始正文、完整词表、模型准确率或 F1。
-当前 seed=7 的 675/225 行划分，得到 153 个一元特征和 300 个二元特征，
+旧 seed=7 的 675/225 行划分，得到 153 个一元特征和 300 个二元特征，
 共 453 列；三种模式词表一致。
 
-当前划分有 100 种相同正文跨越训练/测试两侧，225 条测试正文均曾在训练集中出现；
+该旧划分有 100 种相同正文跨越训练/测试两侧，225 条测试正文均曾在训练集中出现；
 诊断因此返回 status=warn（ok=true，命令退出码为 0），数据质量检查本身仍为 pass。
 训练集拟合词表只解决了词表统计范围，不能消除正文重复导致的评估泄漏。
-按正文分组隔离、独立验证集选参和最终测试集评估属于下一项工作；
-当前网格搜索仍使用测试集选参，不应作为最终无泄漏实验结果。
+当前分类训练已使用下一节的新流程；本节旧诊断有意保留按行划分，不作为当前训练划分。
+
+## 12. 相同正文隔离与验证集选参
+
+第九次功能提交提供独立的 `ml/text_split.py`。相同正文按原字符串精确成组，
+不去空白、不转小写、不做 Unicode 归一化。同一正文的全部记录（包括不同来源、
+不同存储标签）必须分在同一个集合，不丢弃重复行，也不按多数标签重标。
+先按 Unicode 排序所有不同正文，再用 NumPy default_rng(seed=7) 打乱组编号，
+依次分配训练、验证、测试；集合内部按唯一 text_id 排序。
+CSV 行顺序不会改变分配，标签与 label_source 不参与分配，也不根据成绩重试种子。
+
+验证/测试各取 max(1, floor(组数 × 0.2)) 组，训练取剩余组。
+比例针对不同正文组，不保证行数或类别比例相同；不作标签分层。
+少于三种正文、重复编号、缺失字段、非法标签、比例或种子会明确报错。
+通用划分函数报告缺失类别；分类训练入口要求三份集合都包含四类，
+不满足时在训练和写报告前停止，不能通过挑选测试结果决定种子。
+
+只读诊断及完整训练命令：
+
+```powershell
+./.venv/Scripts/python.exe scripts/analyze_text_split.py --data-dir data --output reports/text_split.json
+./.venv/Scripts/python.exe ml/train.py --supervised
+```
+
+只读诊断沿用第 6 节输出保护和退出码，先检查六张表，再记录每份集合的全部 text_id、
+行数、组数、四类计数、缺失类别、标签冲突组、两两相同正文交集及训练词表覆盖。
+源内容指纹按 text_id 排序后以规范 JSON 计算，报告不包含原始正文或机器绝对路径；
+可由清单对应到源 CSV，不生成新的数据副本。
+
+当前数据的固定划分：
+
+| 集合 | 不同正文组 | 行数 | 同文异标签组 |
+|---|---|---|---|
+| 训练 | 73 | 538 | 30 |
+| 验证 | 24 | 225 | 12 |
+| 测试 | 24 | 137 | 7 |
+
+全部 900 行恰好出现一次，三个集合的相同正文两两交集均为 0，各自都有四类。
+训练集得到 416 个字符一元/二元特征；验证和测试只转换，未知片段忽略。
+报告 status=warn、ok=true 是因为 49 组存储标签冲突仍在，并非精确正文隔离失败。
+近似模板、语义重复、用户隔离和时间隔离尚未处理，不能把交集为零称为全面无泄漏。
+
+训练使用原来的 13 组参数，只在训练集拟合词表和模型，以验证集未舍入的四类
+Macro-F1 选参，Accuracy 次之，完全相同保留预先声明的首个参数组合。
+同样依据验证指标从四个模型族中选定模型，随后每个模型族的选定项各评估一次测试集。
+不在参数网格中访问测试特征或测试预测，不按测试成绩重新排名，不合并训练+验证重训。
+在划分及训练/验证数据固定时，更改测试正文或标签不会影响选参；
+回归测试还核对预测调用顺序。改动源数据后重新划分属于另一份实验输入。
+
+新结果写入 [supervised_grouped.json](reports/supervised_grouped.json) 和
+[supervised_grouped.md](reports/supervised_grouped.md)，包含验证网格、选定规则与测试成绩，
+旧 `supervised.json/md` 和教师参考报告保留不动。
+JSON 保留未舍入指标，Markdown 只显示四位小数；运行耗时会随机器和负载变化。
+本次已实际跑通四类模型，但逻辑回归梯度缩放问题仍未修复，不能当作修复后的最终模型结果。
+划分和特征均与旧基线不同，不能直接用新旧分数差证明某个改动提升效果；
+独立复标、算法修复及固定协议下的后续对照仍待完成。
+测试集已在此协议下评估，如根据其结果调整方案，需要另留新数据作最终确认。

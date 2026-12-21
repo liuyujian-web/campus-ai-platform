@@ -1,4 +1,4 @@
-"""Reproducible feature diagnostics, without retraining or reporting model scores."""
+"""Legacy random-row feature diagnostics, without training or model scores."""
 import csv
 import hashlib
 import json
@@ -24,7 +24,7 @@ def analyze_text_features(data_dir='data'):
         'notes': [
             'Feature diagnostics only: no classifier is trained and no accuracy/F1 is reported.',
             'Existing supervised model reports remain historical baseline results until explicitly regenerated.',
-            'Random row split uses test_ratio=0.25, seed=7; exact-text group isolation is not yet implemented.',
+            'Legacy diagnostic retains random row split test_ratio=0.25, seed=7; current grouped splits are audited by analyze_text_split.py.',
             'Train-only vocabulary/IDF does not remove duplicate-text leakage or test-based hyperparameter selection.',
             'Text strings are preserved verbatim; labels/source/IDs are excluded from feature extraction.',
             'Fingerprints use parsed content or ordered names serialized as UTF-8 JSON '

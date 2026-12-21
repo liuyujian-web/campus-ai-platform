@@ -8,16 +8,22 @@
 import argparse
 import json
 import os
+from pathlib import Path
+import sys
 import time
 
 import numpy as np
 
-import cluster
-import data as D
-import llm_client
-import recommend as RC
-import supervised as SV
-from text_features import LABELS, prepare_text_features
+if __package__ in (None, ''):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from ml import cluster
+from ml import data as D
+from ml import llm_client
+from ml import recommend as RC
+from ml import supervised as SV
+from ml.text_features import LABELS, prepare_text_features
+from ml.text_split import PARTITIONS, describe_text_split, split_text_groups
 
 REPORT_DIR = "reports"
 
@@ -34,22 +40,30 @@ def _md(name, lines):
         f.write("\n".join(lines) + "\n")
 
 
-def metrics(y, p):
+def metrics(y, p, *, classes=None, digits=4):
     acc = float((y == p).mean())
     f1s = []
-    for c in set(y):
+    for c in set(y) if classes is None else classes:
         tp = int(((y == c) & (p == c)).sum())
         fp = int(((y != c) & (p == c)).sum())
         fn = int(((y == c) & (p != c)).sum())
         f1s.append(2 * tp / (2 * tp + fp + fn) if tp else 0.0)
-    return {"accuracy": round(acc, 4), "macro_f1": round(float(np.mean(f1s)), 4)}
+    result = {"accuracy": acc, "macro_f1": float(np.mean(f1s))}
+    return result if digits is None else {key: round(value, digits) for key, value in result.items()}
 
 
 def run_supervised(d):
-    tr, te = D.train_test_split(d["texts"], 0.25, seed=7)
-    Xtr, Xte, ytr, yte, vectorizer = prepare_text_features(tr, te)
+    partitions = split_text_groups(d["texts"])
+    audit = describe_text_split(partitions)
+    if any(audit['partitions'][part]['missing_labels'] for part in PARTITIONS):
+        raise ValueError('Every partition must cover all four task labels; do not retry seeds using scores.')
+    tr, va, te = (partitions[part] for part in PARTITIONS)
+    Xtr, Xva, ytr, yva, vectorizer = prepare_text_features(tr, va)
     labels = list(LABELS)
-    rows = []
+    rows, best = [], {}
+    def rank(row):
+        return row['validation']['macro_f1'], row['validation']['accuracy']
+
     for name, kw_grid in [("logreg", {"lr": [0.2, 0.5], "l2": [0.001, 0.01, 0.1]}),
                           ("knn", {"k": [3, 5, 9]}),
                           ("nb", {}),
@@ -59,26 +73,52 @@ def run_supervised(d):
             kw = dict(zip(keys, combo))
             t0 = time.time()
             m = SV.MODELS[name](**kw).fit(Xtr, ytr)
-            mt = metrics(yte, m.predict(Xte))
-            rows.append({"model": name, **kw, **mt, "sec": round(time.time() - t0, 2)})
-    rows.sort(key=lambda r: -r["macro_f1"])
-    _dump("supervised", {"labels": labels, "n_train": len(tr), "n_test": len(te),
-                         "features": {"ngram_range": list(vectorizer.ngram_range),
-                                      "weighting": vectorizer.weighting, "min_df": vectorizer.min_df,
-                                      "vocabulary_size": len(vectorizer.feature_names_),
-                                      "fit_scope": "training rows only"},
-                         "limitations": ["Random row split may share exact texts across train and test.",
-                                         "Grid selection uses this test split; validation selection is pending."],
-                         "results": rows})
-    _md("supervised", ["# 有监督模型基线", "",
-                       f"训练 {len(tr)} 条 / 测试 {len(te)} 条, 标签 {labels}", "",
-                       f"训练集拟合字符 1–2 元计数，特征数 {len(vectorizer.feature_names_)}。", "",
-                       "注意：随机按行划分仍可能存在同文重叠，网格搜索使用测试集选参；"
-                       "当前结果不代表无泄漏的最终评估。", "",
-                       "| 模型 | 参数 | Accuracy | Macro-F1 | 耗时(s) |",
-                       "|---|---|---|---|---|"] +
-                      [f"| {r['model']} | {({k: v for k, v in r.items() if k not in ('model','accuracy','macro_f1','sec')})} "
-                       f"| {r['accuracy']} | {r['macro_f1']} | {r['sec']} |" for r in rows])
+            mt = metrics(yva, m.predict(Xva), classes=range(len(LABELS)), digits=None)
+            row = {"model": name, "params": kw, "validation": mt,
+                   "sec": round(time.time() - t0, 2)}
+            rows.append(row)
+            # Compare full precision; exact ties retain the first declared grid candidate.
+            if name not in best or rank(row) > rank(best[name][0]):
+                best[name] = row, m
+    chosen = max((row for row, _ in best.values()), key=rank)
+    # No test features or predictions are accessed until every selection is locked.
+    Xte = vectorizer.transform([row['text'] for row in te])
+    yte = np.array([LABELS.index(row['label']) for row in te])
+    selected = [{**row, 'test': metrics(yte, model.predict(Xte),
+                                      classes=range(len(LABELS)), digits=None)}
+                for row, model in best.values()]
+    report = {"schema_version": 2, "labels": labels,
+              "n_train": len(tr), "n_validation": len(va), "n_test": len(te),
+              "split": {"kind": "verbatim_exact_text_groups", "seed": 7,
+                        "validation_group_ratio": 0.2, "test_group_ratio": 0.2, **audit},
+              "features": {"ngram_range": list(vectorizer.ngram_range),
+                           "weighting": vectorizer.weighting, "min_df": vectorizer.min_df,
+                           "vocabulary_size": len(vectorizer.feature_names_),
+                           "fit_scope": "training rows only"},
+              "selection": {"scope": "validation only", "primary": "unrounded macro_f1",
+                            "secondary": "unrounded accuracy", "ties": "first declared candidate",
+                            "refit": False, "selected_model": chosen['model'],
+                            "selected_params": chosen['params'],
+                            "test_policy": "one evaluation per validation-selected model family; no test ranking"},
+              "limitations": ["Only exact text equality is isolated; templates and semantic near-duplicates may overlap.",
+                              "Stored-label conflicts remain unresolved; no relabeling or row dropping.",
+                              "Logistic regression gradient scaling is still pending correction.",
+                              "Test results are not used for selection; changing this fixed protocol needs a new holdout."],
+              "validation_grid": rows, "selected_models": selected}
+    _dump("supervised_grouped", report)
+    _md("supervised_grouped", ["# 按相同正文隔离的分类实验", "",
+                              f"训练 {len(tr)} / 验证 {len(va)} / 测试 {len(te)} 条；四类固定 Macro-F1。", "",
+                              "只以验证集 Macro-F1、Accuracy 依次选参，完全相同则保留网格中首项；"
+                              "选择使用未舍入指标。每个模型族仅评估选定的一项测试成绩。", "",
+                              f"验证集选定模型：{chosen['model']}，参数 {chosen['params']}。"
+                              "不按测试成绩重新排名，不使用训练+验证集重训。", "",
+                              "相同正文两两交集为零；近似模板与语义重复未隔离。标签冲突及逻辑回归梯度问题仍待处理。", "",
+                              "旧 supervised.json/md 为历史基线，不应与本划分直接比较来证明效果提升。", "",
+                              "| 模型 | 验证集选定参数 | 验证 Accuracy | 验证 Macro-F1 | 测试 Accuracy | 测试 Macro-F1 |",
+                              "|---|---|---|---|---|---|"] +
+                             [f"| {r['model']} | {r['params']} | {r['validation']['accuracy']:.4f} "
+                              f"| {r['validation']['macro_f1']:.4f} | {r['test']['accuracy']:.4f} "
+                              f"| {r['test']['macro_f1']:.4f} |" for r in selected])
     return rows
 
 

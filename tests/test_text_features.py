@@ -163,8 +163,12 @@ class TextFeatureIntegrationTests(unittest.TestCase):
             spec = importlib.util.spec_from_file_location('feature_test_train', ROOT / 'ml/train.py')
             train = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(train)
-        train_rows = [{'text': '训练', 'label': 'normal'}, {'text': '训练练', 'label': 'ad'}]
-        test_rows = [{'text': '训练陌', 'label': 'privacy'}]
+        train_rows = [{'text_id': f'tr{index}', 'text': '训练' + str(index), 'label': label}
+                      for index, label in enumerate(LABELS)]
+        validation_rows = [{'text_id': f'va{index}', 'text': '训练陌' + str(index), 'label': label}
+                           for index, label in enumerate(LABELS)]
+        test_rows = [{'text_id': f'te{index}', 'text': '训练测' + str(index), 'label': label}
+                     for index, label in enumerate(LABELS)]
         captured = []
 
         class StubModel:
@@ -187,13 +191,15 @@ class TextFeatureIntegrationTests(unittest.TestCase):
             captured.append(result[-1])
             return result
 
-        with patch.object(train.D, 'train_test_split', return_value=(train_rows, test_rows)), \
+        with patch.object(train, 'split_text_groups', return_value={
+                'train': train_rows, 'validation': validation_rows, 'test': test_rows}), \
                 patch.object(train, 'prepare_text_features', side_effect=prepare), \
                 patch.dict(train.SV.MODELS, {name: StubModel for name in train.SV.MODELS}), \
                 patch.object(train, '_dump') as dump, patch.object(train, '_md'):
-            rows = train.run_supervised({'texts': train_rows + test_rows})
+            rows = train.run_supervised({'texts': train_rows + validation_rows + test_rows})
         self.assertEqual(len(rows), 13)
         self.assertNotIn('陌', captured[0].vocabulary_)
+        self.assertNotIn('测', captured[0].vocabulary_)
         saved = dump.call_args.args[1]
         self.assertEqual(saved['features']['fit_scope'], 'training rows only')
         self.assertEqual(saved['features']['vocabulary_size'], len(captured[0].vocabulary_))
