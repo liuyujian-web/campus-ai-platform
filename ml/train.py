@@ -95,6 +95,9 @@ def run_supervised(d):
                            "weighting": vectorizer.weighting, "min_df": vectorizer.min_df,
                            "vocabulary_size": len(vectorizer.feature_names_),
                            "fit_scope": "training rows only"},
+              "optimizers": {"logreg": {"version": SV.LOGREG_OPTIMIZER_VERSION,
+                                       "objective": "mean cross-entropy + 0.5*l2*sum(w**2)",
+                                       "bias_regularized": False, "epochs": 400}},
               "selection": {"scope": "validation only", "primary": "unrounded macro_f1",
                             "secondary": "unrounded accuracy", "ties": "first declared candidate",
                             "refit": False, "selected_model": chosen['model'],
@@ -102,7 +105,7 @@ def run_supervised(d):
                             "test_policy": "one evaluation per validation-selected model family; no test ranking"},
               "limitations": ["Only exact text equality is isolated; templates and semantic near-duplicates may overlap.",
                               "Stored-label conflicts remain unresolved; no relabeling or row dropping.",
-                              "Logistic regression gradient scaling is still pending correction.",
+                              "Corrected logistic regression uses fixed-step training; convergence is not guaranteed for arbitrary data.",
                               "Test results are not used for selection; changing this fixed protocol needs a new holdout."],
               "validation_grid": rows, "selected_models": selected}
     _dump("supervised_grouped", report)
@@ -112,7 +115,8 @@ def run_supervised(d):
                               "选择使用未舍入指标。每个模型族仅评估选定的一项测试成绩。", "",
                               f"验证集选定模型：{chosen['model']}，参数 {chosen['params']}。"
                               "不按测试成绩重新排名，不使用训练+验证集重训。", "",
-                              "相同正文两两交集为零；近似模板与语义重复未隔离。标签冲突及逻辑回归梯度问题仍待处理。", "",
+                              "逻辑回归使用平均交叉熵梯度与 L2 正则（偏置不正则化），固定训练 400 轮。", "",
+                              "相同正文两两交集为零；近似模板与语义重复未隔离，标签冲突仍待处理。", "",
                               "旧 supervised.json/md 为历史基线，不应与本划分直接比较来证明效果提升。", "",
                               "| 模型 | 验证集选定参数 | 验证 Accuracy | 验证 Macro-F1 | 测试 Accuracy | 测试 Macro-F1 |",
                               "|---|---|---|---|---|---|"] +

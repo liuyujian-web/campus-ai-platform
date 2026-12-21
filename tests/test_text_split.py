@@ -237,6 +237,8 @@ class ValidationSelectionTests(unittest.TestCase):
             self.assertEqual((report['n_train'], report['n_validation'], report['n_test']), (538, 225, 137))
             self.assertEqual(set(report['split']['shared_exact_texts'].values()), {0})
             self.assertEqual(len(report['selected_models']), 4)
+            self.assertEqual(report['optimizers']['logreg']['version'], 'mean_cross_entropy_l2_v1')
+            self.assertFalse(report['optimizers']['logreg']['bias_regularized'])
             self.assertEqual(report['split']['partitions'],
                              analyze_text_split(ROOT / 'data')['analysis']['partitions'])
             expected = max(report['validation_grid'], key=lambda row:

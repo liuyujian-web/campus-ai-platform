@@ -3,7 +3,12 @@
 约定: 输入 X (n_samples, n_features), y (n_samples,) 为整数标签。
 所有模型都提供 fit / predict, 便于统一网格搜索。
 """
+from numbers import Real
+
 import numpy as np
+
+
+LOGREG_OPTIMIZER_VERSION = 'mean_cross_entropy_l2_v1'
 
 
 def _softmax(z):
@@ -18,34 +23,90 @@ def _onehot(y, n_cls):
     return Y
 
 
+def _softmax_loss_gradient(X, y, w, b, l2):
+    """Mean cross-entropy + 0.5*l2*sum(w**2); y is a class-column index.
+
+    Internal numeric kernel: validated nonempty arrays and float64 parameters.
+    Shift logits before log-sum-exp; never take log of an underflowed probability.
+    Bias is unregularized; the L2 gradient is not divided by sample count.
+    """
+    logits = X @ w + b
+    shifted = logits - logits.max(axis=1, keepdims=True)
+    exp = np.exp(shifted)
+    totals = exp.sum(axis=1, keepdims=True)
+    loss = np.mean(np.log(totals[:, 0]) - shifted[np.arange(len(y)), y])
+    loss += 0.5 * l2 * np.sum(w ** 2)
+    residual = exp / totals
+    residual[np.arange(len(y)), y] -= 1
+    return float(loss), X.T @ residual / len(y) + l2 * w, residual.mean(axis=0)
+
+
 class LogisticRegression:
     """多分类逻辑回归(softmax)。
 
-    损失 = 交叉熵 + 0.5 * l2 * ||w||^2, 用全批量梯度下降优化。
+    损失 = 平均交叉熵 + 0.5 * l2 * ||w||^2，偏置不正则化。
+    固定轮数的全批量梯度下降；正学习率不保证任意数据上收敛。
+    类别支持任意整数标签，概率列对应 classes_；每次 fit 从零初始化。
     """
 
     def __init__(self, lr=0.5, epochs=400, l2=0.01):
         self.lr, self.epochs, self.l2 = lr, epochs, l2
+        self._validate_parameters()
+
+    def _validate_parameters(self):
+        for name, value in (('lr', self.lr), ('l2', self.l2)):
+            if (isinstance(value, bool) or not isinstance(value, Real)
+                    or not np.isfinite(value) or value < 0 or (name == 'lr' and value == 0)):
+                raise ValueError('lr must be finite and positive; l2 must be finite and nonnegative.')
+        if type(self.epochs) is not int or self.epochs < 1:
+            raise ValueError('epochs must be a positive integer.')
+
+    @staticmethod
+    def _matrix(X):
+        raw = np.asarray(X)
+        if raw.dtype.kind not in 'iuf':
+            raise ValueError('X must contain real numeric values.')
+        X = np.asarray(raw, dtype=np.float64)
+        if X.ndim != 2 or X.shape[1] == 0 or not np.isfinite(X).all():
+            raise ValueError('X must be a finite 2D matrix with at least one feature.')
+        return X
 
     def fit(self, X, y):
-        self.n_cls_ = int(y.max()) + 1
-        n, d = X.shape
-        self.w_ = np.zeros((d, self.n_cls_))
-        self.b_ = np.zeros(self.n_cls_)
-        Y = _onehot(y, self.n_cls_)
-        for _ in range(self.epochs):
-            P = _softmax(X @ self.w_ + self.b_)
-            err = P - Y
-            # 权重衰减项保证参数不会无限增长
-            self.w_ -= self.lr * (X.T @ err + self.l2 * self.w_)
-            self.b_ -= self.lr * err.mean(axis=0)
+        self._validate_parameters()
+        X, y = self._matrix(X), np.asarray(y)
+        if (len(X) == 0 or y.ndim != 1 or len(y) != len(X)
+                or y.dtype.kind not in 'iu'):
+            raise ValueError('Training needs nonempty X and one integer label per row.')
+        classes, encoded = np.unique(y, return_inverse=True)
+        d = X.shape[1]
+        w = np.zeros((d, len(classes)))
+        b = np.zeros(len(classes))
+        # Keep an earlier fitted model intact if a new fit fails.
+        with np.errstate(over='raise', invalid='raise', divide='raise', under='ignore'):
+            for _ in range(self.epochs):
+                loss, grad_w, grad_b = _softmax_loss_gradient(X, encoded, w, b, self.l2)
+                if not np.isfinite(loss):
+                    raise FloatingPointError('Nonfinite logistic regression objective.')
+                w -= self.lr * grad_w
+                b -= self.lr * grad_b
+            if not np.isfinite(w).all() or not np.isfinite(b).all():
+                raise FloatingPointError('Nonfinite logistic regression parameters.')
+        self.w_, self.b_, self.classes_ = w, b, classes
+        self.n_cls_, self.n_features_in_ = len(classes), d
         return self
 
     def predict(self, X):
-        return (X @ self.w_ + self.b_).argmax(axis=1)
+        probabilities = self.predict_proba(X)
+        return self.classes_[probabilities.argmax(axis=1)]
 
     def predict_proba(self, X):
-        return _softmax(X @ self.w_ + self.b_)
+        if not hasattr(self, 'classes_'):
+            raise ValueError('Fit logistic regression before prediction.')
+        X = self._matrix(X)
+        if X.shape[1] != self.n_features_in_:
+            raise ValueError('Prediction feature count differs from training.')
+        with np.errstate(over='raise', invalid='raise', under='ignore'):
+            return _softmax(X @ self.w_ + self.b_)
 
 
 class KNN:

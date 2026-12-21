@@ -1,0 +1,104 @@
+{
+  "analysis": {
+    "checks": {
+      "finite_parameters": true,
+      "objective_decreased": true,
+      "repeat_fit_equal_at_1e_12": true
+    },
+    "config": {
+      "epochs": 400,
+      "l2": 0.01,
+      "lr": 0.2
+    },
+    "final_bias_gradient_l2": 0.0022413259416211306,
+    "final_objective": 0.3632487847588815,
+    "final_weight_gradient_l2": 0.005852947961149069,
+    "initial_objective": 1.3862943611198906,
+    "labels": [
+      "abuse",
+      "ad",
+      "normal",
+      "privacy"
+    ],
+    "model_classes": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "optimizer": "mean_cross_entropy_l2_v1",
+    "repeat_max_abs_bias_difference": 2.220446049250313e-16,
+    "repeat_max_abs_weight_difference": 1.6653345369377348e-16,
+    "repeated_rows": 1076,
+    "scope": "training rows only",
+    "training_content_sha256": "80b0b1694a1ccdce525604d6765e66bf9f7eda82b80bc364bc87425d3acc864c",
+    "training_groups": 73,
+    "training_rows": 538,
+    "vocabulary_size": 416
+  },
+  "notes": [
+    "Correctness diagnostics only; no validation/test features, predictions or scores are computed.",
+    "Use the fixed seed=7 exact-text grouped training partition; fit vocabulary on training rows only.",
+    "Mean cross-entropy + 0.5*l2*sum(w**2); grad_w=X.T@(P-Y)/n+l2*w; grad_b=mean(P-Y).",
+    "Bias is not regularized; L2 is not divided by sample count.",
+    "Fixed diagnostic settings lr=0.2, epochs=400, l2=0.01; no parameter search or early stopping.",
+    "Duplicating every training row twice should preserve the mean-loss fit up to floating point error.",
+    "Loss decrease on this fixed dataset is a diagnostic, not a convergence guarantee for arbitrary inputs.",
+    "Historical supervised and supervised_grouped reports retain scores from older implementations.",
+    "Training content fingerprint: rows sorted by text_id, UTF-8 JSON, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")."
+  ],
+  "ok": true,
+  "quality": {
+    "issues": [],
+    "notes": [
+      "is_noise is a synthetic marker, not an invalid-data verdict.",
+      "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+      "Repeated text templates are counted, not automatically removed or treated as invalid."
+    ],
+    "ok": true,
+    "schema_version": 1,
+    "statistics": {
+      "duplicate_text_rows": 779,
+      "items_without_interactions": 0,
+      "label_counts": {
+        "abuse": 170,
+        "ad": 190,
+        "normal": 400,
+        "privacy": 140
+      },
+      "label_source_counts": {
+        "groupA": 824,
+        "groupB": 76
+      },
+      "noise_marked_interactions": 264,
+      "users_without_interactions": 1
+    },
+    "status": "pass",
+    "summary": {
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "tables": {
+      "context": {
+        "rows": 5290
+      },
+      "interactions": {
+        "rows": 5290
+      },
+      "items": {
+        "rows": 60
+      },
+      "social": {
+        "rows": 971
+      },
+      "texts": {
+        "rows": 900
+      },
+      "users": {
+        "rows": 320
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "pass"
+}
