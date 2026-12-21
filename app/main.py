@@ -8,13 +8,12 @@ import sqlite3
 import sys
 from threading import RLock
 import time
-from typing import Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import ValidationError
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ml"))
 sys.path.insert(0, os.path.dirname(__file__))
@@ -23,6 +22,10 @@ import data as D  # noqa: E402
 import llm_client  # noqa: E402
 import recommend as RC  # noqa: E402
 from store import PublicationStore  # noqa: E402
+from schemas import (  # noqa: E402
+    AuditRecord, AuditResult, ErrorResponse, LoginBody, LoginResponse,
+    PublishBody, PublishResponse, Recommendation, StatsResponse,
+)
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
 DATA = D.load_all(os.path.join(BASE, "data"))
@@ -32,19 +35,15 @@ W = np.zeros((N_U, N_U), dtype=np.float32)
 for a, b, w in D.social_edges(DATA["social"], N_U):
     W[a, b] = W[b, a] = w
 
-app = FastAPI(title="Campus Rec & Moderation")
+app = FastAPI(title="Campus Rec & Moderation", version="0.2.0",
+              description="本机教学演示：用户编号用于选择用户，不构成身份认证。")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
 STORE = PublicationStore(os.getenv("CAMPUS_DB_PATH", os.path.join(BASE, "runtime", "campus.sqlite3")))
 STATE_LOCK = RLock()
 
 
-class PublishBody(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-    user_id: str = Field(min_length=1, max_length=32, strict=True)
-    text: str = Field(min_length=4, max_length=2000, strict=True)
-    category: Literal["课程资料", "社团活动", "二手交易", "失物招领", "讲座信息", "社群动态"] = "社群动态"
+USER_NOT_FOUND = {404: {"model": ErrorResponse, "description": "Unknown user ID."}}
 
 
 @app.on_event("startup")
@@ -60,20 +59,27 @@ def index():
         return f.read()
 
 
-@app.post("/api/login")
-def login(body: dict):
-    uid = body.get("user_id", "")
+@app.post("/api/login", response_model=LoginResponse, responses=USER_NOT_FOUND)
+def login(body: LoginBody):
+    uid = body.user_id
     if uid not in {u["user_id"] for u in DATA["users"]}:
         raise HTTPException(404, "user not found")
     return {"user_id": uid, "name": f"用户{uid[1:]}"}
 
 
-@app.post("/api/publish")
+@app.post("/api/publish", response_model=PublishResponse, responses={
+    **USER_NOT_FOUND,
+    502: {"model": ErrorResponse, "description": "Invalid moderation response; no publication persisted."},
+    503: {"model": ErrorResponse, "description": "Publication storage unavailable."},
+})
 def publish(body: PublishBody):
     """发布内容: 先过审核, 通过后才进入推荐池。"""
     if body.user_id not in {u["user_id"] for u in DATA["users"]}:
         raise HTTPException(404, "user not found")
-    res = ENGINE["llm"].moderate(body.text)
+    try:
+        res = AuditResult.model_validate(ENGINE["llm"].moderate(body.text)).model_dump()
+    except ValidationError:
+        raise HTTPException(502, "invalid moderation response") from None
     item = None
     with STATE_LOCK:
         if res["label"] == "normal":
@@ -88,8 +94,9 @@ def publish(body: PublishBody):
             "item_id": item["item_id"] if item else None}
 
 
-@app.get("/api/recommend")
-def recommend(user_id: str, k: int = Query(default=10, ge=1, le=100)):
+@app.get("/api/recommend", response_model=list[Recommendation], responses=USER_NOT_FOUND)
+def recommend(user_id: str = Query(min_length=1, max_length=32),
+              k: int = Query(default=10, ge=1, le=100)):
     """给指定用户返回 Top-K 推荐, 并附可核验的理由。"""
     if user_id not in {u["user_id"] for u in DATA["users"]}:
         raise HTTPException(404, "user not found")
@@ -101,7 +108,7 @@ def recommend(user_id: str, k: int = Query(default=10, ge=1, le=100)):
 def _recommend(user_id, k):
     ck = f"{user_id}:{k}"
     if ck in ENGINE["cache"]:
-        return JSONResponse(ENGINE["cache"][ck])
+        return ENGINE["cache"][ck]
     i = int(user_id[1:]) - 1
     S = ENGINE["rec"].score(R)
     # 过滤掉该用户已经交互过的内容, 只保留未读候选
@@ -125,16 +132,16 @@ def _recommend(user_id, k):
                     "category": it["category"], "score": round(score, 4),
                     "reason": reason})
     ENGINE["cache"][ck] = out
-    return JSONResponse(out)
+    return out
 
 
-@app.get("/api/audit")
-def audit(limit: int = 20):
+@app.get("/api/audit", response_model=list[AuditRecord])
+def audit(limit: int = Query(default=20, ge=1, le=100)):
     with STATE_LOCK:
         return ENGINE["audit"][-limit:]
 
 
-@app.get("/api/stats")
+@app.get("/api/stats", response_model=StatsResponse)
 def stats():
     return {"users": N_U, "items": N_I + STORE.count(), "interactions": len(DATA["inter"]),
             "llm_backend": ENGINE["llm"].backend, "llm_model": ENGINE["llm"].model,

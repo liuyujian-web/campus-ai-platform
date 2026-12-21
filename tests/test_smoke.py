@@ -71,10 +71,11 @@ class BaselineSmokeTests(unittest.TestCase):
             cls.server.wait(timeout=5)
 
     @classmethod
-    def request(cls, path, body=None):
-        payload = None if body is None else json.dumps(body).encode("utf-8")
+    def request(cls, path, body=None, method=None):
+        payload = body if isinstance(body, bytes) else (
+            None if body is None else json.dumps(body).encode("utf-8"))
         req = Request(cls.base_url + path, data=payload,
-                      headers={"Content-Type": "application/json"})
+                      headers={"Content-Type": "application/json"}, method=method)
         try:
             response = cls.opener.open(req, timeout=3)
         except HTTPError as error:
@@ -115,6 +116,39 @@ class BaselineSmokeTests(unittest.TestCase):
     def test_unknown_login(self):
         status, _ = self.request("/api/login", {"user_id": "u9999"})
         self.assertEqual(status, 404)
+
+    def test_login_rejects_invalid_types_missing_fields_and_extra_fields(self):
+        examples = [
+            {}, [], 'u0100', 100, True, b'null', b'{"user_id":',
+            {'user_id': []}, {'user_id': {}}, {'user_id': None},
+            {'user_id': 100}, {'user_id': False}, {'user_id': ''},
+            {'user_id': '  '}, {'user_id': 'u' * 33},
+            {'user_id': 'u0100', 'password': 'unsupported'},
+        ]
+        for body in examples:
+            with self.subTest(body=body):
+                status, error = self.request('/api/login', body)
+                self.assertEqual(status, 422)
+                self.assertIsInstance(error['detail'], list)
+        status, error = self.request('/api/login', method='POST')
+        self.assertEqual(status, 422)
+        self.assertIsInstance(error['detail'], list)
+
+    def test_login_strips_surrounding_whitespace(self):
+        status, result = self.request('/api/login', {'user_id': '  u0100  '})
+        self.assertEqual(status, 200)
+        self.assertEqual(result, {'user_id': 'u0100', 'name': '用户0100'})
+
+    def test_unknown_user_error_contract(self):
+        for path, body in [
+            ('/api/login', {'user_id': 'u9999'}),
+            ('/api/publish', {'user_id': 'u9999', 'text': '图书馆一起自习'}),
+            ('/api/recommend?user_id=u9999', None),
+        ]:
+            with self.subTest(path=path):
+                status, error = self.request(path, body)
+                self.assertEqual(status, 404)
+                self.assertEqual(error, {'detail': 'user not found'})
 
     def test_recommendation_response(self):
         status, items = self.request("/api/recommend?user_id=u0100&k=10")
@@ -175,6 +209,100 @@ class BaselineSmokeTests(unittest.TestCase):
             with self.subTest(k=k):
                 status, _ = self.request(f"/api/recommend?user_id=u0100&k={k}")
                 self.assertEqual(status, 422)
+
+    def test_recommendation_user_parameter_contract(self):
+        for path in ('/api/recommend', '/api/recommend?user_id=',
+                     '/api/recommend?user_id=' + 'u' * 33):
+            with self.subTest(path=path):
+                status, error = self.request(path)
+                self.assertEqual(status, 422)
+                self.assertIsInstance(error['detail'], list)
+
+    def test_audit_limit_contract_rejects_zero_negative_and_unbounded_values(self):
+        for value in ('0', '-1', '101', 'abc', '1.5', ''):
+            with self.subTest(limit=value):
+                status, error = self.request('/api/audit?limit=' + value)
+                self.assertEqual(status, 422)
+                self.assertIsInstance(error['detail'], list)
+        for path in ('/api/audit', '/api/audit?limit=1', '/api/audit?limit=100'):
+            with self.subTest(path=path):
+                status, rows = self.request(path)
+                self.assertEqual(status, 200)
+                self.assertIsInstance(rows, list)
+                self.assertLessEqual(len(rows), 100)
+
+    def test_success_contracts_for_first_and_cached_recommendations(self):
+        path = '/api/recommend?user_id=u0100&k=3'
+        first, second = self.request(path), self.request(path)
+        self.assertEqual(first, second)
+        self.assertEqual(first[0], 200)
+        for row in first[1]:
+            self.assertEqual(set(row), {'item_id', 'title', 'category', 'score', 'reason'})
+            self.assertIsInstance(row['score'], float)
+        status, stats = self.request('/api/stats')
+        self.assertEqual(status, 200)
+        self.assertEqual(set(stats), {
+            'users', 'items', 'interactions', 'llm_backend', 'llm_model', 'warm_sec', 'cache_size'})
+        for key in ('users', 'items', 'interactions', 'cache_size'):
+            self.assertIs(type(stats[key]), int)
+            self.assertGreaterEqual(stats[key], 0)
+
+    def test_publish_rejects_extra_fields_before_any_state_change(self):
+        _, before = self.request('/api/stats')
+        _, audits = self.request('/api/audit?limit=100')
+        status, error = self.request('/api/publish', {
+            'user_id': 'u0100', 'text': '图书馆一起自习', 'label': 'normal'})
+        self.assertEqual(status, 422)
+        self.assertIsInstance(error['detail'], list)
+        _, after = self.request('/api/stats')
+        self.assertEqual(after['items'], before['items'])
+        self.assertEqual(self.request('/api/audit?limit=100')[1], audits)
+
+    def test_publish_and_audit_success_fields_are_explicit(self):
+        status, result = self.request('/api/publish', {
+            'user_id': 'u0100', 'text': '资料免费领，加微信'})
+        self.assertEqual(status, 200)
+        self.assertEqual(set(result), {'audit', 'published', 'item_id'})
+        self.assertEqual(set(result['audit']), {'label', 'confidence', 'evidence'})
+        self.assertIs(result['published'], False)
+        self.assertIsNone(result['item_id'])
+        status, rows = self.request('/api/audit?limit=1')
+        self.assertEqual(status, 200)
+        self.assertEqual(set(rows[0]), {'text', 'label', 'confidence', 'evidence'})
+
+    def test_openapi_documents_requests_responses_and_error_statuses(self):
+        status, schema = self.request('/openapi.json')
+        self.assertEqual(status, 200)
+        self.assertEqual(schema['info']['version'], '0.2.0')
+        components = schema['components']['schemas']
+        self.assertFalse(components['LoginBody']['additionalProperties'])
+        self.assertFalse(components['PublishBody']['additionalProperties'])
+        self.assertEqual(set(components['PublishBody']['required']), {'user_id', 'text'})
+        response_names = {'login': 'LoginResponse', 'publish': 'PublishResponse',
+                          'recommend': 'Recommendation', 'audit': 'AuditRecord', 'stats': 'StatsResponse'}
+        for name, model in response_names.items():
+            with self.subTest(api=name):
+                method = 'post' if name in ('login', 'publish') else 'get'
+                responses = schema['paths']['/api/' + name][method]['responses']
+                success = responses['200']['content']['application/json']['schema']
+                if name in ('recommend', 'audit'):
+                    self.assertEqual(success['type'], 'array')
+                    success = success['items']
+                self.assertEqual(success['$ref'], '#/components/schemas/' + model)
+                if name != 'stats':
+                    self.assertIn('422', responses)
+                if name in ('login', 'publish', 'recommend'):
+                    self.assertIn('404', responses)
+                if name == 'publish':
+                    self.assertIn('502', responses)
+                    self.assertIn('503', responses)
+        for endpoint, parameter in (('audit', 'limit'), ('recommend', 'k')):
+            operation = schema['paths']['/api/' + endpoint]['get']
+            spec = next(item['schema'] for item in operation['parameters'] if item['name'] == parameter)
+            self.assertEqual((spec['minimum'], spec['maximum']), (1, 100))
+        status, html = self.request('/docs')
+        self.assertEqual(status, 200)
+        self.assertIn('/openapi.json', html)
 
     def test_recommendation_candidate_exhaustion(self):
         with (ROOT / "data" / "interactions.csv").open(encoding="utf-8", newline="") as stream:

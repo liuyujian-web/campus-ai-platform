@@ -53,6 +53,7 @@ ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启�
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
 ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
+app/schemas.py      请求、响应模型与发布结果一致性约束
 app/static/         前端页面
 scripts/gen_data.py 数据生成
 scripts/check_data.py 数据检查命令行入口
@@ -289,3 +290,53 @@ X_context = build_context_features(data["inter"], data["context"])
 analysis 为 null、退出码为 1。context 的日历警告也会导致特征校验失败，
 修正输入后再运行。此处完成字段修复和特征接口，现有模型尚未消费这些特征；
 是否提升效果需要后续固定划分下的对照实验，不能从数据检查通过推断。
+
+## 10. HTTP 接口契约
+
+服务启动后，访问 [交互文档](http://127.0.0.1:8000/docs) 或
+[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) 查看当前 0.2.0 版契约。
+请求和响应由 `app/schemas.py` 定义，文档随运行代码生成，
+推荐首次计算与缓存命中均经过响应校验。
+
+| 方法与路径 | 请求 | 200 响应 |
+|---|---|---|
+| POST /api/login | JSON：user_id | user_id、name |
+| POST /api/publish | JSON：user_id、text，可选 category | audit、published、item_id |
+| GET /api/recommend | 必需 user_id；k 默认 10、范围 1–100 | 推荐数组，每项含 item_id、title、category、score、reason |
+| GET /api/audit | limit 默认 20、范围 1–100 | 最近审核记录数组，每项含 text、label、confidence、evidence |
+| GET /api/stats | 无 | users、items、interactions、llm_backend、llm_model、warm_sec、cache_size |
+
+登录和发布的 user_id 必须是真正的字符串，去首尾空白后长度为 1–32；
+禁止数字、数组、对象、null，以及未知的 JSON 字段。
+发布正文同样按去空白后 4–2000 字校验，category 沿用六个现有选项，
+省略时为“社群动态”。推荐的 user_id 查询项必须存在，长度为 1–32，
+不自动去首尾空白；k 和审核 limit 按整数解析。未知查询项未作拒绝约定。
+用户编号仅选择现有用户，不是身份认证或访问权限凭据。
+
+发布审核 audit 含 label、confidence、evidence：
+label 仅 normal/ad/abuse/privacy，confidence 为有限的 0–1 数值，evidence 为字符串。
+正常发布必须 published=true 且 item_id 为已持久化的 p 开头编号；
+被拦截仍是 HTTP 200，但 published=false、item_id=null。
+这三者的组合会被校验，不能把被拦截结果报告为发布成功。
+推荐无候选、审核记录为空时，均正常返回 200 和空数组；
+审核数组按记录顺序从旧到新返回所选窗口，前端可自行逆序展示。
+score 必须是有限数值；统计计数非负，warm_sec 可为 null。
+
+| 状态码 | 含义与响应 |
+|---|---|
+| 422 | 请求字段、类型或范围错误；detail 为 FastAPI 校验错误列表，包含 loc、msg、type 等 |
+| 404 | 参数格式合法但用户不存在；`{"detail":"user not found"}` |
+| 502 | 返回的审核对象不满足接口结构；`{"detail":"invalid moderation response"}` |
+| 503 | 发布数据库写入失败；`{"detail":"publication storage unavailable"}` |
+
+审核对象结构校验发生在数据库写入、追加审核日志及缓存失效之前；
+校验失败不会产生这些副作用。成功响应不符合声明模型属于服务端错误，
+不转换成用户请求的 422，也不静默返回不合规的缓存结果。
+客户端不应依赖校验错误列表的完整文本或额外字段，业务错误的 detail 为字符串。
+
+本轮修复了错误类型登录请求可能报 500、audit limit=0 返回全部记录的边界问题，
+并拒绝此前被忽略的 JSON 额外字段；现有前端发送的合法载荷保持兼容。
+结构校验不证明审核语义或证据正确：LLMClient 的网络失败 mock 降级、
+JSON 解析失败回退逻辑仍存在，后续第 25–30 项需独立改造和测试。
+接口模型测试、真实 HTTP 测试与缓存响应边界测试均包含在现有 unittest 命令中，
+不需要添加新的测试依赖。
