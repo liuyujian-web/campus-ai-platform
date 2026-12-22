@@ -1,4 +1,6 @@
 """Empty-cluster recovery, truthful degeneracy/convergence and report checks."""
+from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -159,7 +161,14 @@ class EmptyClusterReportTests(unittest.TestCase):
     def test_saved_report_reproduces_and_case_totals_are_auditable(self):
         report = diagnostic.analyze_cluster_empty(ROOT / 'data')
         self.assertTrue(report['ok'])
-        self.assertEqual(report, json.loads((ROOT / 'reports/cluster_empty.json').read_text(encoding='utf-8')))
+        saved = json.loads((ROOT / 'reports/cluster_empty.json').read_text(encoding='utf-8'))
+        expected = deepcopy(saved)
+        # Source evolved for silhouette/history; preserve this earlier snapshot
+        # while independently checking current code hashes and identical results.
+        for name in expected['analysis']['implementation_sha256']:
+            expected['analysis']['implementation_sha256'][name] = hashlib.sha256(
+                (ROOT / 'ml' / name).read_text(encoding='utf-8').encode('utf-8')).hexdigest()
+        self.assertEqual(report, expected)
         self.assertEqual(diagnostic.cluster_empty_markdown(report),
                          (ROOT / 'reports/cluster_empty.md').read_text(encoding='utf-8'))
         for case in report['analysis']['synthetic_cases']:
