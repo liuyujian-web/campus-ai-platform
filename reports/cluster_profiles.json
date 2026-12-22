@@ -1,0 +1,1754 @@
+{
+  "analysis": {
+    "clusters": [
+      {
+        "categories": [
+          {
+            "category": "二手交易",
+            "distinct_pairs": 284,
+            "global_pair_share": 0.22476370510396976,
+            "item_count": 12,
+            "pair_share": 0.09517426273458444,
+            "share_difference": -0.1295894423693853,
+            "user_coverage": 0.47023809523809523,
+            "users_with_category": 79
+          },
+          {
+            "category": "失物招领",
+            "distinct_pairs": 306,
+            "global_pair_share": 0.22967863894139887,
+            "item_count": 12,
+            "pair_share": 0.10254691689008043,
+            "share_difference": -0.12713172205131845,
+            "user_coverage": 0.5178571428571429,
+            "users_with_category": 87
+          },
+          {
+            "category": "社团活动",
+            "distinct_pairs": 655,
+            "global_pair_share": 0.15500945179584122,
+            "item_count": 12,
+            "pair_share": 0.2195040214477212,
+            "share_difference": 0.06449456965187997,
+            "user_coverage": 0.7678571428571429,
+            "users_with_category": 129
+          },
+          {
+            "category": "讲座信息",
+            "distinct_pairs": 1044,
+            "global_pair_share": 0.22986767485822307,
+            "item_count": 12,
+            "pair_share": 0.34986595174262736,
+            "share_difference": 0.11999827688440429,
+            "user_coverage": 0.9583333333333334,
+            "users_with_category": 161
+          },
+          {
+            "category": "课程资料",
+            "distinct_pairs": 695,
+            "global_pair_share": 0.16068052930056712,
+            "item_count": 12,
+            "pair_share": 0.23290884718498658,
+            "share_difference": 0.07222831788441947,
+            "user_coverage": 0.7559523809523809,
+            "users_with_category": 127
+          }
+        ],
+        "cluster": 0,
+        "distinct_pairs": 2984,
+        "items_by_centroid_weight": [
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.14591009639913127,
+            "global_user_coverage": 0.35625,
+            "global_users": 114,
+            "item_id": "i0015",
+            "user_coverage": 0.5952380952380952,
+            "users": 100
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.1409049274488574,
+            "global_user_coverage": 0.353125,
+            "global_users": 113,
+            "item_id": "i0040",
+            "user_coverage": 0.5714285714285714,
+            "users": 96
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.1276019975720417,
+            "global_user_coverage": 0.3375,
+            "global_users": 108,
+            "item_id": "i0035",
+            "user_coverage": 0.5416666666666666,
+            "users": 91
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.12437762435348261,
+            "global_user_coverage": 0.328125,
+            "global_users": 105,
+            "item_id": "i0060",
+            "user_coverage": 0.5297619047619048,
+            "users": 89
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.12049492280043307,
+            "global_user_coverage": 0.334375,
+            "global_users": 107,
+            "item_id": "i0055",
+            "user_coverage": 0.5119047619047619,
+            "users": 86
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.1194076868927195,
+            "global_user_coverage": 0.296875,
+            "global_users": 95,
+            "item_id": "i0025",
+            "user_coverage": 0.5059523809523809,
+            "users": 85
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.1175805710788284,
+            "global_user_coverage": 0.30625,
+            "global_users": 98,
+            "item_id": "i0050",
+            "user_coverage": 0.5,
+            "users": 84
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.11755627446940967,
+            "global_user_coverage": 0.325,
+            "global_users": 104,
+            "item_id": "i0020",
+            "user_coverage": 0.5,
+            "users": 84
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.11686017736792564,
+            "global_user_coverage": 0.303125,
+            "global_users": 97,
+            "item_id": "i0010",
+            "user_coverage": 0.5119047619047619,
+            "users": 86
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.11663528141521272,
+            "global_user_coverage": 0.296875,
+            "global_users": 95,
+            "item_id": "i0005",
+            "user_coverage": 0.5119047619047619,
+            "users": 86
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.10998532371152014,
+            "global_user_coverage": 0.2875,
+            "global_users": 92,
+            "item_id": "i0045",
+            "user_coverage": 0.48214285714285715,
+            "users": 81
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.09882199276416075,
+            "global_user_coverage": 0.275,
+            "global_users": 88,
+            "item_id": "i0030",
+            "user_coverage": 0.4523809523809524,
+            "users": 76
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.089540200928847,
+            "global_user_coverage": 0.234375,
+            "global_users": 75,
+            "item_id": "i0041",
+            "user_coverage": 0.375,
+            "users": 63
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.0875922768775906,
+            "global_user_coverage": 0.23125,
+            "global_users": 74,
+            "item_id": "i0052",
+            "user_coverage": 0.35714285714285715,
+            "users": 60
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.08690959880394596,
+            "global_user_coverage": 0.225,
+            "global_users": 72,
+            "item_id": "i0047",
+            "user_coverage": 0.35714285714285715,
+            "users": 60
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.08605375282821201,
+            "global_user_coverage": 0.2375,
+            "global_users": 76,
+            "item_id": "i0036",
+            "user_coverage": 0.3630952380952381,
+            "users": 61
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.08572986420421373,
+            "global_user_coverage": 0.225,
+            "global_users": 72,
+            "item_id": "i0037",
+            "user_coverage": 0.375,
+            "users": 63
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.08547345673044522,
+            "global_user_coverage": 0.24375,
+            "global_users": 78,
+            "item_id": "i0026",
+            "user_coverage": 0.36904761904761907,
+            "users": 62
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.08368767407678422,
+            "global_user_coverage": 0.228125,
+            "global_users": 73,
+            "item_id": "i0051",
+            "user_coverage": 0.38095238095238093,
+            "users": 64
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.0808217656754312,
+            "global_user_coverage": 0.23125,
+            "global_users": 74,
+            "item_id": "i0021",
+            "user_coverage": 0.3630952380952381,
+            "users": 61
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.07641681656241417,
+            "global_user_coverage": 0.203125,
+            "global_users": 65,
+            "item_id": "i0001",
+            "user_coverage": 0.34523809523809523,
+            "users": 58
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.07412418421535265,
+            "global_user_coverage": 0.225,
+            "global_users": 72,
+            "item_id": "i0006",
+            "user_coverage": 0.34523809523809523,
+            "users": 58
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.0736900366665352,
+            "global_user_coverage": 0.196875,
+            "global_users": 63,
+            "item_id": "i0022",
+            "user_coverage": 0.3333333333333333,
+            "users": 56
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.07256132284445423,
+            "global_user_coverage": 0.20625,
+            "global_users": 66,
+            "item_id": "i0046",
+            "user_coverage": 0.3273809523809524,
+            "users": 55
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.07211879108633314,
+            "global_user_coverage": 0.2,
+            "global_users": 64,
+            "item_id": "i0032",
+            "user_coverage": 0.32142857142857145,
+            "users": 54
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.07179188001013938,
+            "global_user_coverage": 0.215625,
+            "global_users": 69,
+            "item_id": "i0056",
+            "user_coverage": 0.3273809523809524,
+            "users": 55
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.06973798067442008,
+            "global_user_coverage": 0.215625,
+            "global_users": 69,
+            "item_id": "i0027",
+            "user_coverage": 0.3273809523809524,
+            "users": 55
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.06947704103021395,
+            "global_user_coverage": 0.215625,
+            "global_users": 69,
+            "item_id": "i0017",
+            "user_coverage": 0.3273809523809524,
+            "users": 55
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.06940173446422532,
+            "global_user_coverage": 0.209375,
+            "global_users": 67,
+            "item_id": "i0011",
+            "user_coverage": 0.3333333333333333,
+            "users": 56
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.06932264202762217,
+            "global_user_coverage": 0.221875,
+            "global_users": 71,
+            "item_id": "i0057",
+            "user_coverage": 0.30952380952380953,
+            "users": 52
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.06545960282286008,
+            "global_user_coverage": 0.221875,
+            "global_users": 71,
+            "item_id": "i0031",
+            "user_coverage": 0.30357142857142855,
+            "users": 51
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.06381218365970112,
+            "global_user_coverage": 0.2,
+            "global_users": 64,
+            "item_id": "i0016",
+            "user_coverage": 0.30357142857142855,
+            "users": 51
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.0631872916682845,
+            "global_user_coverage": 0.225,
+            "global_users": 72,
+            "item_id": "i0042",
+            "user_coverage": 0.2976190476190476,
+            "users": 50
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.06314583619435628,
+            "global_user_coverage": 0.209375,
+            "global_users": 67,
+            "item_id": "i0002",
+            "user_coverage": 0.30952380952380953,
+            "users": 52
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.06263058597133273,
+            "global_user_coverage": 0.20625,
+            "global_users": 66,
+            "item_id": "i0007",
+            "user_coverage": 0.2916666666666667,
+            "users": 49
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.06174019812828019,
+            "global_user_coverage": 0.190625,
+            "global_users": 61,
+            "item_id": "i0012",
+            "user_coverage": 0.2916666666666667,
+            "users": 49
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.035307981339948516,
+            "global_user_coverage": 0.328125,
+            "global_users": 105,
+            "item_id": "i0004",
+            "user_coverage": 0.17261904761904762,
+            "users": 29
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.03410767160710834,
+            "global_user_coverage": 0.321875,
+            "global_users": 103,
+            "item_id": "i0014",
+            "user_coverage": 0.17857142857142858,
+            "users": 30
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.033140744836557476,
+            "global_user_coverage": 0.284375,
+            "global_users": 91,
+            "item_id": "i0019",
+            "user_coverage": 0.18452380952380953,
+            "users": 31
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.03122211354119437,
+            "global_user_coverage": 0.315625,
+            "global_users": 101,
+            "item_id": "i0028",
+            "user_coverage": 0.16071428571428573,
+            "users": 27
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.03058211984378951,
+            "global_user_coverage": 0.33125,
+            "global_users": 106,
+            "item_id": "i0008",
+            "user_coverage": 0.16666666666666666,
+            "users": 28
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.02834808569224108,
+            "global_user_coverage": 0.378125,
+            "global_users": 121,
+            "item_id": "i0044",
+            "user_coverage": 0.16666666666666666,
+            "users": 28
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.026589771377898398,
+            "global_user_coverage": 0.3125,
+            "global_users": 100,
+            "item_id": "i0053",
+            "user_coverage": 0.1488095238095238,
+            "users": 25
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.025741456608687128,
+            "global_user_coverage": 0.296875,
+            "global_users": 95,
+            "item_id": "i0024",
+            "user_coverage": 0.1488095238095238,
+            "users": 25
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.025696022613417534,
+            "global_user_coverage": 0.315625,
+            "global_users": 101,
+            "item_id": "i0059",
+            "user_coverage": 0.14285714285714285,
+            "users": 24
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.0255190326521794,
+            "global_user_coverage": 0.315625,
+            "global_users": 101,
+            "item_id": "i0043",
+            "user_coverage": 0.15476190476190477,
+            "users": 26
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.024825744508277802,
+            "global_user_coverage": 0.31875,
+            "global_users": 102,
+            "item_id": "i0013",
+            "user_coverage": 0.13690476190476192,
+            "users": 23
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.02470861543856916,
+            "global_user_coverage": 0.325,
+            "global_users": 104,
+            "item_id": "i0048",
+            "user_coverage": 0.1488095238095238,
+            "users": 25
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.024559646578771726,
+            "global_user_coverage": 0.3,
+            "global_users": 96,
+            "item_id": "i0054",
+            "user_coverage": 0.14285714285714285,
+            "users": 24
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.0244477576620522,
+            "global_user_coverage": 0.325,
+            "global_users": 104,
+            "item_id": "i0039",
+            "user_coverage": 0.13690476190476192,
+            "users": 23
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.024095744870248296,
+            "global_user_coverage": 0.296875,
+            "global_users": 95,
+            "item_id": "i0034",
+            "user_coverage": 0.13690476190476192,
+            "users": 23
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.023303270783452762,
+            "global_user_coverage": 0.30625,
+            "global_users": 98,
+            "item_id": "i0029",
+            "user_coverage": 0.14285714285714285,
+            "users": 24
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.02221863849886826,
+            "global_user_coverage": 0.30625,
+            "global_users": 98,
+            "item_id": "i0038",
+            "user_coverage": 0.13690476190476192,
+            "users": 23
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.02104315720498562,
+            "global_user_coverage": 0.315625,
+            "global_users": 101,
+            "item_id": "i0049",
+            "user_coverage": 0.13690476190476192,
+            "users": 23
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.020923855758848645,
+            "global_user_coverage": 0.303125,
+            "global_users": 97,
+            "item_id": "i0003",
+            "user_coverage": 0.13095238095238096,
+            "users": 22
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.02089279100653671,
+            "global_user_coverage": 0.3,
+            "global_users": 96,
+            "item_id": "i0023",
+            "user_coverage": 0.13095238095238096,
+            "users": 22
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.02061837219766208,
+            "global_user_coverage": 0.3,
+            "global_users": 96,
+            "item_id": "i0018",
+            "user_coverage": 0.13095238095238096,
+            "users": 22
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.020036229065486362,
+            "global_user_coverage": 0.30625,
+            "global_users": 98,
+            "item_id": "i0058",
+            "user_coverage": 0.125,
+            "users": 21
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.019977375510193053,
+            "global_user_coverage": 0.328125,
+            "global_users": 105,
+            "item_id": "i0009",
+            "user_coverage": 0.13095238095238096,
+            "users": 22
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.017785230030616123,
+            "global_user_coverage": 0.28125,
+            "global_users": 90,
+            "item_id": "i0033",
+            "user_coverage": 0.11904761904761904,
+            "users": 20
+          }
+        ],
+        "items_per_user": {
+          "max": 60,
+          "mean": 17.761904761904763,
+          "median": 11.0,
+          "min": 0
+        },
+        "lowest_silhouette_users": [
+          {
+            "distinct_items": 4,
+            "silhouette": -0.009884657505954842,
+            "squared_distances": [
+              1.0951669975021292,
+              1.1221598478885664
+            ],
+            "user_id": "u0280"
+          },
+          {
+            "distinct_items": 2,
+            "silhouette": -0.003390098794392344,
+            "squared_distances": [
+              1.122110650068264,
+              1.1716216235063845
+            ],
+            "user_id": "u0277"
+          },
+          {
+            "distinct_items": 4,
+            "silhouette": -0.00023725942925026348,
+            "squared_distances": [
+              1.0365714185619874,
+              1.0973165579305473
+            ],
+            "user_id": "u0299"
+          },
+          {
+            "distinct_items": 0,
+            "silhouette": -2.4873265693644363e-09,
+            "squared_distances": [
+              0.3288558984589245,
+              0.3857417847734337
+            ],
+            "user_id": "u0320"
+          },
+          {
+            "distinct_items": 57,
+            "silhouette": 0.02011533160539038,
+            "squared_distances": [
+              0.3729982560779096,
+              0.4381505545707337
+            ],
+            "user_id": "u0008"
+          }
+        ],
+        "silhouette": {
+          "below_negative_tolerance_users": 3,
+          "max": 0.25671809729378087,
+          "mean": 0.12665229592199323,
+          "min": -0.009884657505954842,
+          "near_zero_users": 1,
+          "negative_users": 4
+        },
+        "user_ids": [
+          "u0001",
+          "u0002",
+          "u0003",
+          "u0004",
+          "u0005",
+          "u0006",
+          "u0007",
+          "u0008",
+          "u0009",
+          "u0010",
+          "u0011",
+          "u0013",
+          "u0014",
+          "u0017",
+          "u0018",
+          "u0021",
+          "u0022",
+          "u0025",
+          "u0026",
+          "u0029",
+          "u0030",
+          "u0033",
+          "u0034",
+          "u0037",
+          "u0038",
+          "u0041",
+          "u0042",
+          "u0045",
+          "u0046",
+          "u0049",
+          "u0050",
+          "u0053",
+          "u0054",
+          "u0057",
+          "u0058",
+          "u0061",
+          "u0062",
+          "u0065",
+          "u0066",
+          "u0069",
+          "u0070",
+          "u0073",
+          "u0074",
+          "u0077",
+          "u0078",
+          "u0081",
+          "u0082",
+          "u0085",
+          "u0086",
+          "u0089",
+          "u0090",
+          "u0093",
+          "u0094",
+          "u0097",
+          "u0098",
+          "u0101",
+          "u0102",
+          "u0105",
+          "u0106",
+          "u0109",
+          "u0110",
+          "u0113",
+          "u0114",
+          "u0117",
+          "u0118",
+          "u0121",
+          "u0122",
+          "u0125",
+          "u0126",
+          "u0129",
+          "u0130",
+          "u0133",
+          "u0134",
+          "u0137",
+          "u0138",
+          "u0141",
+          "u0142",
+          "u0145",
+          "u0146",
+          "u0149",
+          "u0150",
+          "u0153",
+          "u0154",
+          "u0157",
+          "u0158",
+          "u0161",
+          "u0162",
+          "u0165",
+          "u0166",
+          "u0169",
+          "u0170",
+          "u0173",
+          "u0174",
+          "u0177",
+          "u0178",
+          "u0181",
+          "u0182",
+          "u0185",
+          "u0186",
+          "u0189",
+          "u0190",
+          "u0193",
+          "u0194",
+          "u0197",
+          "u0198",
+          "u0201",
+          "u0202",
+          "u0205",
+          "u0206",
+          "u0209",
+          "u0210",
+          "u0213",
+          "u0214",
+          "u0217",
+          "u0218",
+          "u0221",
+          "u0222",
+          "u0225",
+          "u0226",
+          "u0229",
+          "u0230",
+          "u0233",
+          "u0234",
+          "u0237",
+          "u0238",
+          "u0241",
+          "u0242",
+          "u0245",
+          "u0246",
+          "u0249",
+          "u0250",
+          "u0253",
+          "u0254",
+          "u0257",
+          "u0258",
+          "u0261",
+          "u0262",
+          "u0265",
+          "u0266",
+          "u0269",
+          "u0270",
+          "u0273",
+          "u0274",
+          "u0277",
+          "u0278",
+          "u0280",
+          "u0281",
+          "u0282",
+          "u0285",
+          "u0286",
+          "u0289",
+          "u0290",
+          "u0293",
+          "u0294",
+          "u0297",
+          "u0298",
+          "u0299",
+          "u0301",
+          "u0302",
+          "u0305",
+          "u0306",
+          "u0309",
+          "u0310",
+          "u0313",
+          "u0314",
+          "u0317",
+          "u0318",
+          "u0320"
+        ],
+        "user_share": 0.525,
+        "users": 168,
+        "zero_interaction_user_ids": [
+          "u0320"
+        ]
+      },
+      {
+        "categories": [
+          {
+            "category": "二手交易",
+            "distinct_pairs": 905,
+            "global_pair_share": 0.22476370510396976,
+            "item_count": 12,
+            "pair_share": 0.3924544666088465,
+            "share_difference": 0.16769076150487672,
+            "user_coverage": 0.9671052631578947,
+            "users_with_category": 147
+          },
+          {
+            "category": "失物招领",
+            "distinct_pairs": 909,
+            "global_pair_share": 0.22967863894139887,
+            "item_count": 12,
+            "pair_share": 0.39418907198612313,
+            "share_difference": 0.16451043304472426,
+            "user_coverage": 0.993421052631579,
+            "users_with_category": 151
+          },
+          {
+            "category": "社团活动",
+            "distinct_pairs": 165,
+            "global_pair_share": 0.15500945179584122,
+            "item_count": 12,
+            "pair_share": 0.07155247181266262,
+            "share_difference": -0.0834569799831786,
+            "user_coverage": 0.47368421052631576,
+            "users_with_category": 72
+          },
+          {
+            "category": "讲座信息",
+            "distinct_pairs": 172,
+            "global_pair_share": 0.22986767485822307,
+            "item_count": 12,
+            "pair_share": 0.0745880312228968,
+            "share_difference": -0.15527964363532626,
+            "user_coverage": 0.4605263157894737,
+            "users_with_category": 70
+          },
+          {
+            "category": "课程资料",
+            "distinct_pairs": 155,
+            "global_pair_share": 0.16068052930056712,
+            "item_count": 12,
+            "pair_share": 0.06721595836947095,
+            "share_difference": -0.09346457093109617,
+            "user_coverage": 0.4934210526315789,
+            "users_with_category": 75
+          }
+        ],
+        "cluster": 1,
+        "distinct_pairs": 2306,
+        "items_by_centroid_weight": [
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.16037456014830814,
+            "global_user_coverage": 0.378125,
+            "global_users": 121,
+            "item_id": "i0044",
+            "user_coverage": 0.6118421052631579,
+            "users": 93
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.14355126542872504,
+            "global_user_coverage": 0.328125,
+            "global_users": 105,
+            "item_id": "i0009",
+            "user_coverage": 0.5460526315789473,
+            "users": 83
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.13721350394189358,
+            "global_user_coverage": 0.325,
+            "global_users": 104,
+            "item_id": "i0039",
+            "user_coverage": 0.5328947368421053,
+            "users": 81
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.13258843839560686,
+            "global_user_coverage": 0.315625,
+            "global_users": 101,
+            "item_id": "i0049",
+            "user_coverage": 0.5131578947368421,
+            "users": 78
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.13063783659354636,
+            "global_user_coverage": 0.33125,
+            "global_users": 106,
+            "item_id": "i0008",
+            "user_coverage": 0.5131578947368421,
+            "users": 78
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.13015588333732203,
+            "global_user_coverage": 0.30625,
+            "global_users": 98,
+            "item_id": "i0058",
+            "user_coverage": 0.506578947368421,
+            "users": 77
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.1276133553566117,
+            "global_user_coverage": 0.31875,
+            "global_users": 102,
+            "item_id": "i0013",
+            "user_coverage": 0.5197368421052632,
+            "users": 79
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.12716418220416495,
+            "global_user_coverage": 0.325,
+            "global_users": 104,
+            "item_id": "i0048",
+            "user_coverage": 0.5197368421052632,
+            "users": 79
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.12681287458460583,
+            "global_user_coverage": 0.3125,
+            "global_users": 100,
+            "item_id": "i0053",
+            "user_coverage": 0.4934210526315789,
+            "users": 75
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.1257482693579636,
+            "global_user_coverage": 0.328125,
+            "global_users": 105,
+            "item_id": "i0004",
+            "user_coverage": 0.5,
+            "users": 76
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.12533543758878582,
+            "global_user_coverage": 0.315625,
+            "global_users": 101,
+            "item_id": "i0059",
+            "user_coverage": 0.506578947368421,
+            "users": 77
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.12371011803808965,
+            "global_user_coverage": 0.315625,
+            "global_users": 101,
+            "item_id": "i0043",
+            "user_coverage": 0.4934210526315789,
+            "users": 75
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.12031009881512116,
+            "global_user_coverage": 0.3,
+            "global_users": 96,
+            "item_id": "i0023",
+            "user_coverage": 0.4868421052631579,
+            "users": 74
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.1202235935549987,
+            "global_user_coverage": 0.30625,
+            "global_users": 98,
+            "item_id": "i0038",
+            "user_coverage": 0.4934210526315789,
+            "users": 75
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.11954859232431964,
+            "global_user_coverage": 0.296875,
+            "global_users": 95,
+            "item_id": "i0034",
+            "user_coverage": 0.47368421052631576,
+            "users": 72
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.1195351337327769,
+            "global_user_coverage": 0.315625,
+            "global_users": 101,
+            "item_id": "i0028",
+            "user_coverage": 0.4868421052631579,
+            "users": 74
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.11900017381106552,
+            "global_user_coverage": 0.30625,
+            "global_users": 98,
+            "item_id": "i0029",
+            "user_coverage": 0.4868421052631579,
+            "users": 74
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.11852013986361654,
+            "global_user_coverage": 0.303125,
+            "global_users": 97,
+            "item_id": "i0003",
+            "user_coverage": 0.4934210526315789,
+            "users": 75
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.11817179453608237,
+            "global_user_coverage": 0.321875,
+            "global_users": 103,
+            "item_id": "i0014",
+            "user_coverage": 0.48026315789473684,
+            "users": 73
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.11703734511607572,
+            "global_user_coverage": 0.3,
+            "global_users": 96,
+            "item_id": "i0018",
+            "user_coverage": 0.4868421052631579,
+            "users": 74
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.11433944360990274,
+            "global_user_coverage": 0.3,
+            "global_users": 96,
+            "item_id": "i0054",
+            "user_coverage": 0.47368421052631576,
+            "users": 72
+          },
+          {
+            "category": "二手交易",
+            "centroid_weight": 0.11351286717935612,
+            "global_user_coverage": 0.28125,
+            "global_users": 90,
+            "item_id": "i0033",
+            "user_coverage": 0.4605263157894737,
+            "users": 70
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.11266140639781952,
+            "global_user_coverage": 0.296875,
+            "global_users": 95,
+            "item_id": "i0024",
+            "user_coverage": 0.4605263157894737,
+            "users": 70
+          },
+          {
+            "category": "失物招领",
+            "centroid_weight": 0.09052283336457453,
+            "global_user_coverage": 0.284375,
+            "global_users": 91,
+            "item_id": "i0019",
+            "user_coverage": 0.39473684210526316,
+            "users": 60
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.03232465762841074,
+            "global_user_coverage": 0.221875,
+            "global_users": 71,
+            "item_id": "i0031",
+            "user_coverage": 0.13157894736842105,
+            "users": 20
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.0317793658101245,
+            "global_user_coverage": 0.325,
+            "global_users": 104,
+            "item_id": "i0020",
+            "user_coverage": 0.13157894736842105,
+            "users": 20
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.030354925578362064,
+            "global_user_coverage": 0.225,
+            "global_users": 72,
+            "item_id": "i0042",
+            "user_coverage": 0.14473684210526316,
+            "users": 22
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.028029654273077062,
+            "global_user_coverage": 0.221875,
+            "global_users": 71,
+            "item_id": "i0057",
+            "user_coverage": 0.125,
+            "users": 19
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.026070358819867436,
+            "global_user_coverage": 0.334375,
+            "global_users": 107,
+            "item_id": "i0055",
+            "user_coverage": 0.13815789473684212,
+            "users": 21
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.024699144849651737,
+            "global_user_coverage": 0.328125,
+            "global_users": 105,
+            "item_id": "i0060",
+            "user_coverage": 0.10526315789473684,
+            "users": 16
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.023739089110964222,
+            "global_user_coverage": 0.24375,
+            "global_users": 78,
+            "item_id": "i0026",
+            "user_coverage": 0.10526315789473684,
+            "users": 16
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.0232328400015831,
+            "global_user_coverage": 0.353125,
+            "global_users": 113,
+            "item_id": "i0040",
+            "user_coverage": 0.1118421052631579,
+            "users": 17
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.02231628349737117,
+            "global_user_coverage": 0.20625,
+            "global_users": 66,
+            "item_id": "i0007",
+            "user_coverage": 0.1118421052631579,
+            "users": 17
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.021194260273324817,
+            "global_user_coverage": 0.209375,
+            "global_users": 67,
+            "item_id": "i0002",
+            "user_coverage": 0.09868421052631579,
+            "users": 15
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.020364019627633848,
+            "global_user_coverage": 0.3375,
+            "global_users": 108,
+            "item_id": "i0035",
+            "user_coverage": 0.1118421052631579,
+            "users": 17
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.020081548216311557,
+            "global_user_coverage": 0.215625,
+            "global_users": 69,
+            "item_id": "i0056",
+            "user_coverage": 0.09210526315789473,
+            "users": 14
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.019486075365229658,
+            "global_user_coverage": 0.215625,
+            "global_users": 69,
+            "item_id": "i0027",
+            "user_coverage": 0.09210526315789473,
+            "users": 14
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.01872077554856476,
+            "global_user_coverage": 0.23125,
+            "global_users": 74,
+            "item_id": "i0021",
+            "user_coverage": 0.08552631578947369,
+            "users": 13
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.01865670153577077,
+            "global_user_coverage": 0.2375,
+            "global_users": 76,
+            "item_id": "i0036",
+            "user_coverage": 0.09868421052631579,
+            "users": 15
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.018446168519164387,
+            "global_user_coverage": 0.23125,
+            "global_users": 74,
+            "item_id": "i0052",
+            "user_coverage": 0.09210526315789473,
+            "users": 14
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.01833074030123259,
+            "global_user_coverage": 0.30625,
+            "global_users": 98,
+            "item_id": "i0050",
+            "user_coverage": 0.09210526315789473,
+            "users": 14
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.01832587281732183,
+            "global_user_coverage": 0.215625,
+            "global_users": 69,
+            "item_id": "i0017",
+            "user_coverage": 0.09210526315789473,
+            "users": 14
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.018147761198250872,
+            "global_user_coverage": 0.225,
+            "global_users": 72,
+            "item_id": "i0006",
+            "user_coverage": 0.09210526315789473,
+            "users": 14
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.017866630401266247,
+            "global_user_coverage": 0.2,
+            "global_users": 64,
+            "item_id": "i0016",
+            "user_coverage": 0.08552631578947369,
+            "users": 13
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.015867556200215693,
+            "global_user_coverage": 0.190625,
+            "global_users": 61,
+            "item_id": "i0012",
+            "user_coverage": 0.07894736842105263,
+            "users": 12
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.01579350536983264,
+            "global_user_coverage": 0.35625,
+            "global_users": 114,
+            "item_id": "i0015",
+            "user_coverage": 0.09210526315789473,
+            "users": 14
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.015413629969483927,
+            "global_user_coverage": 0.20625,
+            "global_users": 66,
+            "item_id": "i0046",
+            "user_coverage": 0.07236842105263158,
+            "users": 11
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.015404037641067254,
+            "global_user_coverage": 0.225,
+            "global_users": 72,
+            "item_id": "i0047",
+            "user_coverage": 0.07894736842105263,
+            "users": 12
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.01535030836729627,
+            "global_user_coverage": 0.234375,
+            "global_users": 75,
+            "item_id": "i0041",
+            "user_coverage": 0.07894736842105263,
+            "users": 12
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.01533612442251883,
+            "global_user_coverage": 0.275,
+            "global_users": 88,
+            "item_id": "i0030",
+            "user_coverage": 0.07894736842105263,
+            "users": 12
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.014601406788355425,
+            "global_user_coverage": 0.209375,
+            "global_users": 67,
+            "item_id": "i0011",
+            "user_coverage": 0.07236842105263158,
+            "users": 11
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.014063797204902298,
+            "global_user_coverage": 0.303125,
+            "global_users": 97,
+            "item_id": "i0010",
+            "user_coverage": 0.07236842105263158,
+            "users": 11
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.01218189769669583,
+            "global_user_coverage": 0.2875,
+            "global_users": 92,
+            "item_id": "i0045",
+            "user_coverage": 0.07236842105263158,
+            "users": 11
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.011807877178254881,
+            "global_user_coverage": 0.296875,
+            "global_users": 95,
+            "item_id": "i0025",
+            "user_coverage": 0.06578947368421052,
+            "users": 10
+          },
+          {
+            "category": "讲座信息",
+            "centroid_weight": 0.011056271822828995,
+            "global_user_coverage": 0.296875,
+            "global_users": 95,
+            "item_id": "i0005",
+            "user_coverage": 0.05921052631578947,
+            "users": 9
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.010872855684474894,
+            "global_user_coverage": 0.2,
+            "global_users": 64,
+            "item_id": "i0032",
+            "user_coverage": 0.06578947368421052,
+            "users": 10
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.010551615863254196,
+            "global_user_coverage": 0.203125,
+            "global_users": 65,
+            "item_id": "i0001",
+            "user_coverage": 0.046052631578947366,
+            "users": 7
+          },
+          {
+            "category": "课程资料",
+            "centroid_weight": 0.01021402280189489,
+            "global_user_coverage": 0.228125,
+            "global_users": 73,
+            "item_id": "i0051",
+            "user_coverage": 0.05921052631578947,
+            "users": 9
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.009768223488017133,
+            "global_user_coverage": 0.225,
+            "global_users": 72,
+            "item_id": "i0037",
+            "user_coverage": 0.05921052631578947,
+            "users": 9
+          },
+          {
+            "category": "社团活动",
+            "centroid_weight": 0.007518781447096875,
+            "global_user_coverage": 0.196875,
+            "global_users": 63,
+            "item_id": "i0022",
+            "user_coverage": 0.046052631578947366,
+            "users": 7
+          }
+        ],
+        "items_per_user": {
+          "max": 48,
+          "mean": 15.171052631578947,
+          "median": 11.0,
+          "min": 1
+        },
+        "lowest_silhouette_users": [
+          {
+            "distinct_items": 8,
+            "silhouette": 0.019714495807323127,
+            "squared_distances": [
+              1.0156612827078362,
+              0.9923081362436195
+            ],
+            "user_id": "u0239"
+          },
+          {
+            "distinct_items": 7,
+            "silhouette": 0.04592092724871389,
+            "squared_distances": [
+              1.058580640520282,
+              0.9477696978409001
+            ],
+            "user_id": "u0204"
+          },
+          {
+            "distinct_items": 1,
+            "silhouette": 0.05684718486103255,
+            "squared_distances": [
+              1.286769584048953,
+              1.1205649079822202
+            ],
+            "user_id": "u0307"
+          },
+          {
+            "distinct_items": 3,
+            "silhouette": 0.058325195271535575,
+            "squared_distances": [
+              1.2015354394195912,
+              1.035302521990051
+            ],
+            "user_id": "u0276"
+          },
+          {
+            "distinct_items": 48,
+            "silhouette": 0.06103286738982281,
+            "squared_distances": [
+              0.49259700181976335,
+              0.3921522124644322
+            ],
+            "user_id": "u0031"
+          }
+        ],
+        "silhouette": {
+          "below_negative_tolerance_users": 0,
+          "max": 0.303338296495176,
+          "mean": 0.16179850849255428,
+          "min": 0.019714495807323127,
+          "near_zero_users": 0,
+          "negative_users": 0
+        },
+        "user_ids": [
+          "u0012",
+          "u0015",
+          "u0016",
+          "u0019",
+          "u0020",
+          "u0023",
+          "u0024",
+          "u0027",
+          "u0028",
+          "u0031",
+          "u0032",
+          "u0035",
+          "u0036",
+          "u0039",
+          "u0040",
+          "u0043",
+          "u0044",
+          "u0047",
+          "u0048",
+          "u0051",
+          "u0052",
+          "u0055",
+          "u0056",
+          "u0059",
+          "u0060",
+          "u0063",
+          "u0064",
+          "u0067",
+          "u0068",
+          "u0071",
+          "u0072",
+          "u0075",
+          "u0076",
+          "u0079",
+          "u0080",
+          "u0083",
+          "u0084",
+          "u0087",
+          "u0088",
+          "u0091",
+          "u0092",
+          "u0095",
+          "u0096",
+          "u0099",
+          "u0100",
+          "u0103",
+          "u0104",
+          "u0107",
+          "u0108",
+          "u0111",
+          "u0112",
+          "u0115",
+          "u0116",
+          "u0119",
+          "u0120",
+          "u0123",
+          "u0124",
+          "u0127",
+          "u0128",
+          "u0131",
+          "u0132",
+          "u0135",
+          "u0136",
+          "u0139",
+          "u0140",
+          "u0143",
+          "u0144",
+          "u0147",
+          "u0148",
+          "u0151",
+          "u0152",
+          "u0155",
+          "u0156",
+          "u0159",
+          "u0160",
+          "u0163",
+          "u0164",
+          "u0167",
+          "u0168",
+          "u0171",
+          "u0172",
+          "u0175",
+          "u0176",
+          "u0179",
+          "u0180",
+          "u0183",
+          "u0184",
+          "u0187",
+          "u0188",
+          "u0191",
+          "u0192",
+          "u0195",
+          "u0196",
+          "u0199",
+          "u0200",
+          "u0203",
+          "u0204",
+          "u0207",
+          "u0208",
+          "u0211",
+          "u0212",
+          "u0215",
+          "u0216",
+          "u0219",
+          "u0220",
+          "u0223",
+          "u0224",
+          "u0227",
+          "u0228",
+          "u0231",
+          "u0232",
+          "u0235",
+          "u0236",
+          "u0239",
+          "u0240",
+          "u0243",
+          "u0244",
+          "u0247",
+          "u0248",
+          "u0251",
+          "u0252",
+          "u0255",
+          "u0256",
+          "u0259",
+          "u0260",
+          "u0263",
+          "u0264",
+          "u0267",
+          "u0268",
+          "u0271",
+          "u0272",
+          "u0275",
+          "u0276",
+          "u0279",
+          "u0283",
+          "u0284",
+          "u0287",
+          "u0288",
+          "u0291",
+          "u0292",
+          "u0295",
+          "u0296",
+          "u0300",
+          "u0303",
+          "u0304",
+          "u0307",
+          "u0308",
+          "u0311",
+          "u0312",
+          "u0315",
+          "u0316",
+          "u0319"
+        ],
+        "user_share": 0.475,
+        "users": 152,
+        "zero_interaction_user_ids": []
+      }
+    ],
+    "definitions": {
+      "category_baseline": "all users category pairs / all user-item pairs",
+      "category_share": "cluster distinct user-item pairs in category / all cluster pairs",
+      "item_coverage": "users with binary item interaction / users in cluster",
+      "metadata": "item.category is joined after clustering; user attributes are unused",
+      "ranking": "descending normalized centroid weight; ties by item_id",
+      "silhouette_display_tolerance": 1e-08
+    },
+    "distinct_pairs": 5290,
+    "environment": {
+      "numpy": "2.5.5",
+      "python": "3.12.14"
+    },
+    "frozen_grid_sha256": "37a64221f3947e3decf2afa4e0511c2684ee942de1ab67df387d7e3ce7ed7ca8",
+    "implementation_sha256": {
+      "cluster_profiles.py": "4c91f294230fe80ad02ea1f49aaa15d40d0c2033cb7675aed2ade41c00b202b2",
+      "cluster_snapshot.py": "906b60582884d3161f7ab647dfe88c06467f5def18cb75a430728d97c7527f6a"
+    },
+    "items": 60,
+    "representative": {
+      "group_id": "g001",
+      "inertia": 205.11945639420043,
+      "init": "random",
+      "k": 2,
+      "run_id": "r002",
+      "seed": 7,
+      "silhouette": 0.14334674689300972
+    },
+    "scope": "descriptive analysis of frozen all-interaction partition; no fit or reselection",
+    "selection": {
+      "eligibility": "all declared seeds converged, achieved requested k, silhouette defined",
+      "primary": "highest unrounded mean silhouette over all declared seeds",
+      "refit": false,
+      "representative_policy": "lowest inertia within selected group; exact ties use first declared seed",
+      "representative_run_id": "r002",
+      "scope": "all-interaction internal scores; no holdout",
+      "secondary": "lowest population standard deviation of silhouette",
+      "selected_group_id": "g001",
+      "ties": "smaller k, then first declared initialization"
+    },
+    "source_content_sha256": "8352cd4abbe1226bb89a79fd1c6328160ae224888fcb8ae780886886867ca668",
+    "users": 320,
+    "zero_interaction_users": 1
+  },
+  "ok": true,
+  "protocol": "frozen_cluster_profiles_v1",
+  "quality": {
+    "issues": [],
+    "notes": [
+      "is_noise is a synthetic marker, not an invalid-data verdict.",
+      "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+      "Repeated text templates are counted, not automatically removed or treated as invalid."
+    ],
+    "ok": true,
+    "schema_version": 1,
+    "statistics": {
+      "duplicate_text_rows": 779,
+      "items_without_interactions": 0,
+      "label_counts": {
+        "abuse": 170,
+        "ad": 190,
+        "normal": 400,
+        "privacy": 140
+      },
+      "label_source_counts": {
+        "groupA": 824,
+        "groupB": 76
+      },
+      "noise_marked_interactions": 264,
+      "users_without_interactions": 1
+    },
+    "status": "pass",
+    "summary": {
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "tables": {
+      "context": {
+        "rows": 5290
+      },
+      "interactions": {
+        "rows": 5290
+      },
+      "items": {
+        "rows": 60
+      },
+      "social": {
+        "rows": 971
+      },
+      "texts": {
+        "rows": 900
+      },
+      "users": {
+        "rows": 320
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "warn"
+}
