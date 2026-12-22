@@ -7,7 +7,7 @@ import sys
 from ml.quality import SCHEMAS
 
 
-def run_report(build_report, description, *, markdown_renderer=None):
+def run_report(build_report, description, *, markdown_renderer=None, protected_inputs=()):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--data-dir', type=Path, default=Path('data'))
     parser.add_argument('--output', type=Path, help='Optional JSON report outside the data directory.')
@@ -17,6 +17,10 @@ def run_report(build_report, description, *, markdown_renderer=None):
     outputs = [path for path in (args.output, getattr(args, 'markdown_output', None)) if path is not None]
     for output in outputs:
         try:
+            for source in map(Path, protected_inputs):
+                if (output.resolve() == source.resolve()
+                        or (output.exists() and source.exists() and output.samefile(source))):
+                    parser.error('Report outputs must not overwrite a protected input.')
             if output.resolve().is_relative_to(args.data_dir.resolve()):
                 parser.error('--output must be outside --data-dir; source CSVs are read-only.')
             if output.exists():

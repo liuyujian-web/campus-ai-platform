@@ -1,0 +1,4248 @@
+{
+  "analysis": {
+    "comparison_implementation_sha256": "2afbe7f79b1335dc17690ea27f7b56afd3b618b3ca45f908dae1dc3470ce1a99",
+    "environment": {
+      "numpy": "2.5.5",
+      "python": "3.12.14"
+    },
+    "frozen_report_sha256": "4833ba3eaf876dd668fe831e9b96b34ff65a1c91d6a5e0a23d9a5702930166e5",
+    "frozen_selection": {
+      "primary": "unrounded four-class macro_f1",
+      "refit": false,
+      "scope": "validation only",
+      "secondary": "unrounded accuracy",
+      "selected_by_model": {
+        "knn": "c008",
+        "logreg": "c001",
+        "nb": "c010",
+        "tree": "c012"
+      },
+      "selected_candidate_id": "c001",
+      "test_evaluated": false,
+      "ties": "first declared candidate"
+    },
+    "models": {
+      "knn": {
+        "candidate_id": "c008",
+        "coverage": {
+          "ngram_occurrences": 2446,
+          "rows": 137,
+          "unknown_occurrences": 0,
+          "unknown_rate": 0.0,
+          "zero_feature_rows": 0
+        },
+        "error_analysis": {
+          "by_label_source": {
+            "groupA": {
+              "errors": 8,
+              "rows": 128
+            },
+            "groupB": {
+              "errors": 9,
+              "rows": 9
+            }
+          },
+          "conflicting_text_rows": 43,
+          "error_text_ids": [
+            "t0117",
+            "t0137",
+            "t0221",
+            "t0304",
+            "t0473",
+            "t0495",
+            "t0498",
+            "t0591",
+            "t0603",
+            "t0608",
+            "t0633",
+            "t0642",
+            "t0690",
+            "t0693",
+            "t0696",
+            "t0723",
+            "t0802"
+          ],
+          "errors": 17,
+          "errors_in_conflicting_text_rows": 9
+        },
+        "predictions": [
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0023"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0033"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0037"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0043"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0046"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0071"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0101"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0115"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0117"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0137"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0175"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0179"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0182"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0191"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0197"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0206"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "normal",
+            "text_id": "t0221"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0227"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0229"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0244"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0260"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0293"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0295"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0304"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0323"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0347"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0377"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0383"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0419"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0426"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0427"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0433"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0437"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0439"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0453"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0459"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0464"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "ad",
+            "text_id": "t0473"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0478"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0481"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0486"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0492"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "ad",
+            "text_id": "t0495"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "ad",
+            "text_id": "t0498"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0502"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0503"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0527"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0535"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0536"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0539"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0543"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0548"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0550"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0553"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0563"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0591"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0594"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0595"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0603"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0605"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0608"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0612"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0619"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0620"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0630"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0633"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0637"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "abuse",
+            "text_id": "t0642"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0645"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0648"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0651"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0652"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0653"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0655"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0662"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0673"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0674"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0676"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0679"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0686"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0690"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0691"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0693"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0696"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0703"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0704"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0712"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0713"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0719"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0720"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0721"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0722"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0723"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0724"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0725"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0726"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0728"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0735"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0738"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0742"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0745"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0746"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0756"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0763"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0765"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0766"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0774"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0789"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0790"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0793"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0798"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0800"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "privacy",
+            "text_id": "t0802"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0803"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0805"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0807"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0812"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0813"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0819"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0822"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0829"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0830"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0834"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0842"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0845"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0846"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0848"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0849"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0858"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0860"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0871"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0872"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0874"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0880"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0881"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0888"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0895"
+          }
+        ],
+        "test": {
+          "accuracy": 0.8759124087591241,
+          "confusion_matrix": [
+            [
+              39,
+              1,
+              8,
+              0
+            ],
+            [
+              1,
+              24,
+              1,
+              1
+            ],
+            [
+              1,
+              3,
+              24,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              33
+            ]
+          ],
+          "macro_f1": 0.8727552081801592,
+          "per_class": {
+            "abuse": {
+              "f1": 0.8764044943820225,
+              "precision": 0.9512195121951219,
+              "predicted": 41,
+              "recall": 0.8125,
+              "support": 48
+            },
+            "ad": {
+              "f1": 0.8571428571428571,
+              "precision": 0.8275862068965517,
+              "predicted": 29,
+              "recall": 0.8888888888888888,
+              "support": 27
+            },
+            "normal": {
+              "f1": 0.7868852459016393,
+              "precision": 0.7272727272727273,
+              "predicted": 33,
+              "recall": 0.8571428571428571,
+              "support": 28
+            },
+            "privacy": {
+              "f1": 0.9705882352941176,
+              "precision": 0.9705882352941176,
+              "predicted": 34,
+              "recall": 0.9705882352941176,
+              "support": 34
+            }
+          }
+        }
+      },
+      "logreg": {
+        "candidate_id": "c001",
+        "coverage": {
+          "ngram_occurrences": 2446,
+          "rows": 137,
+          "unknown_occurrences": 0,
+          "unknown_rate": 0.0,
+          "zero_feature_rows": 0
+        },
+        "error_analysis": {
+          "by_label_source": {
+            "groupA": {
+              "errors": 8,
+              "rows": 128
+            },
+            "groupB": {
+              "errors": 9,
+              "rows": 9
+            }
+          },
+          "conflicting_text_rows": 43,
+          "error_text_ids": [
+            "t0117",
+            "t0137",
+            "t0221",
+            "t0304",
+            "t0473",
+            "t0495",
+            "t0498",
+            "t0591",
+            "t0603",
+            "t0608",
+            "t0633",
+            "t0642",
+            "t0690",
+            "t0693",
+            "t0696",
+            "t0723",
+            "t0802"
+          ],
+          "errors": 17,
+          "errors_in_conflicting_text_rows": 9
+        },
+        "predictions": [
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0023"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0033"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0037"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0043"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0046"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0071"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0101"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0115"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0117"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0137"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0175"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0179"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0182"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0191"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0197"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0206"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "normal",
+            "text_id": "t0221"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0227"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0229"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0244"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0260"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0293"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0295"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0304"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0323"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0347"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0377"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0383"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0419"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0426"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0427"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0433"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0437"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0439"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0453"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0459"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0464"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "ad",
+            "text_id": "t0473"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0478"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0481"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0486"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0492"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "ad",
+            "text_id": "t0495"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "ad",
+            "text_id": "t0498"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0502"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0503"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0527"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0535"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0536"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0539"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0543"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0548"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0550"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0553"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0563"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0591"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0594"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0595"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0603"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0605"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0608"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0612"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0619"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0620"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0630"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0633"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0637"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "abuse",
+            "text_id": "t0642"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0645"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0648"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0651"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0652"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0653"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0655"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0662"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0673"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0674"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0676"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0679"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0686"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0690"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0691"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0693"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0696"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0703"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0704"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0712"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0713"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0719"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0720"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0721"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0722"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "abuse",
+            "text_id": "t0723"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0724"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0725"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0726"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0728"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0735"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0738"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0742"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0745"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0746"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0756"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0763"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0765"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0766"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0774"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0789"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0790"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0793"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0798"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0800"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "privacy",
+            "text_id": "t0802"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0803"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0805"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0807"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0812"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0813"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0819"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0822"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0829"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0830"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0834"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0842"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0845"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0846"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0848"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0849"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0858"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0860"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0871"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0872"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0874"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0880"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0881"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0888"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0895"
+          }
+        ],
+        "test": {
+          "accuracy": 0.8759124087591241,
+          "confusion_matrix": [
+            [
+              39,
+              1,
+              8,
+              0
+            ],
+            [
+              1,
+              24,
+              1,
+              1
+            ],
+            [
+              1,
+              3,
+              24,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              33
+            ]
+          ],
+          "macro_f1": 0.8727552081801592,
+          "per_class": {
+            "abuse": {
+              "f1": 0.8764044943820225,
+              "precision": 0.9512195121951219,
+              "predicted": 41,
+              "recall": 0.8125,
+              "support": 48
+            },
+            "ad": {
+              "f1": 0.8571428571428571,
+              "precision": 0.8275862068965517,
+              "predicted": 29,
+              "recall": 0.8888888888888888,
+              "support": 27
+            },
+            "normal": {
+              "f1": 0.7868852459016393,
+              "precision": 0.7272727272727273,
+              "predicted": 33,
+              "recall": 0.8571428571428571,
+              "support": 28
+            },
+            "privacy": {
+              "f1": 0.9705882352941176,
+              "precision": 0.9705882352941176,
+              "predicted": 34,
+              "recall": 0.9705882352941176,
+              "support": 34
+            }
+          }
+        }
+      },
+      "nb": {
+        "candidate_id": "c010",
+        "coverage": {
+          "ngram_occurrences": 2446,
+          "rows": 137,
+          "unknown_occurrences": 0,
+          "unknown_rate": 0.0,
+          "zero_feature_rows": 0
+        },
+        "error_analysis": {
+          "by_label_source": {
+            "groupA": {
+              "errors": 4,
+              "rows": 128
+            },
+            "groupB": {
+              "errors": 9,
+              "rows": 9
+            }
+          },
+          "conflicting_text_rows": 43,
+          "error_text_ids": [
+            "t0117",
+            "t0137",
+            "t0221",
+            "t0304",
+            "t0459",
+            "t0473",
+            "t0478",
+            "t0495",
+            "t0498",
+            "t0527",
+            "t0548",
+            "t0642",
+            "t0802"
+          ],
+          "errors": 13,
+          "errors_in_conflicting_text_rows": 9
+        },
+        "predictions": [
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0023"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0033"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0037"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0043"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0046"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0071"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0101"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0115"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0117"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0137"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0175"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0179"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0182"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0191"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0197"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0206"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "normal",
+            "text_id": "t0221"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0227"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0229"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0244"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0260"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0293"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0295"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0304"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0323"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0347"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0377"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0383"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0419"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0426"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0427"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0433"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0437"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0439"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0453"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "ad",
+            "text_id": "t0459"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0464"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "ad",
+            "text_id": "t0473"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "ad",
+            "text_id": "t0478"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0481"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0486"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0492"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "ad",
+            "text_id": "t0495"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "ad",
+            "text_id": "t0498"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0502"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0503"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "ad",
+            "text_id": "t0527"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0535"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0536"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0539"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0543"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "ad",
+            "text_id": "t0548"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0550"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0553"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0563"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0591"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0594"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0595"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0603"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0605"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0608"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0612"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0619"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0620"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0630"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0633"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0637"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "abuse",
+            "text_id": "t0642"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0645"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0648"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0651"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0652"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0653"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0655"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0662"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0673"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0674"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0676"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0679"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0686"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0690"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0691"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0693"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0696"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0703"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0704"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0712"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0713"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0719"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0720"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0721"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0722"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0723"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0724"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0725"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0726"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0728"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0735"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0738"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0742"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0745"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0746"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0756"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0763"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0765"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0766"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0774"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0789"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0790"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0793"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0798"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0800"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "privacy",
+            "text_id": "t0802"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0803"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0805"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0807"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0812"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0813"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0819"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0822"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0829"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0830"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0834"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0842"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0845"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0846"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0848"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0849"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0858"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0860"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0871"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0872"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0874"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0880"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0881"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0888"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0895"
+          }
+        ],
+        "test": {
+          "accuracy": 0.9051094890510949,
+          "confusion_matrix": [
+            [
+              47,
+              1,
+              0,
+              0
+            ],
+            [
+              5,
+              20,
+              1,
+              1
+            ],
+            [
+              1,
+              3,
+              24,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              33
+            ]
+          ],
+          "macro_f1": 0.8940431127975771,
+          "per_class": {
+            "abuse": {
+              "f1": 0.9306930693069307,
+              "precision": 0.8867924528301887,
+              "predicted": 53,
+              "recall": 0.9791666666666666,
+              "support": 48
+            },
+            "ad": {
+              "f1": 0.7692307692307693,
+              "precision": 0.8,
+              "predicted": 25,
+              "recall": 0.7407407407407407,
+              "support": 27
+            },
+            "normal": {
+              "f1": 0.9056603773584906,
+              "precision": 0.96,
+              "predicted": 25,
+              "recall": 0.8571428571428571,
+              "support": 28
+            },
+            "privacy": {
+              "f1": 0.9705882352941176,
+              "precision": 0.9705882352941176,
+              "predicted": 34,
+              "recall": 0.9705882352941176,
+              "support": 34
+            }
+          }
+        }
+      },
+      "tree": {
+        "candidate_id": "c012",
+        "coverage": {
+          "ngram_occurrences": 2446,
+          "rows": 137,
+          "unknown_occurrences": 0,
+          "unknown_rate": 0.0,
+          "zero_feature_rows": 0
+        },
+        "error_analysis": {
+          "by_label_source": {
+            "groupA": {
+              "errors": 0,
+              "rows": 128
+            },
+            "groupB": {
+              "errors": 9,
+              "rows": 9
+            }
+          },
+          "conflicting_text_rows": 43,
+          "error_text_ids": [
+            "t0117",
+            "t0137",
+            "t0221",
+            "t0304",
+            "t0473",
+            "t0495",
+            "t0498",
+            "t0642",
+            "t0802"
+          ],
+          "errors": 9,
+          "errors_in_conflicting_text_rows": 9
+        },
+        "predictions": [
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0023"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0033"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0037"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0043"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0046"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0071"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0101"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0115"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0117"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0137"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0175"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0179"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0182"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0191"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0197"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0206"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "normal",
+            "text_id": "t0221"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0227"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0229"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0244"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0260"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0293"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0295"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "normal",
+            "text_id": "t0304"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0323"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0347"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0377"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "normal",
+            "text_id": "t0383"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0419"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0426"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0427"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0433"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0437"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0439"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0453"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0459"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0464"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "ad",
+            "text_id": "t0473"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0478"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0481"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0486"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0492"
+          },
+          {
+            "predicted_label": "normal",
+            "stored_label": "ad",
+            "text_id": "t0495"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "ad",
+            "text_id": "t0498"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0502"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0503"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0527"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0535"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0536"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0539"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0543"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0548"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0550"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0553"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "ad",
+            "text_id": "t0563"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0591"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0594"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0595"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0603"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0605"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0608"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0612"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0619"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0620"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0630"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0633"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0637"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "abuse",
+            "text_id": "t0642"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0645"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0648"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0651"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0652"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0653"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0655"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0662"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0673"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0674"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0676"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0679"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0686"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0690"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0691"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0693"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0696"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0703"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0704"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0712"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0713"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0719"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0720"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0721"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0722"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0723"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0724"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0725"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0726"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0728"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0735"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0738"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0742"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0745"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0746"
+          },
+          {
+            "predicted_label": "abuse",
+            "stored_label": "abuse",
+            "text_id": "t0756"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0763"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0765"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0766"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0774"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0789"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0790"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0793"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0798"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0800"
+          },
+          {
+            "predicted_label": "ad",
+            "stored_label": "privacy",
+            "text_id": "t0802"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0803"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0805"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0807"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0812"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0813"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0819"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0822"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0829"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0830"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0834"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0842"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0845"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0846"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0848"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0849"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0858"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0860"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0871"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0872"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0874"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0880"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0881"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0888"
+          },
+          {
+            "predicted_label": "privacy",
+            "stored_label": "privacy",
+            "text_id": "t0895"
+          }
+        ],
+        "test": {
+          "accuracy": 0.9343065693430657,
+          "confusion_matrix": [
+            [
+              47,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              24,
+              1,
+              1
+            ],
+            [
+              1,
+              3,
+              24,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              33
+            ]
+          ],
+          "macro_f1": 0.9256159086859798,
+          "per_class": {
+            "abuse": {
+              "f1": 0.9690721649484536,
+              "precision": 0.9591836734693877,
+              "predicted": 49,
+              "recall": 0.9791666666666666,
+              "support": 48
+            },
+            "ad": {
+              "f1": 0.8571428571428571,
+              "precision": 0.8275862068965517,
+              "predicted": 29,
+              "recall": 0.8888888888888888,
+              "support": 27
+            },
+            "normal": {
+              "f1": 0.9056603773584906,
+              "precision": 0.96,
+              "predicted": 25,
+              "recall": 0.8571428571428571,
+              "support": 28
+            },
+            "privacy": {
+              "f1": 0.9705882352941176,
+              "precision": 0.9705882352941176,
+              "predicted": 34,
+              "recall": 0.9705882352941176,
+              "support": 34
+            }
+          }
+        }
+      }
+    },
+    "pairwise": [
+      {
+        "both_wrong": 17,
+        "disagreements": 0,
+        "left": "logreg",
+        "right": "knn"
+      },
+      {
+        "both_wrong": 9,
+        "disagreements": 12,
+        "left": "logreg",
+        "right": "nb"
+      },
+      {
+        "both_wrong": 9,
+        "disagreements": 8,
+        "left": "logreg",
+        "right": "tree"
+      },
+      {
+        "both_wrong": 9,
+        "disagreements": 12,
+        "left": "knn",
+        "right": "nb"
+      },
+      {
+        "both_wrong": 9,
+        "disagreements": 8,
+        "left": "knn",
+        "right": "tree"
+      },
+      {
+        "both_wrong": 9,
+        "disagreements": 4,
+        "left": "nb",
+        "right": "tree"
+      }
+    ],
+    "protocol": {
+      "class_order": [
+        "abuse",
+        "ad",
+        "normal",
+        "privacy"
+      ],
+      "fit": "train only",
+      "matrix_axes": "rows=stored labels; columns=predictions",
+      "test_selection": false,
+      "validation_reproduction_before_test": true,
+      "zero_division": 0
+    },
+    "source_content_sha256": "3432196cc41bf00d68fc20c0d1d5bc5fb25ad9e154eba4e56275f1a5f6b3bfcf",
+    "split": {
+      "kind": "verbatim_exact_text_groups",
+      "partitions": {
+        "test": {
+          "conflicting_groups": 7,
+          "groups": 24,
+          "label_counts": {
+            "abuse": 48,
+            "ad": 27,
+            "normal": 28,
+            "privacy": 34
+          },
+          "missing_labels": [],
+          "rows": 137,
+          "text_ids": [
+            "t0023",
+            "t0033",
+            "t0037",
+            "t0043",
+            "t0046",
+            "t0071",
+            "t0101",
+            "t0115",
+            "t0117",
+            "t0137",
+            "t0175",
+            "t0179",
+            "t0182",
+            "t0191",
+            "t0197",
+            "t0206",
+            "t0221",
+            "t0227",
+            "t0229",
+            "t0244",
+            "t0260",
+            "t0293",
+            "t0295",
+            "t0304",
+            "t0323",
+            "t0347",
+            "t0377",
+            "t0383",
+            "t0419",
+            "t0426",
+            "t0427",
+            "t0433",
+            "t0437",
+            "t0439",
+            "t0453",
+            "t0459",
+            "t0464",
+            "t0473",
+            "t0478",
+            "t0481",
+            "t0486",
+            "t0492",
+            "t0495",
+            "t0498",
+            "t0502",
+            "t0503",
+            "t0527",
+            "t0535",
+            "t0536",
+            "t0539",
+            "t0543",
+            "t0548",
+            "t0550",
+            "t0553",
+            "t0563",
+            "t0591",
+            "t0594",
+            "t0595",
+            "t0603",
+            "t0605",
+            "t0608",
+            "t0612",
+            "t0619",
+            "t0620",
+            "t0630",
+            "t0633",
+            "t0637",
+            "t0642",
+            "t0645",
+            "t0648",
+            "t0651",
+            "t0652",
+            "t0653",
+            "t0655",
+            "t0662",
+            "t0673",
+            "t0674",
+            "t0676",
+            "t0679",
+            "t0686",
+            "t0690",
+            "t0691",
+            "t0693",
+            "t0696",
+            "t0703",
+            "t0704",
+            "t0712",
+            "t0713",
+            "t0719",
+            "t0720",
+            "t0721",
+            "t0722",
+            "t0723",
+            "t0724",
+            "t0725",
+            "t0726",
+            "t0728",
+            "t0735",
+            "t0738",
+            "t0742",
+            "t0745",
+            "t0746",
+            "t0756",
+            "t0763",
+            "t0765",
+            "t0766",
+            "t0774",
+            "t0789",
+            "t0790",
+            "t0793",
+            "t0798",
+            "t0800",
+            "t0802",
+            "t0803",
+            "t0805",
+            "t0807",
+            "t0812",
+            "t0813",
+            "t0819",
+            "t0822",
+            "t0829",
+            "t0830",
+            "t0834",
+            "t0842",
+            "t0845",
+            "t0846",
+            "t0848",
+            "t0849",
+            "t0858",
+            "t0860",
+            "t0871",
+            "t0872",
+            "t0874",
+            "t0880",
+            "t0881",
+            "t0888",
+            "t0895"
+          ]
+        },
+        "train": {
+          "conflicting_groups": 30,
+          "groups": 73,
+          "label_counts": {
+            "abuse": 94,
+            "ad": 110,
+            "normal": 236,
+            "privacy": 98
+          },
+          "missing_labels": [],
+          "rows": 538,
+          "text_ids": [
+            "t0001",
+            "t0004",
+            "t0005",
+            "t0006",
+            "t0007",
+            "t0008",
+            "t0009",
+            "t0010",
+            "t0011",
+            "t0014",
+            "t0016",
+            "t0018",
+            "t0019",
+            "t0021",
+            "t0022",
+            "t0025",
+            "t0026",
+            "t0027",
+            "t0029",
+            "t0030",
+            "t0031",
+            "t0032",
+            "t0034",
+            "t0036",
+            "t0038",
+            "t0039",
+            "t0040",
+            "t0042",
+            "t0044",
+            "t0045",
+            "t0047",
+            "t0048",
+            "t0051",
+            "t0052",
+            "t0053",
+            "t0054",
+            "t0055",
+            "t0056",
+            "t0057",
+            "t0059",
+            "t0060",
+            "t0061",
+            "t0062",
+            "t0064",
+            "t0069",
+            "t0072",
+            "t0076",
+            "t0080",
+            "t0081",
+            "t0083",
+            "t0085",
+            "t0086",
+            "t0087",
+            "t0089",
+            "t0093",
+            "t0098",
+            "t0099",
+            "t0102",
+            "t0105",
+            "t0106",
+            "t0107",
+            "t0108",
+            "t0109",
+            "t0110",
+            "t0113",
+            "t0116",
+            "t0121",
+            "t0122",
+            "t0123",
+            "t0125",
+            "t0127",
+            "t0128",
+            "t0129",
+            "t0132",
+            "t0134",
+            "t0135",
+            "t0136",
+            "t0138",
+            "t0139",
+            "t0140",
+            "t0141",
+            "t0142",
+            "t0143",
+            "t0145",
+            "t0146",
+            "t0147",
+            "t0149",
+            "t0151",
+            "t0152",
+            "t0153",
+            "t0154",
+            "t0156",
+            "t0158",
+            "t0160",
+            "t0161",
+            "t0162",
+            "t0163",
+            "t0165",
+            "t0166",
+            "t0167",
+            "t0169",
+            "t0170",
+            "t0171",
+            "t0173",
+            "t0174",
+            "t0177",
+            "t0178",
+            "t0180",
+            "t0181",
+            "t0183",
+            "t0185",
+            "t0186",
+            "t0187",
+            "t0189",
+            "t0192",
+            "t0199",
+            "t0201",
+            "t0203",
+            "t0205",
+            "t0207",
+            "t0208",
+            "t0209",
+            "t0210",
+            "t0211",
+            "t0213",
+            "t0215",
+            "t0216",
+            "t0217",
+            "t0218",
+            "t0222",
+            "t0224",
+            "t0225",
+            "t0228",
+            "t0232",
+            "t0234",
+            "t0235",
+            "t0236",
+            "t0237",
+            "t0238",
+            "t0239",
+            "t0240",
+            "t0241",
+            "t0242",
+            "t0243",
+            "t0245",
+            "t0249",
+            "t0252",
+            "t0255",
+            "t0257",
+            "t0263",
+            "t0264",
+            "t0265",
+            "t0266",
+            "t0267",
+            "t0269",
+            "t0271",
+            "t0272",
+            "t0273",
+            "t0274",
+            "t0275",
+            "t0276",
+            "t0278",
+            "t0281",
+            "t0283",
+            "t0285",
+            "t0287",
+            "t0288",
+            "t0289",
+            "t0291",
+            "t0292",
+            "t0294",
+            "t0296",
+            "t0297",
+            "t0298",
+            "t0299",
+            "t0301",
+            "t0302",
+            "t0305",
+            "t0306",
+            "t0307",
+            "t0308",
+            "t0309",
+            "t0315",
+            "t0316",
+            "t0317",
+            "t0318",
+            "t0319",
+            "t0320",
+            "t0321",
+            "t0326",
+            "t0327",
+            "t0328",
+            "t0330",
+            "t0331",
+            "t0333",
+            "t0334",
+            "t0335",
+            "t0336",
+            "t0337",
+            "t0338",
+            "t0339",
+            "t0340",
+            "t0342",
+            "t0344",
+            "t0345",
+            "t0348",
+            "t0349",
+            "t0351",
+            "t0356",
+            "t0358",
+            "t0359",
+            "t0362",
+            "t0363",
+            "t0366",
+            "t0368",
+            "t0369",
+            "t0373",
+            "t0374",
+            "t0375",
+            "t0376",
+            "t0379",
+            "t0380",
+            "t0382",
+            "t0384",
+            "t0385",
+            "t0387",
+            "t0388",
+            "t0389",
+            "t0390",
+            "t0391",
+            "t0392",
+            "t0395",
+            "t0396",
+            "t0397",
+            "t0399",
+            "t0400",
+            "t0402",
+            "t0403",
+            "t0404",
+            "t0405",
+            "t0408",
+            "t0409",
+            "t0410",
+            "t0411",
+            "t0412",
+            "t0413",
+            "t0414",
+            "t0415",
+            "t0417",
+            "t0418",
+            "t0421",
+            "t0422",
+            "t0423",
+            "t0424",
+            "t0425",
+            "t0428",
+            "t0429",
+            "t0430",
+            "t0431",
+            "t0434",
+            "t0436",
+            "t0444",
+            "t0446",
+            "t0447",
+            "t0448",
+            "t0449",
+            "t0451",
+            "t0458",
+            "t0460",
+            "t0461",
+            "t0462",
+            "t0463",
+            "t0465",
+            "t0466",
+            "t0467",
+            "t0468",
+            "t0470",
+            "t0471",
+            "t0472",
+            "t0474",
+            "t0475",
+            "t0476",
+            "t0482",
+            "t0485",
+            "t0488",
+            "t0489",
+            "t0490",
+            "t0493",
+            "t0494",
+            "t0496",
+            "t0497",
+            "t0501",
+            "t0504",
+            "t0507",
+            "t0508",
+            "t0509",
+            "t0510",
+            "t0512",
+            "t0513",
+            "t0514",
+            "t0515",
+            "t0517",
+            "t0518",
+            "t0519",
+            "t0520",
+            "t0523",
+            "t0525",
+            "t0529",
+            "t0530",
+            "t0531",
+            "t0533",
+            "t0534",
+            "t0537",
+            "t0538",
+            "t0540",
+            "t0542",
+            "t0545",
+            "t0546",
+            "t0547",
+            "t0551",
+            "t0552",
+            "t0555",
+            "t0556",
+            "t0557",
+            "t0558",
+            "t0559",
+            "t0560",
+            "t0561",
+            "t0564",
+            "t0566",
+            "t0569",
+            "t0570",
+            "t0572",
+            "t0573",
+            "t0574",
+            "t0575",
+            "t0576",
+            "t0579",
+            "t0580",
+            "t0581",
+            "t0582",
+            "t0583",
+            "t0584",
+            "t0586",
+            "t0587",
+            "t0590",
+            "t0592",
+            "t0593",
+            "t0596",
+            "t0597",
+            "t0598",
+            "t0599",
+            "t0600",
+            "t0604",
+            "t0606",
+            "t0607",
+            "t0611",
+            "t0613",
+            "t0616",
+            "t0617",
+            "t0621",
+            "t0622",
+            "t0624",
+            "t0625",
+            "t0626",
+            "t0627",
+            "t0631",
+            "t0632",
+            "t0634",
+            "t0635",
+            "t0636",
+            "t0639",
+            "t0640",
+            "t0641",
+            "t0643",
+            "t0644",
+            "t0646",
+            "t0647",
+            "t0649",
+            "t0650",
+            "t0654",
+            "t0656",
+            "t0657",
+            "t0658",
+            "t0660",
+            "t0663",
+            "t0665",
+            "t0668",
+            "t0669",
+            "t0670",
+            "t0671",
+            "t0672",
+            "t0675",
+            "t0678",
+            "t0680",
+            "t0681",
+            "t0682",
+            "t0683",
+            "t0684",
+            "t0685",
+            "t0687",
+            "t0688",
+            "t0689",
+            "t0692",
+            "t0694",
+            "t0697",
+            "t0698",
+            "t0699",
+            "t0700",
+            "t0701",
+            "t0702",
+            "t0705",
+            "t0706",
+            "t0709",
+            "t0710",
+            "t0714",
+            "t0715",
+            "t0718",
+            "t0729",
+            "t0730",
+            "t0731",
+            "t0732",
+            "t0733",
+            "t0734",
+            "t0736",
+            "t0737",
+            "t0740",
+            "t0741",
+            "t0744",
+            "t0747",
+            "t0748",
+            "t0749",
+            "t0750",
+            "t0751",
+            "t0752",
+            "t0753",
+            "t0754",
+            "t0758",
+            "t0759",
+            "t0760",
+            "t0761",
+            "t0762",
+            "t0767",
+            "t0768",
+            "t0769",
+            "t0771",
+            "t0772",
+            "t0773",
+            "t0775",
+            "t0776",
+            "t0777",
+            "t0778",
+            "t0780",
+            "t0781",
+            "t0783",
+            "t0785",
+            "t0786",
+            "t0787",
+            "t0788",
+            "t0791",
+            "t0792",
+            "t0794",
+            "t0795",
+            "t0796",
+            "t0797",
+            "t0799",
+            "t0801",
+            "t0804",
+            "t0806",
+            "t0808",
+            "t0809",
+            "t0810",
+            "t0811",
+            "t0814",
+            "t0815",
+            "t0816",
+            "t0817",
+            "t0818",
+            "t0820",
+            "t0821",
+            "t0823",
+            "t0824",
+            "t0825",
+            "t0826",
+            "t0827",
+            "t0828",
+            "t0831",
+            "t0832",
+            "t0833",
+            "t0835",
+            "t0836",
+            "t0837",
+            "t0838",
+            "t0839",
+            "t0840",
+            "t0841",
+            "t0843",
+            "t0844",
+            "t0847",
+            "t0850",
+            "t0852",
+            "t0854",
+            "t0855",
+            "t0857",
+            "t0859",
+            "t0861",
+            "t0862",
+            "t0863",
+            "t0864",
+            "t0865",
+            "t0866",
+            "t0867",
+            "t0868",
+            "t0869",
+            "t0870",
+            "t0873",
+            "t0875",
+            "t0876",
+            "t0877",
+            "t0878",
+            "t0879",
+            "t0882",
+            "t0883",
+            "t0884",
+            "t0885",
+            "t0886",
+            "t0887",
+            "t0889",
+            "t0890",
+            "t0891",
+            "t0892",
+            "t0893",
+            "t0894",
+            "t0896",
+            "t0897",
+            "t0898",
+            "t0899",
+            "t0900"
+          ]
+        },
+        "validation": {
+          "conflicting_groups": 12,
+          "groups": 24,
+          "label_counts": {
+            "abuse": 28,
+            "ad": 53,
+            "normal": 136,
+            "privacy": 8
+          },
+          "missing_labels": [],
+          "rows": 225,
+          "text_ids": [
+            "t0002",
+            "t0003",
+            "t0012",
+            "t0013",
+            "t0015",
+            "t0017",
+            "t0020",
+            "t0024",
+            "t0028",
+            "t0035",
+            "t0041",
+            "t0049",
+            "t0050",
+            "t0058",
+            "t0063",
+            "t0065",
+            "t0066",
+            "t0067",
+            "t0068",
+            "t0070",
+            "t0073",
+            "t0074",
+            "t0075",
+            "t0077",
+            "t0078",
+            "t0079",
+            "t0082",
+            "t0084",
+            "t0088",
+            "t0090",
+            "t0091",
+            "t0092",
+            "t0094",
+            "t0095",
+            "t0096",
+            "t0097",
+            "t0100",
+            "t0103",
+            "t0104",
+            "t0111",
+            "t0112",
+            "t0114",
+            "t0118",
+            "t0119",
+            "t0120",
+            "t0124",
+            "t0126",
+            "t0130",
+            "t0131",
+            "t0133",
+            "t0144",
+            "t0148",
+            "t0150",
+            "t0155",
+            "t0157",
+            "t0159",
+            "t0164",
+            "t0168",
+            "t0172",
+            "t0176",
+            "t0184",
+            "t0188",
+            "t0190",
+            "t0193",
+            "t0194",
+            "t0195",
+            "t0196",
+            "t0198",
+            "t0200",
+            "t0202",
+            "t0204",
+            "t0212",
+            "t0214",
+            "t0219",
+            "t0220",
+            "t0223",
+            "t0226",
+            "t0230",
+            "t0231",
+            "t0233",
+            "t0246",
+            "t0247",
+            "t0248",
+            "t0250",
+            "t0251",
+            "t0253",
+            "t0254",
+            "t0256",
+            "t0258",
+            "t0259",
+            "t0261",
+            "t0262",
+            "t0268",
+            "t0270",
+            "t0277",
+            "t0279",
+            "t0280",
+            "t0282",
+            "t0284",
+            "t0286",
+            "t0290",
+            "t0300",
+            "t0303",
+            "t0310",
+            "t0311",
+            "t0312",
+            "t0313",
+            "t0314",
+            "t0322",
+            "t0324",
+            "t0325",
+            "t0329",
+            "t0332",
+            "t0341",
+            "t0343",
+            "t0346",
+            "t0350",
+            "t0352",
+            "t0353",
+            "t0354",
+            "t0355",
+            "t0357",
+            "t0360",
+            "t0361",
+            "t0364",
+            "t0365",
+            "t0367",
+            "t0370",
+            "t0371",
+            "t0372",
+            "t0378",
+            "t0381",
+            "t0386",
+            "t0393",
+            "t0394",
+            "t0398",
+            "t0401",
+            "t0406",
+            "t0407",
+            "t0416",
+            "t0420",
+            "t0432",
+            "t0435",
+            "t0438",
+            "t0440",
+            "t0441",
+            "t0442",
+            "t0443",
+            "t0445",
+            "t0450",
+            "t0452",
+            "t0454",
+            "t0455",
+            "t0456",
+            "t0457",
+            "t0469",
+            "t0477",
+            "t0479",
+            "t0480",
+            "t0483",
+            "t0484",
+            "t0487",
+            "t0491",
+            "t0499",
+            "t0500",
+            "t0505",
+            "t0506",
+            "t0511",
+            "t0516",
+            "t0521",
+            "t0522",
+            "t0524",
+            "t0526",
+            "t0528",
+            "t0532",
+            "t0541",
+            "t0544",
+            "t0549",
+            "t0554",
+            "t0562",
+            "t0565",
+            "t0567",
+            "t0568",
+            "t0571",
+            "t0577",
+            "t0578",
+            "t0585",
+            "t0588",
+            "t0589",
+            "t0601",
+            "t0602",
+            "t0609",
+            "t0610",
+            "t0614",
+            "t0615",
+            "t0618",
+            "t0623",
+            "t0628",
+            "t0629",
+            "t0638",
+            "t0659",
+            "t0661",
+            "t0664",
+            "t0666",
+            "t0667",
+            "t0677",
+            "t0695",
+            "t0707",
+            "t0708",
+            "t0711",
+            "t0716",
+            "t0717",
+            "t0727",
+            "t0739",
+            "t0743",
+            "t0755",
+            "t0757",
+            "t0764",
+            "t0770",
+            "t0779",
+            "t0782",
+            "t0784",
+            "t0851",
+            "t0853",
+            "t0856"
+          ]
+        }
+      },
+      "seed": 7,
+      "shared_exact_texts": {
+        "train/test": 0,
+        "train/validation": 0,
+        "validation/test": 0
+      },
+      "test_group_ratio": 0.2,
+      "validation_group_ratio": 0.2
+    },
+    "test_label_counts": {
+      "abuse": 48,
+      "ad": 27,
+      "normal": 28,
+      "privacy": 34
+    },
+    "test_text_only_stored_label_error_floor": 9
+  },
+  "ok": true,
+  "protocol": "frozen_classification_comparison_v1",
+  "quality": {
+    "issues": [],
+    "notes": [
+      "is_noise is a synthetic marker, not an invalid-data verdict.",
+      "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+      "Repeated text templates are counted, not automatically removed or treated as invalid."
+    ],
+    "ok": true,
+    "schema_version": 1,
+    "statistics": {
+      "duplicate_text_rows": 779,
+      "items_without_interactions": 0,
+      "label_counts": {
+        "abuse": 170,
+        "ad": 190,
+        "normal": 400,
+        "privacy": 140
+      },
+      "label_source_counts": {
+        "groupA": 824,
+        "groupB": 76
+      },
+      "noise_marked_interactions": 264,
+      "users_without_interactions": 1
+    },
+    "status": "pass",
+    "summary": {
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "tables": {
+      "context": {
+        "rows": 5290
+      },
+      "interactions": {
+        "rows": 5290
+      },
+      "items": {
+        "rows": 60
+      },
+      "social": {
+        "rows": 971
+      },
+      "texts": {
+        "rows": 900
+      },
+      "users": {
+        "rows": 320
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "warn"
+}
