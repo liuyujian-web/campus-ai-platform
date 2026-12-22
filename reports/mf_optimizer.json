@@ -1,0 +1,442 @@
+{
+  "analysis": {
+    "completed_epochs": 40,
+    "configuration": {
+      "epochs": 40,
+      "k": 16,
+      "lam": 0.05,
+      "lr": 0.01,
+      "seed": 42
+    },
+    "environment": {
+      "numpy": "2.5.5",
+      "python": "3.12.14"
+    },
+    "final": {
+      "item_gradient_l2": 2.1160537919785702,
+      "objective": 13.562215190678486,
+      "reconstruction": 5.439050511789586,
+      "regularization": 8.123164678888902,
+      "user_gradient_l2": 4.545334111308295
+    },
+    "history": [
+      {
+        "epoch": 0,
+        "item_gradient_l2": 23.583057430386475,
+        "objective": 2168.646931533998,
+        "reconstruction": 2167.1150259198857,
+        "regularization": 1.5319056141126988,
+        "user_gradient_l2": 25.421623912540596
+      },
+      {
+        "epoch": 1,
+        "item_gradient_l2": 23.694356661848985,
+        "objective": 2156.593264804122,
+        "reconstruction": 2155.0710261696086,
+        "regularization": 1.5222386345137437,
+        "user_gradient_l2": 25.58224436748395
+      },
+      {
+        "epoch": 2,
+        "item_gradient_l2": 27.04846596520607,
+        "objective": 2142.880642836515,
+        "reconstruction": 2141.3553092051598,
+        "regularization": 1.5253336313553727,
+        "user_gradient_l2": 28.804127204077133
+      },
+      {
+        "epoch": 3,
+        "item_gradient_l2": 34.252208691818794,
+        "objective": 2123.2918601613665,
+        "reconstruction": 2121.747282853029,
+        "regularization": 1.544577308337259,
+        "user_gradient_l2": 35.761379873731734
+      },
+      {
+        "epoch": 4,
+        "item_gradient_l2": 46.289909181163665,
+        "objective": 2090.1138685909705,
+        "reconstruction": 2088.5249150175737,
+        "regularization": 1.5889535733969655,
+        "user_gradient_l2": 47.52871911333185
+      },
+      {
+        "epoch": 5,
+        "item_gradient_l2": 64.27543837400641,
+        "objective": 2028.3062244228709,
+        "reconstruction": 2026.6283169002963,
+        "regularization": 1.6779075225746045,
+        "user_gradient_l2": 65.26508744773564
+      },
+      {
+        "epoch": 6,
+        "item_gradient_l2": 88.5661497688163,
+        "objective": 1910.5645247489997,
+        "reconstruction": 1908.7149020858947,
+        "regularization": 1.8496226631050126,
+        "user_gradient_l2": 89.30468347175855
+      },
+      {
+        "epoch": 7,
+        "item_gradient_l2": 116.34248279896421,
+        "objective": 1697.7447918433538,
+        "reconstruction": 1695.5762307527089,
+        "regularization": 2.168561090644999,
+        "user_gradient_l2": 116.74759695060322
+      },
+      {
+        "epoch": 8,
+        "item_gradient_l2": 137.99392921440358,
+        "objective": 1365.0244946440669,
+        "reconstruction": 1362.313130107531,
+        "regularization": 2.711364536535839,
+        "user_gradient_l2": 138.0098119948356
+      },
+      {
+        "epoch": 9,
+        "item_gradient_l2": 138.90688917581522,
+        "objective": 962.0807204979001,
+        "reconstruction": 958.5842276224266,
+        "regularization": 3.496492875473483,
+        "user_gradient_l2": 139.34239950578802
+      },
+      {
+        "epoch": 10,
+        "item_gradient_l2": 114.8824491477373,
+        "objective": 613.7406375672123,
+        "reconstruction": 609.3400311073701,
+        "regularization": 4.4006064598421935,
+        "user_gradient_l2": 119.1165021399137
+      },
+      {
+        "epoch": 11,
+        "item_gradient_l2": 81.27315860279185,
+        "objective": 391.64568052266657,
+        "reconstruction": 386.4212911913072,
+        "regularization": 5.224389331359337,
+        "user_gradient_l2": 94.3537809609297
+      },
+      {
+        "epoch": 12,
+        "item_gradient_l2": 54.27102456184476,
+        "objective": 266.94570549162455,
+        "reconstruction": 261.0846255380675,
+        "regularization": 5.861079953557046,
+        "user_gradient_l2": 76.99349766247093
+      },
+      {
+        "epoch": 13,
+        "item_gradient_l2": 37.27855366843547,
+        "objective": 193.20750586246572,
+        "reconstruction": 186.88484279567982,
+        "regularization": 6.3226630667859,
+        "user_gradient_l2": 65.09779430305508
+      },
+      {
+        "epoch": 14,
+        "item_gradient_l2": 27.162189533687993,
+        "objective": 145.53135178581624,
+        "reconstruction": 138.8714388170151,
+        "regularization": 6.659912968801129,
+        "user_gradient_l2": 55.55831185214118
+      },
+      {
+        "epoch": 15,
+        "item_gradient_l2": 20.84302110036483,
+        "objective": 112.88091562452345,
+        "reconstruction": 105.96592962232802,
+        "regularization": 6.9149860021954375,
+        "user_gradient_l2": 47.56836587409247
+      },
+      {
+        "epoch": 16,
+        "item_gradient_l2": 16.585173370373745,
+        "objective": 89.71532877108052,
+        "reconstruction": 82.60060683887899,
+        "regularization": 7.114721932201538,
+        "user_gradient_l2": 40.93667166113144
+      },
+      {
+        "epoch": 17,
+        "item_gradient_l2": 13.527476000914318,
+        "objective": 72.84956434649817,
+        "reconstruction": 65.57418379864484,
+        "regularization": 7.275380547853338,
+        "user_gradient_l2": 35.45590032255345
+      },
+      {
+        "epoch": 18,
+        "item_gradient_l2": 11.234175159925634,
+        "objective": 60.316794861954754,
+        "reconstruction": 52.90969512325299,
+        "regularization": 7.407099738701769,
+        "user_gradient_l2": 30.9043443268902
+      },
+      {
+        "epoch": 19,
+        "item_gradient_l2": 9.466319834282077,
+        "objective": 50.846822308927756,
+        "reconstruction": 43.330271922666725,
+        "regularization": 7.516550386261028,
+        "user_gradient_l2": 27.094427557143266
+      },
+      {
+        "epoch": 20,
+        "item_gradient_l2": 8.079721578440832,
+        "objective": 43.588877762780434,
+        "reconstruction": 35.98050740586543,
+        "regularization": 7.608370356915003,
+        "user_gradient_l2": 23.881518773229185
+      },
+      {
+        "epoch": 21,
+        "item_gradient_l2": 6.979645182494051,
+        "objective": 37.9557951289696,
+        "reconstruction": 30.269856137754747,
+        "regularization": 7.685938991214851,
+        "user_gradient_l2": 21.15555610030138
+      },
+      {
+        "epoch": 22,
+        "item_gradient_l2": 6.099729748088197,
+        "objective": 33.53278816251916,
+        "reconstruction": 25.780976689922362,
+        "regularization": 7.751811472596799,
+        "user_gradient_l2": 18.831246244269085
+      },
+      {
+        "epoch": 23,
+        "item_gradient_l2": 5.391409711824744,
+        "objective": 30.021592631458184,
+        "reconstruction": 22.21361730723943,
+        "regularization": 7.807975324218751,
+        "user_gradient_l2": 16.840918593152608
+      },
+      {
+        "epoch": 24,
+        "item_gradient_l2": 4.81810101858351,
+        "objective": 27.204730046232836,
+        "reconstruction": 19.348719906750997,
+        "regularization": 7.856010139481838,
+        "user_gradient_l2": 15.129872022825294
+      },
+      {
+        "epoch": 25,
+        "item_gradient_l2": 4.3517086398686065,
+        "objective": 24.92179546093142,
+        "reconstruction": 17.024603410978543,
+        "regularization": 7.897192049952878,
+        "user_gradient_l2": 13.653342131366221
+      },
+      {
+        "epoch": 26,
+        "item_gradient_l2": 3.970368173166444,
+        "objective": 23.05328496372725,
+        "reconstruction": 15.120719896835322,
+        "regularization": 7.932565066891927,
+        "user_gradient_l2": 12.374422472256375
+      },
+      {
+        "epoch": 27,
+        "item_gradient_l2": 3.6569039777949257,
+        "objective": 21.509342646295757,
+        "reconstruction": 13.546350981584208,
+        "regularization": 7.962991664711547,
+        "user_gradient_l2": 11.262547875991244
+      },
+      {
+        "epoch": 28,
+        "item_gradient_l2": 3.397735009435893,
+        "objective": 20.221814152210726,
+        "reconstruction": 12.23262432524812,
+        "regularization": 7.989189826962606,
+        "user_gradient_l2": 10.292328682821195
+      },
+      {
+        "epoch": 29,
+        "item_gradient_l2": 3.1820754790440136,
+        "objective": 19.138570492698392,
+        "reconstruction": 11.12680955639783,
+        "regularization": 8.011760936300561,
+        "user_gradient_l2": 9.442623333658611
+      },
+      {
+        "epoch": 30,
+        "item_gradient_l2": 3.0013367631484424,
+        "objective": 18.219414714595104,
+        "reconstruction": 10.188203454653635,
+        "regularization": 8.03121125994147,
+        "user_gradient_l2": 8.695786463280013
+      },
+      {
+        "epoch": 31,
+        "item_gradient_l2": 2.848670513568276,
+        "objective": 17.4331050055316,
+        "reconstruction": 9.385136190695349,
+        "regularization": 8.047968814836253,
+        "user_gradient_l2": 8.03705396418106
+      },
+      {
+        "epoch": 32,
+        "item_gradient_l2": 2.7186134233465125,
+        "objective": 16.75517266041187,
+        "reconstruction": 8.692775854031847,
+        "regularization": 8.062396806380022,
+        "user_gradient_l2": 7.454038589167386
+      },
+      {
+        "epoch": 33,
+        "item_gradient_l2": 2.606807190454401,
+        "objective": 16.16631056860732,
+        "reconstruction": 8.091506104055469,
+        "regularization": 8.07480446455185,
+        "user_gradient_l2": 6.936316135850979
+      },
+      {
+        "epoch": 34,
+        "item_gradient_l2": 2.5097756510301625,
+        "objective": 15.651174263340867,
+        "reconstruction": 7.5657183999600255,
+        "regularization": 8.085455863380842,
+        "user_gradient_l2": 6.4750862024947615
+      },
+      {
+        "epoch": 35,
+        "item_gradient_l2": 2.424746453081922,
+        "objective": 15.197483442055411,
+        "reconstruction": 7.102906289889421,
+        "regularization": 8.094577152165991,
+        "user_gradient_l2": 6.062894293243522
+      },
+      {
+        "epoch": 36,
+        "item_gradient_l2": 2.349508085949594,
+        "objective": 14.795343850806539,
+        "reconstruction": 6.69298133121051,
+        "regularization": 8.102362519596028,
+        "user_gradient_l2": 5.693404254934428
+      },
+      {
+        "epoch": 37,
+        "item_gradient_l2": 2.2822953068509353,
+        "objective": 14.436731897947706,
+        "reconstruction": 6.327752761307558,
+        "regularization": 8.108979136640148,
+        "user_gradient_l2": 5.361211874009735
+      },
+      {
+        "epoch": 38,
+        "item_gradient_l2": 2.2216975004978874,
+        "objective": 14.115100257607326,
+        "reconstruction": 6.000528987855446,
+        "regularization": 8.11457126975188,
+        "user_gradient_l2": 5.061692038209647
+      },
+      {
+        "epoch": 39,
+        "item_gradient_l2": 2.166585573064968,
+        "objective": 13.825074037728228,
+        "reconstruction": 5.705810322027796,
+        "regularization": 8.119263715700432,
+        "user_gradient_l2": 4.790873211999307
+      },
+      {
+        "epoch": 40,
+        "item_gradient_l2": 2.1160537919785702,
+        "objective": 13.562215190678486,
+        "reconstruction": 5.439050511789586,
+        "regularization": 8.123164678888902,
+        "user_gradient_l2": 4.545334111308295
+      }
+    ],
+    "implementation_sha256": {
+      "data.py": "cb1f88c298e738f227ee3568ff23b50620e4ed0080a2e01bce0e62053ef1bf1e",
+      "mf_report.py": "d0eb52d74aad2bf2c0e540898ecc0c183ac12033cd27a3c6d7112815c6708833",
+      "recommend.py": "1b350e60a8108682ae89db96d12473cece53defd67d918f75f06b516fdafbeaf",
+      "train.py": "0afa983a00f7af196ff9536c80d5c4d3b445108103104ab29e8cbdf90c6dda72"
+    },
+    "objective": {
+      "definition": "0.5*sum_(Rij>0)(Pi dot Qj - Rij)^2 + 0.5*lam*(sum(P^2)+sum(Q^2))",
+      "order": "row-major positive pairs; both gradients at old pair factors",
+      "reduction": "sum, not mean",
+      "regularization": "global L2 split over observed user/item degrees",
+      "unobserved_reconstruction": false,
+      "zero_degree": "one L2-only step per epoch; no learned preference evidence"
+    },
+    "optimizer": "observed_sum_global_l2_simultaneous_sgd_v1",
+    "scope": "training matrix only; no held-out transform, scores, ranking or metrics",
+    "source_content_sha256": "8352cd4abbe1226bb89a79fd1c6328160ae224888fcb8ae780886886867ca668",
+    "split": {
+      "heldout_mask_sha256": "a62836fbbc475f6edaba04ce781cecdbb05544454ca8e54ecc426455d9c867c4",
+      "heldout_pairs": 970,
+      "kind": "per-user observed item holdout",
+      "overlapping_pairs": 0,
+      "policy": "fewer than two items: all train; otherwise max(1, floor(degree*0.2)) held out",
+      "ratio": 0.2,
+      "seed": 42,
+      "shape": [
+        320,
+        60
+      ],
+      "training_matrix_sha256": "59d12e938cd832a75c8612f944bac87c405eae953fbf3e43036a7676be0b10ce",
+      "training_pairs": 4320
+    },
+    "zero_training_items": 0,
+    "zero_training_users": 1
+  },
+  "ok": true,
+  "protocol": "mf_training_optimizer_diagnostic_v1",
+  "quality": {
+    "issues": [],
+    "notes": [
+      "is_noise is a synthetic marker, not an invalid-data verdict.",
+      "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+      "Repeated text templates are counted, not automatically removed or treated as invalid."
+    ],
+    "ok": true,
+    "schema_version": 1,
+    "statistics": {
+      "duplicate_text_rows": 779,
+      "items_without_interactions": 0,
+      "label_counts": {
+        "abuse": 170,
+        "ad": 190,
+        "normal": 400,
+        "privacy": 140
+      },
+      "label_source_counts": {
+        "groupA": 824,
+        "groupB": 76
+      },
+      "noise_marked_interactions": 264,
+      "users_without_interactions": 1
+    },
+    "status": "pass",
+    "summary": {
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "tables": {
+      "context": {
+        "rows": 5290
+      },
+      "interactions": {
+        "rows": 5290
+      },
+      "items": {
+        "rows": 60
+      },
+      "social": {
+        "rows": 971
+      },
+      "texts": {
+        "rows": 900
+      },
+      "users": {
+        "rows": 320
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "warn"
+}

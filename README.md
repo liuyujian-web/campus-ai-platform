@@ -52,6 +52,7 @@ ml/text_split.py    按相同正文分组的固定训练/验证/测试划分
 ml/supervised.py    逻辑回归 / KNN / 高斯朴素贝叶斯 / CART 决策树
 ml/cluster.py       K-Means 与轮廓系数
 ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启动指标
+ml/mf_report.py     MF 更新公式与训练集目标诊断
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
 ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
@@ -74,6 +75,7 @@ scripts/analyze_cluster_empty.py 空簇恢复、重复点及迭代预算诊断
 scripts/run_cluster_grid.py 固定 60 次多种子/k 值对照、轮廓系数和 ARI 稳定性
 scripts/analyze_cluster_profiles.py 解释冻结代表运行，核对用户/类别/物品依据
 scripts/plot_cluster_grid.py 从已有网格导出全部 60 次 SSE 曲线（PNG/SVG/PDF）
+scripts/analyze_mf.py 固定训练划分上的 MF 损失与梯度诊断（不评估留出集）
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -903,3 +905,60 @@ float32 归一化下零交互用户的轮廓值约 -2.49×10⁻⁹，不视作�
 本项完成描述性分群解释和曲线展示，不是独立用户反馈或留出验证。
 当前全部画像与指标均来自拟合时的全量数据，不能声称推荐增益；
 后续推荐算法、冷启动和消融实验仍需各自实现。原始六表、冻结网格及所有历史报告保持原样。
+
+## 21. MF 同状态更新与全局 L2 目标
+
+第十八次功能提交修正 MF 先更新用户向量、再用新用户向量更新物品向量的问题。
+每对交互先复制旧 p、q，误差及两个梯度都从同一旧状态计算，再同时写回。
+原注释写全矩阵重建，但实现只遍历正交互；现明确采用下述正交互目标：
+
+```text
+Ω = {(i,j): R[i,j] > 0}
+L = 0.5 * ΣΩ (p_i·q_j - R[i,j])² + 0.5 * lam * (Σi ||p_i||² + Σj ||q_j||²)
+e = p_i·q_j - R[i,j]
+g_p = e*q_j + (lam / 用户 i 的正交互度数)*p_i
+g_q = e*p_i + (lam / 物品 j 的正交互度数)*q_j
+p_i, q_j = p_i - lr*g_p, q_j - lr*g_q
+```
+
+R=0 表示未观测，不作为负样本重建；正值为目标而非置信权重。
+损失取和而非平均；旧版每对都施加完整 lam，会使正则按交互度重复计权。
+现在按各自度数分配 L2，零度因子每轮另做一次 `factor *= 1-lr*lam`。
+在同一参数状态累加分量梯度可得全局梯度；实际依次更新是增量梯度，
+每轮不等于一次全批梯度下降，不保证任意学习率下单调下降、收敛或全局最优。
+
+手算：单用户单物品，R=1、p=0.2、q=0.4、lr=0.1、lam=0.5，
+e=-0.92、g_p=-0.268、g_q=0.016，一步后 p=0.2268、q=0.3984。
+专项测试还用独立标量目标的中心差分核对全部因子梯度，并核对逐对更新和正则分量求和。
+
+`MF(k=16, epochs=60, lr=0.01, lam=0.05, seed=42, *, record_history=False)`
+保留原有位置参数，固定行序遍历正交互，不打乱、不采负样本、不加偏置。
+矩阵必须非空、二维、有限、非负；k/epochs 为正整数、seed 为非负整数，
+lr>0、lam>=0，拒绝布尔参数和数字字符串。数值溢出明确失败；失败重训保留原已拟合状态。
+`score(R)` 要求已拟合及相同用户/物品维度，返回原始因子内积，不负责过滤已读候选。
+
+开启 `record_history=True` 后，`history_` 记录初始化及每轮末目标、重建项、L2 项和
+两类完整梯度范数；`n_iter_` 记录完成轮数，`optimizer_version_` 标识目标与更新协议。
+开启记录不改变更新，不按曲线早停或挑选检查点。
+
+```powershell
+./.venv/Scripts/python.exe scripts/analyze_mf.py --data-dir data --output reports/mf_optimizer.json --markdown-output reports/mf_optimizer.md
+```
+
+[独立 MF 诊断报告](reports/mf_optimizer.md)沿用固定 seed=42、每用户 20% 正交互留出，
+少于两对者全入训练，其余留出 `max(1, floor(度数*0.2))` 对。
+5,290 对中训练 4,320 对、留出 970 对，交集为零；只在训练矩阵上拟合和计算损失，
+留出只核对数量与掩码指纹，不生成预测或排名指标。
+固定 k=16、epochs=40、lr=0.01、lam=0.05，生成 41 条状态：
+
+| 状态 | 训练目标 | 重建项 | L2 项 |
+|---|---|---|---|
+| 初始化 | 2168.646932 | 2167.115026 | 1.531906 |
+| 40 轮后 | 13.562215 | 5.439051 | 8.123165 |
+
+JSON 保留未舍入日志、数据/实现/划分指纹和 Python/NumPy 版本，末条与最终因子重新计算核对。
+报告命令沿用 JSON/Markdown 输出保护与退出码。训练有一位零交互用户，
+纯正则更新后残留的随机向量没有兴趣证据，不能视为已解决冷启动。
+仅正交互重建不足以约束未观测候选排序，目标下降不能证明 P@K 或泛化提升。
+SocialMF 更新/社交正则、排名指标和公平留出评估仍待后续修复；
+原始六表及旧推荐成绩保留，不能用新旧目标或历史排名差声称效果改进。
