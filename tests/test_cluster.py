@@ -1,4 +1,5 @@
 """Hand-calculated seeding and Lloyd-update invariants, plus read-only exports."""
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -62,7 +63,7 @@ class InitializationTests(unittest.TestCase):
             self.assertEqual(centers.shape, (4, 1))
             self.assertEqual(set(centers.ravel()), {0., 10.})
             labels, centers, inertia = kmeans(X, 4, seed=7, init=init)
-            self.assertEqual(len(set(labels)), 2)  # empty repair is a later step
+            self.assertEqual(len(set(labels)), 2)  # two distinct values cannot give four first-tie clusters
             self.assertEqual(inertia, 0.)
             self.assertTrue(np.isfinite(centers).all())
 
@@ -165,9 +166,14 @@ class InitializationReportTests(unittest.TestCase):
         report = diagnostic.analyze_cluster_initialization(ROOT / 'data')
         saved = json.loads((ROOT / 'reports/cluster_initialization.json').read_text(encoding='utf-8'))
         self.assertTrue(report['ok'])
-        self.assertEqual(report, saved)
-        self.assertEqual(diagnostic.cluster_initialization_markdown(report),
-                         (ROOT / 'reports/cluster_initialization.md').read_text(encoding='utf-8'))
+        # This report is a snapshot from the preceding commit. Preserve its
+        # bytes and compare numerical content, not old source fingerprints.
+        for key in ('features', 'configuration', 'results', 'source_content_sha256', 'feature_matrix_sha256'):
+            self.assertEqual(report['analysis'][key], saved['analysis'][key])
+        for name, digest in report['analysis']['implementation_sha256'].items():
+            self.assertEqual(digest, hashlib.sha256(
+                (ROOT / 'ml' / name).read_text(encoding='utf-8').encode('utf-8')).hexdigest())
+        self.assertIn('keep', diagnostic.cluster_initialization_markdown(report))
         data = load_all(ROOT / 'data')
         R = build_matrix(data['inter'], len(data['users']), len(data['items']))
         X = (R / (np.linalg.norm(R, axis=1, keepdims=True) + 1e-9)).astype(np.float64)

@@ -35,7 +35,8 @@ def analyze_cluster_initialization(data_dir='data'):
             initial = initialize_centroids(X, 2, seed=42, init=init)
             initial_inertia = float(((X.astype(np.float64)[:, None, :] - initial) ** 2)
                                     .sum(axis=2).min(axis=1).sum())
-            labels, centers, inertia = kmeans(X, 2, seed=42, iters=100, init=init)
+            # Keep the original v1 policy explicit; recovery has its own report.
+            labels, centers, inertia = kmeans(X, 2, seed=42, iters=100, init=init, empty_action='keep')
             sizes = np.bincount(labels, minlength=2).tolist()
             results.append({
                 'init': init, 'initial_centers': initial.tolist(), 'initial_inertia': initial_inertia,
@@ -86,7 +87,8 @@ def cluster_initialization_markdown(report):
               '最终标签重新分配到返回质心，距离相同选首个质心；达到迭代上限不表示收敛。', '',
               '仅对固定的两个初始化策略各运行一次，无参数、种子或 k 的自动选择。'
               '这是全量交互上的描述性诊断，非留出性能；单次结果不能证明任一初始化通常更优。', '',
-              '重复样本可能产生空簇；当前仍保留空簇旧质心，未实现空簇恢复。'
-              '空簇处理、多种子稳定性、轮廓系数校验及用户分群解释留待后续工作。'
+              '本 v1 初始化诊断显式使用 keep 策略，空簇保留旧质心；'
+              'farthest 恢复与退化输入诊断另见 cluster_empty 报告。'
+              '多种子稳定性、轮廓系数校验及用户分群解释留待后续工作。'
               '原始六表和历史 cluster 报告保持不变，新结果不覆盖教师基线。', '']
     return '\n'.join(lines)
