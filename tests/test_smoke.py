@@ -155,9 +155,17 @@ class BaselineSmokeTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(len(items), 10)
         self.assertEqual(len({item["item_id"] for item in items}), 10)
+        with (ROOT/'data/interactions.csv').open(encoding='utf-8',newline='') as stream:
+            seen = {row['item_id'] for row in csv.DictReader(stream) if row['user_id']=='u0100'}
         for item in items:
             self.assertTrue(item["reason"])
             self.assertIsInstance(item["score"], (int, float))
+            evidence = item['evidence']
+            self.assertEqual(item['score'],round(evidence['raw_score'],4))
+            for source in evidence['sources']:
+                self.assertIn(source['item_id'],seen)
+                self.assertIn(source['item_id'],item['reason'])
+                self.assertNotEqual(source['item_id'],item['item_id'])
 
     def test_recommendation_cache(self):
         path = "/api/recommend?user_id=u0001&k=5"
@@ -237,7 +245,7 @@ class BaselineSmokeTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first[0], 200)
         for row in first[1]:
-            self.assertEqual(set(row), {'item_id', 'title', 'category', 'score', 'reason'})
+            self.assertEqual(set(row), {'item_id', 'title', 'category', 'score', 'reason','evidence'})
             self.assertIsInstance(row['score'], float)
         status, stats = self.request('/api/stats')
         self.assertEqual(status, 200)
@@ -273,7 +281,9 @@ class BaselineSmokeTests(unittest.TestCase):
     def test_openapi_documents_requests_responses_and_error_statuses(self):
         status, schema = self.request('/openapi.json')
         self.assertEqual(status, 200)
-        self.assertEqual(schema['info']['version'], '0.2.0')
+        self.assertEqual(schema['info']['version'], '0.3.0')
+        self.assertIn('evidence',schema['components']['schemas']['Recommendation']['required'])
+        self.assertIn('503',schema['paths']['/api/recommend']['get']['responses'])
         components = schema['components']['schemas']
         self.assertFalse(components['LoginBody']['additionalProperties'])
         self.assertFalse(components['PublishBody']['additionalProperties'])
@@ -341,8 +351,10 @@ class BaselineSmokeTests(unittest.TestCase):
         _, items = self.request("/api/recommend?user_id=u0001&k=100")
         self.assertIn(result["item_id"], {item["item_id"] for item in items})
         post = next(item for item in items if item["item_id"] == result["item_id"])
-        self.assertIn("尚无交互记录", post["reason"])
+        self.assertIn("尚无模型交互特征", post["reason"])
         self.assertEqual(post["score"], 0.0)
+        self.assertEqual(post['evidence']['status'],'new_content')
+        self.assertEqual(post['evidence']['sources'],[])
 
     def test_publish_invalid_payloads(self):
         examples = [

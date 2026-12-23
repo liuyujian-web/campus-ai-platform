@@ -59,6 +59,8 @@ ml/recommendation_report.py 四算法固定配置与模拟零历史评价
 ml/recommendation_grid.py 固定36个推荐候选，只在验证集选参
 ml/recommendation_snapshot.py 冻结推荐清单、命中汇总及来源/协议一致性核对
 ml/recommendation_ablation.py 冻结SocialMF的五项单因素对照与逐用户配对差异
+ml/recommendation_explanations.py 线上ItemKNN真实贡献、零历史及新内容补位说明
+ml/recommendation_explanation_report.py 原始目录推荐解释的完整只读复核
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
 ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
@@ -86,6 +88,7 @@ scripts/analyze_social_mf.py 固定训练划分上的 SocialMF 公式与退化�
 scripts/evaluate_recommendations.py 固定算法排名评价与冷启动分层（新报告）
 scripts/run_recommendation_grid.py 推荐参数网格、完整验证指标及选择记录
 scripts/analyze_recommendation_ablation.py 固定推荐消融，不重新搜索或选参
+scripts/analyze_recommendation_explanations.py 导出线上配置的全部推荐解释审计
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -320,7 +323,7 @@ analysis 为 null、退出码为 1。context 的日历警告也会导致特征�
 ## 10. HTTP 接口契约
 
 服务启动后，访问 [交互文档](http://127.0.0.1:8000/docs) 或
-[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) 查看当前 0.2.0 版契约。
+[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) 查看当前 0.3.0 版契约。
 请求和响应由 `app/schemas.py` 定义，文档随运行代码生成，
 推荐首次计算与缓存命中均经过响应校验。
 
@@ -328,7 +331,7 @@ analysis 为 null、退出码为 1。context 的日历警告也会导致特征�
 |---|---|---|
 | POST /api/login | JSON：user_id | user_id、name |
 | POST /api/publish | JSON：user_id、text，可选 category | audit、published、item_id |
-| GET /api/recommend | 必需 user_id；k 默认 10、范围 1–100 | 推荐数组，每项含 item_id、title、category、score、reason |
+| GET /api/recommend | 必需 user_id；k 默认 10、范围 1–100 | 推荐数组，每项含 item_id、title、category、score、reason、evidence |
 | GET /api/audit | limit 默认 20、范围 1–100 | 最近审核记录数组，每项含 text、label、confidence、evidence |
 | GET /api/stats | 无 | users、items、interactions、llm_backend、llm_model、warm_sec、cache_size |
 
@@ -353,7 +356,7 @@ score 必须是有限数值；统计计数非负，warm_sec 可为 null。
 | 422 | 请求字段、类型或范围错误；detail 为 FastAPI 校验错误列表，包含 loc、msg、type 等 |
 | 404 | 参数格式合法但用户不存在；`{"detail":"user not found"}` |
 | 502 | 返回的审核对象不满足接口结构；`{"detail":"invalid moderation response"}` |
-| 503 | 发布数据库写入失败；`{"detail":"publication storage unavailable"}` |
+| 503 | 发布存储不可用：`{"detail":"publication storage unavailable"}`；推荐证据无法核对：`{"detail":"recommendation evidence unavailable"}` |
 
 审核对象结构校验发生在数据库写入、追加审核日志及缓存失效之前；
 校验失败不会产生这些副作用。成功响应不符合声明模型属于服务端错误，
@@ -1198,3 +1201,47 @@ JSON同时记录所有人的Top-K/命中差、zero/sparse/warm/cold配对分母�
 本次复用选参验证集，存在选择偏差；单划分、单初始化、单个固定置换不能证明泛化改善、
 因果社交贡献、统计显著性或真实冷启动效果。历史留出已有使用，最终评估仍需独立新数据。
 原始六表、冻结推荐网格及旧报告保留；两种输出都禁止覆盖原始数据、冻结输入及其硬链接别名。
+
+## 26. 与线上评分一致的推荐解释
+
+第二十三次功能提交将推荐理由改为可重建的ItemKNN贡献，替换按类别生成的泛化理由。
+线上仍使用ItemKNN(topk=30)及全部已观测CSV历史；未将它替换成离线网格选定的topk=60。
+候选过滤、评分、并列顺序、新内容补位和发布后缓存失效规则沿用原流程。
+解释由已核对证据生成确定性文字，推荐接口不调用LLMClient.explain；审核仍使用原有模型客户端。
+
+对未读候选j，每条已观测历史h的贡献为 `R[u,h] * effective_S[h,j]`。
+`effective_S`直接调用真实评分器的 `score(identity)` 取得，包含其逐行topk裁剪和并列行为，
+不能用未裁剪余弦、按列挑邻居或相同类别替代。正贡献按贡献降序、历史物品列编号升序展示最多3项，
+另列未展示部分合计，全部贡献重建未舍入评分；原接口score仍保留4位小数。
+评分器为float32，贡献复核为float64，按rtol=5e-6、atol=1e-7核对，并显式记录残差。
+
+接口契约更新为0.3.0，推荐对象新增必需的evidence；使用严格字段清单的旧客户端需适配。
+原页面已对reason转义并展示，现在可直接看到历史内容编号及分值贡献；后续页面工作可展示更多结构化细节。
+
+| evidence字段 | 含义 |
+|---|---|
+| model / status / model_topk | 实际解释对象、证据状态及线上邻居预算 |
+| raw_score / reconstructed_score / score_residual | 未舍入评分、全部贡献合计、两者差值 |
+| history_count / positive_contribution_count | 观测历史条数、保留的正贡献条数 |
+| sources | 最多3项，每项含原始物品编号/标题、交互值、保留相似度及乘积贡献 |
+| displayed_contribution_sum / omitted_contribution_sum | 展示与未展示贡献合计，两者之和重建全部贡献 |
+| protocol / ranking_policy | 解释协议及实际并列策略 |
+
+四种状态分别是supported、no_history、no_positive_contribution、new_content。
+零历史/无保留正贡献明确写“暂无个性化依据”；新发布内容尚无模型交互特征，评分0，来源列表为空。
+零分同分时新内容优先，新内容按发布编号倒序，原始内容按物品列编号升序；不会编造邻居或类别兴趣。
+来源乘积、合计、状态、条数、有限值、4位显示评分和自引用边界均验证，首次生成先验证再缓存，
+缓存命中继续经过HTTP响应校验。无法核对的首次生成返回503且不写缓存，不静默补出理由。
+当前只支持实际线上ItemKNN及新内容补位；切换MF/SocialMF等模型需另行实现相应解释，不能套用此协议。
+
+```powershell
+./.venv/Scripts/python.exe scripts/analyze_recommendation_explanations.py --data-dir data --output reports/recommendation_explanations.json --markdown-output reports/recommendation_explanations.md
+```
+
+[推荐解释审计](reports/recommendation_explanations.md)覆盖原始目录每用户最多10条，共3,079条推荐：
+3,069条有正贡献，10条来自同一零历史用户，10名用户没有未读候选；最大绝对评分重建残差约2.5332e-6。
+JSON保留全部推荐及证据、环境/实现/源数据/有效相似度/评分指纹；审计不读取在线数据库或留出标签，
+不报告准确率、泛化提升或新的最终成绩。新内容与真实存储、零分顺序及缓存的结合由接口测试覆盖。
+测试含手算加权贡献、被裁剪的原始相似度不得充当证据、逐条独立余弦核对、缓存契约及失败不落缓存。
+历史共现仅是评分的算术来源，不证明用户喜欢内容、类别、因果影响或社交贡献。
+六张原始CSV、冻结推荐/分类/分群网格和旧报告保留；后续工作进入审核结构化输出契约与失败处理。

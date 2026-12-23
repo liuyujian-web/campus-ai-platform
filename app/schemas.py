@@ -1,4 +1,5 @@
 """HTTP contracts shared by live validation and generated OpenAPI documentation."""
+import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -50,12 +51,78 @@ class PublishResponse(ResponseBody):
         return self
 
 
+class RecommendationSource(ResponseBody):
+    item_id: str
+    title: str
+    interaction: float = Field(gt=0, allow_inf_nan=False)
+    similarity: float = Field(gt=0, allow_inf_nan=False)
+    contribution: float = Field(gt=0, allow_inf_nan=False)
+
+    @model_validator(mode='after')
+    def valid_product(self):
+        if not math.isclose(self.interaction*self.similarity,self.contribution,rel_tol=5e-6,abs_tol=1e-7):
+            raise ValueError('Source contribution must equal interaction times retained similarity.')
+        return self
+
+
+class RecommendationEvidence(ResponseBody):
+    protocol: Literal['itemknn_retained_similarity_contributions_v1']
+    model: Literal['itemknn','new_content']
+    status: Literal['supported','no_history','no_positive_contribution','new_content']
+    model_topk: int | None = Field(ge=1)
+    ranking_policy: Literal['score_desc_new_posts_first_at_zero_existing_index_asc']
+    raw_score: float = Field(ge=0, allow_inf_nan=False)
+    reconstructed_score: float = Field(ge=0, allow_inf_nan=False)
+    score_residual: float = Field(allow_inf_nan=False)
+    history_count: int = Field(ge=0)
+    positive_contribution_count: int = Field(ge=0)
+    sources: list[RecommendationSource] = Field(max_length=3)
+    displayed_contribution_sum: float = Field(ge=0, allow_inf_nan=False)
+    omitted_contribution_sum: float = Field(ge=0, allow_inf_nan=False)
+
+    @model_validator(mode='after')
+    def consistent_evidence(self):
+        def close(a,b):
+            return math.isclose(a,b,rel_tol=5e-6,abs_tol=1e-7)
+        if (len({s.item_id for s in self.sources})!=len(self.sources)
+                or any(a.contribution<b.contribution for a,b in zip(self.sources,self.sources[1:]))
+                or self.positive_contribution_count>self.history_count
+                or len(self.sources)!=min(3,self.positive_contribution_count)
+                or not close(math.fsum(s.contribution for s in self.sources),self.displayed_contribution_sum)
+                or not close(self.displayed_contribution_sum+self.omitted_contribution_sum,self.reconstructed_score)
+                or not close(self.raw_score,self.reconstructed_score)
+                or not close(self.raw_score-self.reconstructed_score,self.score_residual)):
+            raise ValueError('Inconsistent recommendation contribution totals.')
+        if self.model=='new_content':
+            if self.status!='new_content' or self.model_topk is not None or self.positive_contribution_count or self.raw_score:
+                raise ValueError('New content must have no learned contribution.')
+        else:
+            expected = ('supported' if self.positive_contribution_count else
+                        'no_history' if self.history_count==0 else 'no_positive_contribution')
+            if self.status!=expected or self.model_topk is None:
+                raise ValueError('Evidence status must reflect available history/contributions.')
+        if (self.positive_contribution_count==len(self.sources) and self.omitted_contribution_sum!=0
+                or self.positive_contribution_count>len(self.sources) and self.omitted_contribution_sum<=0
+                or self.positive_contribution_count==0 and (self.raw_score!=0 or self.reconstructed_score!=0)):
+            raise ValueError('Empty evidence cannot imply a personalized score.')
+        return self
+
+
 class Recommendation(ResponseBody):
     item_id: str
     title: str
     category: Category
     score: float = Field(allow_inf_nan=False)
     reason: str
+    evidence: RecommendationEvidence
+
+    @model_validator(mode='after')
+    def consistent_score(self):
+        if self.score!=round(self.evidence.raw_score,4):
+            raise ValueError('Displayed score must round the evidence raw score to four decimals.')
+        if any(source.item_id==self.item_id for source in self.evidence.sources):
+            raise ValueError('An unread candidate cannot be its own history evidence.')
+        return self
 
 
 class AuditRecord(AuditResult):

@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import data as D  # noqa: E402
 import llm_client  # noqa: E402
 import recommend as RC  # noqa: E402
+from recommendation_explanations import ItemKNNEvidence, new_content_explanation  # noqa: E402
 from store import PublicationStore  # noqa: E402
 from schemas import (  # noqa: E402
     AuditRecord, AuditResult, ErrorResponse, LoginBody, LoginResponse,
@@ -35,7 +36,7 @@ W = np.zeros((N_U, N_U), dtype=np.float32)
 for a, b, w in D.social_edges(DATA["social"], N_U):
     W[a, b] = W[b, a] = w
 
-app = FastAPI(title="Campus Rec & Moderation", version="0.2.0",
+app = FastAPI(title="Campus Rec & Moderation", version="0.3.0",
               description="本机教学演示：用户编号用于选择用户，不构成身份认证。")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
@@ -94,7 +95,9 @@ def publish(body: PublishBody):
             "item_id": item["item_id"] if item else None}
 
 
-@app.get("/api/recommend", response_model=list[Recommendation], responses=USER_NOT_FOUND)
+@app.get("/api/recommend", response_model=list[Recommendation], responses={
+    **USER_NOT_FOUND, 503: {"model": ErrorResponse, "description": "Recommendation evidence unavailable."},
+})
 def recommend(user_id: str = Query(min_length=1, max_length=32),
               k: int = Query(default=10, ge=1, le=100)):
     """给指定用户返回 Top-K 推荐, 并附可核验的理由。"""
@@ -102,7 +105,10 @@ def recommend(user_id: str = Query(min_length=1, max_length=32),
         raise HTTPException(404, "user not found")
     # Serialize cache reads/writes with publication invalidation in this demo process.
     with STATE_LOCK:
-        return _recommend(user_id, k)
+        try:
+            return _recommend(user_id, k)
+        except (ValueError,FloatingPointError):
+            raise HTTPException(503,'recommendation evidence unavailable') from None
 
 
 def _recommend(user_id, k):
@@ -110,27 +116,39 @@ def _recommend(user_id, k):
     if ck in ENGINE["cache"]:
         return ENGINE["cache"][ck]
     i = int(user_id[1:]) - 1
-    S = ENGINE["rec"].score(R)
+    try:
+        if type(ENGINE['rec']) is not RC.ItemKNN:
+            raise ValueError('Unsupported live explanation model.')
+        if [row['item_id'] for row in DATA['items']]!=[f'i{j+1:04d}' for j in range(N_I)]:
+            raise ValueError('Catalog rows must align with canonical matrix columns.')
+        S = ENGINE['rec'].score(R)
+        # Identity probes return exactly the kernel used by score(), including
+        # its row-wise pruning and tie behavior, without duplicating that code.
+        effective = ENGINE['rec'].score(np.eye(N_I,dtype=R.dtype))
+        basis = ItemKNNEvidence(R,effective,S,DATA['items'],topk=ENGINE['rec'].topk)
+    except (ValueError,FloatingPointError):
+        raise HTTPException(503,'recommendation evidence unavailable') from None
     # 过滤掉该用户已经交互过的内容, 只保留未读候选
     # Stable descending order gives tied scores a reproducible item order.
     cand = [j for j in np.argsort(-S[i], kind="stable") if R[i, j] == 0]
     # Positive collaborative scores rank first. New posts have no learned score:
     # among zero-score candidates, use newest online posts before baseline ties.
-    ranked = [(float(S[i, j]), 1, index, DATA["items"][j], False)
+    ranked = [(float(S[i, j]), 1, index, DATA["items"][j], False, int(j))
               for index, j in enumerate(cand)]
-    ranked.extend((0.0, 0, index, item, True)
+    ranked.extend((0.0, 0, index, item, True, None)
                   for index, item in enumerate(STORE.list_items()))
     ranked.sort(key=lambda entry: (-entry[0], entry[1], entry[2]))
     out = []
-    for score, _, _, it, is_new in ranked[:k]:
+    for score, _, _, it, is_new, column in ranked[:k]:
         if is_new:
-            reason = "社群新发布内容，尚无交互记录，作为新内容补位推荐。"
+            explanation = new_content_explanation(int(np.count_nonzero(R[i])))
         else:
-            reason = ENGINE["llm"].explain(
-                user_id, it["title"], f"与你关注方向相近的《{it['category']}》内容")
+            explanation = basis.explain(i,column)
         out.append({"item_id": it["item_id"], "title": it["title"],
                     "category": it["category"], "score": round(score, 4),
-                    "reason": reason})
+                    **explanation})
+    # Validate before caching as well as at the HTTP boundary on cache hits.
+    out = [Recommendation.model_validate(row).model_dump() for row in out]
     ENGINE["cache"][ck] = out
     return out
 

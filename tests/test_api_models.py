@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from fastapi.exceptions import ResponseValidationError
 
 from app.schemas import AuditResult, LoginBody, PublishBody, PublishResponse, Recommendation
+from ml.recommendation_explanations import new_content_explanation
 
 
 class ApiModelTests(unittest.TestCase):
@@ -58,11 +59,12 @@ class ApiModelTests(unittest.TestCase):
     def test_response_rejects_extra_fields_and_nonfinite_recommendation_scores(self):
         with self.assertRaises(ValidationError):
             AuditResult(label='normal', confidence=0.5, evidence='', hidden='unsupported')
+        valid = dict(item_id='p00000001', title='资料', category='课程资料',score=0.,**new_content_explanation(0))
+        Recommendation(**valid)
         for score in (float('nan'), float('inf'), '0.5'):
             with self.subTest(score=score):
                 with self.assertRaises(ValidationError):
-                    Recommendation(item_id='i0001', title='资料', category='课程资料',
-                                   score=score, reason='测试')
+                    Recommendation(**{**valid,'score':score})
 
 
 class ApiModerationBoundaryTests(unittest.TestCase):
@@ -100,13 +102,17 @@ class ApiModerationBoundaryTests(unittest.TestCase):
         return asyncio.run(request())
 
     def test_cached_recommendations_are_validated_by_real_response_boundary(self):
-        row = {'item_id': 'i0001', 'title': '测试资料', 'category': '课程资料',
-               'score': 0.5, 'reason': '测试理由'}
+        row = {'item_id': 'p00000001', 'title': '测试资料', 'category': '课程资料',
+               'score': 0., **new_content_explanation(0)}
         with patch.dict(self.api.ENGINE['cache'], {'u0100:3': [row]}, clear=True):
             status, result = self.asgi_request('/api/recommend', query=b'user_id=u0100&k=3')
             self.assertEqual((status, result), (200, [row]))
             row['score'] = 'invalid'
             # A direct JSONResponse used to bypass validation on a cache hit.
+            with self.assertRaises(ResponseValidationError):
+                self.asgi_request('/api/recommend', query=b'user_id=u0100&k=3')
+            row['score'] = 0.
+            row['evidence']['status'] = 'supported'
             with self.assertRaises(ResponseValidationError):
                 self.asgi_request('/api/recommend', query=b'user_id=u0100&k=3')
 
