@@ -57,6 +57,8 @@ ml/social_mf_report.py SocialMF 社交梯度、固定训练日志与 alpha=0 对
 ml/ranking.py       全候选排序、明确分母、可评价用户及零/少交互分层
 ml/recommendation_report.py 四算法固定配置与模拟零历史评价
 ml/recommendation_grid.py 固定36个推荐候选，只在验证集选参
+ml/recommendation_snapshot.py 冻结推荐清单、命中汇总及来源/协议一致性核对
+ml/recommendation_ablation.py 冻结SocialMF的五项单因素对照与逐用户配对差异
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
 ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
@@ -83,6 +85,7 @@ scripts/analyze_mf.py 固定训练划分上的 MF 损失与梯度诊断（不评
 scripts/analyze_social_mf.py 固定训练划分上的 SocialMF 公式与退化对照诊断
 scripts/evaluate_recommendations.py 固定算法排名评价与冷启动分层（新报告）
 scripts/run_recommendation_grid.py 推荐参数网格、完整验证指标及选择记录
+scripts/analyze_recommendation_ablation.py 固定推荐消融，不重新搜索或选参
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -1152,3 +1155,46 @@ JSON保留全部未舍入总体/分层指标、每用户命中数、评分及Top
 真正最终评估仍需独立收集新数据；关系可靠性、时间泄漏、真实用户反馈及因果社交贡献未验证。
 本次只完成固定网格、验证集选参和可复核报告，后续消融及解释需另行实现。
 输出保护/退出码沿用独立报告入口；原始六表、已有评价、冻结网格和所有训练快照保持原样。
+
+## 25. 冻结 SocialMF 的单因素消融
+
+第二十二次功能提交固定上一节SocialMF族内选定项c018，完成五项对照；
+整体选定项仍是ItemKNN c004，消融不重新排名或更换选定配置。
+固定k=8、lr=0.005、lam=0.05、alpha=0.6、epochs=40、seed=42，
+训练3,539对、验证781对、历史留出970对，沿用同一全目录候选和并列规则。
+只用训练历史拟合与评分，只按验证标签计算指标，不按历史留出标签计算成绩。
+全部未训练物品仍参与排名，其中包括历史留出物品；不利用其标签改候选。
+
+```powershell
+./.venv/Scripts/python.exe scripts/analyze_recommendation_ablation.py --data-dir data --output reports/recommendation_ablation.json --markdown-output reports/recommendation_ablation.md
+```
+
+先核对冻结36项的清单、全部逐用户命中汇总、分层分母、选择规则及数据/代码/环境/图/划分指纹，
+再独立拟合匹配MF c006和完整SocialMF，重现冻结评分、Top-K指纹与全部验证指标后才继续对照。
+共7次拟合，不重跑网格、不扩大参数或种子范围、不合并训练/验证重训。
+任何核对或运行失败都不输出部分分析；一致性核对不构成快照来源真实性证明，冻结输入应来自已审阅版本。
+
+[推荐消融报告](reports/recommendation_ablation.md)保留全部运行及逐用户配对差异。
+以下均有310名可评用户；差值方向为“对照减完整模型”，不以消融成绩重新选参。
+
+| 运行 | 唯一改动 | 命中 | P@10 | 宏R@10 | 净命中变化 |
+|---|---|---|---|---|---|
+| full | 原始加权图及配置 | 356 | 0.114839 | 0.419681 | — |
+| no_social | alpha=0 | 334 | 0.107742 | 0.380443 | -22 |
+| empty_graph | 只清空图的边 | 334 | 0.107742 | 0.380443 | -22 |
+| unit_weights | 原拓扑、正边权置1 | 354 | 0.114194 | 0.413193 | -2 |
+| permuted_users | seed=2028固定置换图的用户映射 | 324 | 0.104516 | 0.363383 | -32 |
+| no_l2 | lam=0，保留社交项 | 354 | 0.114194 | 0.417262 | -2 |
+
+no_social和empty_graph均与匹配MF的用户/物品因子逐元素完全相同。
+关闭社交项后，20人命中增加、252人不变、38人减少，合计净少22次；
+固定置换图映射后，6人增加、265人不变、39人减少，合计净少32次。
+JSON同时记录所有人的Top-K/命中差、zero/sparse/warm/cold配对分母和差值、图统计/指纹及完整置换映射。
+空可评组指标为null，不记作0。
+
+单位边权还会改变总社交强度，不能把分差只归因于边权排序。
+固定置换保留全局拓扑和权重，不保持每个具体用户的度数，只是一次负对照，不是置换显著性检验。
+情境特征尚未接入这些推荐算法，因此没有虚构“去掉情境”实验；关闭L2也不等于关闭社交正则。
+本次复用选参验证集，存在选择偏差；单划分、单初始化、单个固定置换不能证明泛化改善、
+因果社交贡献、统计显著性或真实冷启动效果。历史留出已有使用，最终评估仍需独立新数据。
+原始六表、冻结推荐网格及旧报告保留；两种输出都禁止覆盖原始数据、冻结输入及其硬链接别名。
