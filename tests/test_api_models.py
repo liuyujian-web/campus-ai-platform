@@ -52,7 +52,8 @@ class ApiModelTests(unittest.TestCase):
                     PublishResponse(audit={'label': label, 'confidence': 0.5, 'evidence': ''},
                                     published=published, item_id=item_id)
         for label, published, item_id in [('normal', True, 'p00000001'), ('privacy', False, None)]:
-            result = PublishResponse(audit={'label': label, 'confidence': 0.5, 'evidence': ''},
+            result = PublishResponse(audit={'label': label, 'confidence': 0.5,
+                                           'evidence': '' if label=='normal' else '手机号'},
                                      published=published, item_id=item_id)
             self.assertEqual(result.item_id, item_id)
 
@@ -126,6 +127,23 @@ class ApiModerationBoundaryTests(unittest.TestCase):
         self.assertEqual(status, 502)
         self.assertEqual(body, {'detail': 'invalid moderation response'})
         self.assertEqual(self.api.STORE.count(), before)
+
+    def test_real_client_contract_and_unavailable_errors_cross_http_without_side_effects(self):
+        backend = self.api.llm_client.LLMClient(backend='local')
+        cases = [('not JSON','stop',502,'invalid moderation response'),
+                 ('{"label":"normal","confidence":1,"evidence":""}','length',503,'moderation unavailable')]
+        before = self.api.STORE.count()
+        for content,finish,status,detail in cases:
+            envelope = {'choices':[{'finish_reason':finish,'message':{'content':content}}]}
+            cache,audits = {'keep':[1]},[]
+            with self.subTest(status=status),patch.dict(self.api.ENGINE,{'llm':backend,'cache':cache,'audit':audits}), \
+                    patch.object(self.api.llm_client,'_post_json',return_value=envelope):
+                actual,body = self.asgi_request('/api/publish',method='POST',
+                                                body={'user_id':'u0100','text':'图书馆一起自习'})
+            self.assertEqual((actual,body),(status,{'detail':detail}))
+            self.assertEqual(self.api.STORE.count(),before)
+            self.assertEqual(cache,{'keep':[1]})
+            self.assertEqual(audits,[])
 
     def test_invalid_moderation_result_is_rejected_before_publication_or_cache_change(self):
         before = self.api.STORE.count()

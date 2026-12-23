@@ -3,6 +3,7 @@ import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from ml.moderation_contract import validate_moderation_result
 
 
 Category = Literal['课程资料', '社团活动', '二手交易', '失物招领', '讲座信息', '社群动态']
@@ -35,6 +36,17 @@ class AuditResult(ResponseBody):
     label: ModerationLabel
     confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
     evidence: str
+
+    @model_validator(mode='before')
+    @classmethod
+    def strict_moderation_contract(cls, value):
+        # AuditRecord adds text; do not drop or weaken its inherited response fields.
+        if isinstance(value,dict):
+            validate_moderation_result({key:item for key,item in value.items() if key!='text'}
+                                       if 'text' in cls.model_fields else value)
+        else:
+            validate_moderation_result(value)
+        return value
 
 
 class PublishResponse(ResponseBody):

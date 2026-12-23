@@ -62,6 +62,7 @@ ml/recommendation_ablation.py 冻结SocialMF的五项单因素对照与逐用户
 ml/recommendation_explanations.py 线上ItemKNN真实贡献、零历史及新内容补位说明
 ml/recommendation_explanation_report.py 原始目录推荐解释的完整只读复核
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
+ml/moderation_contract.py 标准库审核严格JSON契约、固定错误原因码与Schema
 ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
 app/schemas.py      请求、响应模型与发布结果一致性约束
@@ -344,6 +345,7 @@ analysis 为 null、退出码为 1。context 的日历警告也会导致特征�
 
 发布审核 audit 含 label、confidence、evidence：
 label 仅 normal/ad/abuse/privacy，confidence 为有限的 0–1 数值，evidence 为字符串。
+normal的evidence必须为空，其他标签必须含非空白证据，详情见第27节。
 正常发布必须 published=true 且 item_id 为已持久化的 p 开头编号；
 被拦截仍是 HTTP 200，但 published=false、item_id=null。
 这三者的组合会被校验，不能把被拦截结果报告为发布成功。
@@ -356,7 +358,7 @@ score 必须是有限数值；统计计数非负，warm_sec 可为 null。
 | 422 | 请求字段、类型或范围错误；detail 为 FastAPI 校验错误列表，包含 loc、msg、type 等 |
 | 404 | 参数格式合法但用户不存在；`{"detail":"user not found"}` |
 | 502 | 返回的审核对象不满足接口结构；`{"detail":"invalid moderation response"}` |
-| 503 | 发布存储不可用：`{"detail":"publication storage unavailable"}`；推荐证据无法核对：`{"detail":"recommendation evidence unavailable"}` |
+| 503 | 发布存储不可用：`{"detail":"publication storage unavailable"}`；审核不可用：`{"detail":"moderation unavailable"}`；推荐证据无法核对：`{"detail":"recommendation evidence unavailable"}` |
 
 审核对象结构校验发生在数据库写入、追加审核日志及缓存失效之前；
 校验失败不会产生这些副作用。成功响应不符合声明模型属于服务端错误，
@@ -365,8 +367,8 @@ score 必须是有限数值；统计计数非负，warm_sec 可为 null。
 
 本轮修复了错误类型登录请求可能报 500、audit limit=0 返回全部记录的边界问题，
 并拒绝此前被忽略的 JSON 额外字段；现有前端发送的合法载荷保持兼容。
-结构校验不证明审核语义或证据正确：LLMClient 的网络失败 mock 降级、
-JSON 解析失败回退逻辑仍存在，后续第 25–30 项需独立改造和测试。
+结构校验不证明审核语义或证据正确：第25项已取消审核的隐式mock降级和JSON解析失败normal回退，
+重试、显式降级策略、原文证据定位和真实模型评估仍需后续独立实现。
 接口模型测试、真实 HTTP 测试与缓存响应边界测试均包含在现有 unittest 命令中，
 不需要添加新的测试依赖。
 
@@ -1245,3 +1247,28 @@ JSON保留全部推荐及证据、环境/实现/源数据/有效相似度/评分
 测试含手算加权贡献、被裁剪的原始相似度不得充当证据、逐条独立余弦核对、缓存契约及失败不落缓存。
 历史共现仅是评分的算术来源，不证明用户喜欢内容、类别、因果影响或社交贡献。
 六张原始CSV、冻结推荐/分类/分群网格和旧报告保留；后续工作进入审核结构化输出契约与失败处理。
+
+## 27. 审核严格JSON输出契约
+
+第二十四次功能提交新增[审核输出契约v1](docs/审核输出契约.md)。客户端只接受一个完整JSON对象，
+仅含label、confidence、evidence，拒绝重复字段、额外字段、非法标签、布尔/字符串置信度、NaN/Infinity，
+以及代码围栏、解释前后缀、多个对象和不完整JSON。normal证据必须为空，其他标签必须非空白，最长2,000码点。
+合法证据原样保留，不再用原文前缀覆盖远端证据，不修剪或自动修复非法返回。
+
+远端moderate一次只请求一次，要求完整stop、字符串content且无非空refusal；不再因网络失败偷偷用mock，
+也不因解析失败默认normal。契约错误映射502，网络/返回信封/截断/拒绝等不可用映射503；
+失败发生在持久化、审核记录追加和缓存失效之前，不把失败当作放行或伪造的违规标签。
+手动指定LLM_BACKEND=mock仍可离线演示；通用chat和兼容explain的旧降级行为未改为新失败协议，线上推荐不使用它们。
+
+HTTP层复用同一验证器，并保留对替换客户端返回值的独立校验；原响应字段不变，审核记录与新响应使用同一约束。
+置信度尚未校准，本项没有置信度阈值策略，结构合法normal仍按原流程发布。
+提示要求正文作为数据，但不因此声称已防住提示注入；本项不验证证据在原文中的位置、相关性或标签语义。
+mock前缀证据仍可能未覆盖触发词，后续证据定位需修复；后续还需有界重试、显式降级来源、真实模型评估。
+
+```powershell
+./.venv/Scripts/python.exe -m unittest discover -s tests -p test_moderation_contract.py -v
+```
+
+专项测试覆盖严格JSON、重复键、数值/长度/Unicode边界、远端信封与截断、无隐式mock、合法发布/拦截和失败无副作用。
+HTTP边界另测真实客户端异常映射和状态保持；全部使用模拟返回或明确mock，不调用外部模型、不消费API额度。
+六张原始CSV、全部冻结实验、历史llm.json/md及教师参考均保留；契约正确性不当作审核准确率提升。

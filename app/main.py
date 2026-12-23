@@ -17,11 +17,13 @@ from pydantic import ValidationError
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ml"))
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import data as D  # noqa: E402
-import llm_client  # noqa: E402
+from ml import llm_client  # noqa: E402
 import recommend as RC  # noqa: E402
 from recommendation_explanations import ItemKNNEvidence, new_content_explanation  # noqa: E402
+from ml.moderation_contract import ModerationContractError, ModerationUnavailableError  # noqa: E402
 from store import PublicationStore  # noqa: E402
 from schemas import (  # noqa: E402
     AuditRecord, AuditResult, ErrorResponse, LoginBody, LoginResponse,
@@ -71,7 +73,7 @@ def login(body: LoginBody):
 @app.post("/api/publish", response_model=PublishResponse, responses={
     **USER_NOT_FOUND,
     502: {"model": ErrorResponse, "description": "Invalid moderation response; no publication persisted."},
-    503: {"model": ErrorResponse, "description": "Publication storage unavailable."},
+    503: {"model": ErrorResponse, "description": "Moderation backend or publication storage unavailable."},
 })
 def publish(body: PublishBody):
     """发布内容: 先过审核, 通过后才进入推荐池。"""
@@ -79,8 +81,10 @@ def publish(body: PublishBody):
         raise HTTPException(404, "user not found")
     try:
         res = AuditResult.model_validate(ENGINE["llm"].moderate(body.text)).model_dump()
-    except ValidationError:
+    except (ValidationError, ModerationContractError):
         raise HTTPException(502, "invalid moderation response") from None
+    except ModerationUnavailableError:
+        raise HTTPException(503,'moderation unavailable') from None
     item = None
     with STATE_LOCK:
         if res["label"] == "normal":
