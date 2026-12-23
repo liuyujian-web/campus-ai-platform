@@ -234,7 +234,13 @@ class SocialReportTests(unittest.TestCase):
     def test_report_reproduces_with_complete_logs_and_independent_final_objective(self):
         report = SR.analyze_social_mf(ROOT / 'data')
         self.assertTrue(report['ok'], report)
-        self.assertEqual(report, json.loads((ROOT/'reports/social_mf_optimizer.json').read_text(encoding='utf-8')))
+        snapshot = json.loads((ROOT/'reports/social_mf_optimizer.json').read_text(encoding='utf-8'))
+        # Ranking wrappers share recommend.py; preserve the old training snapshot
+        # and compare every numeric/protocol field except this whole-file hash.
+        current, archived = deepcopy(report), deepcopy(snapshot)
+        for value in (current, archived):
+            self.assertRegex(value['analysis']['implementation_sha256'].pop('recommend.py'), r'^[0-9a-f]{64}$')
+        self.assertEqual(current, archived)
         self.assertEqual(SR.social_mf_markdown(report), (ROOT/'reports/social_mf_optimizer.md').read_text(encoding='utf-8'))
         a = report['analysis']
         self.assertTrue(a['alpha_zero_exact_mf_factors'])

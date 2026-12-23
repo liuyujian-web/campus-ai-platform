@@ -293,30 +293,22 @@ class SocialMF(MF):
 
 
 def precision_at_k(R_train, R_test, S, k=10):
-    """P@K: 在留出集上统计, 候选池排除训练集已交互物品。"""
-    n = R_train.shape[0]
-    hit = 0.0
-    for i in range(n):
-        cand = [j for j in np.argsort(S[i])[::-1] if R_train[i, j] == 0][:k]
-        hit += sum(R_test[i, j] for j in cand)
-    return float(hit / (n * k))
+    """Fixed-K macro precision over heldout-positive users; None if no users."""
+    from ml.ranking import evaluate_ranking
+    return evaluate_ranking(R_train, R_test, S, k)['overall']['precision_at_k']
 
 
 def recall_at_k(R_train, R_test, S, k=10):
-    hit, total = 0.0, float(R_test.sum())
-    for i in range(R_train.shape[0]):
-        cand = [j for j in np.argsort(S[i])[::-1] if R_train[i, j] == 0][:k]
-        hit += sum(R_test[i, j] for j in cand)
-    return float(hit / total) if total else 0.0
+    """Micro recall over heldout positives; None when undefined."""
+    from ml.ranking import evaluate_ranking
+    return evaluate_ranking(R_train, R_test, S, k)['overall']['recall_micro']
 
 
 def cold_start_users(R_train, R_test, S, k=10, min_inter=3):
-    """训练集交互数少于 min_inter 的用户视为冷启动用户, 单独统计 P@K。"""
-    cold = np.where((R_train > 0).sum(axis=1) < min_inter)[0]
-    if len(cold) == 0:
-        return 0.0, 0
-    hit = 0.0
-    for i in cold:
-        cand = [j for j in np.argsort(S[i])[::-1] if R_train[i, j] == 0][:k]
-        hit += sum(R_test[i, j] for j in cand)
-    return float(hit / (len(cold) * k)), int(len(cold))
+    """(Fixed-K precision, eligible count) for train degree < min_inter.
+
+    No-heldout users are excluded. Empty cohorts return (None, 0).
+    """
+    from ml.ranking import evaluate_ranking
+    summary = evaluate_ranking(R_train, R_test, S, k, cold_threshold=min_inter)['cohorts']['cold']
+    return summary['precision_at_k'], summary['eligible_users']
