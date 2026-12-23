@@ -13,6 +13,13 @@ from fastapi.exceptions import ResponseValidationError
 
 from app.schemas import AuditResult, LoginBody, PublishBody, PublishResponse, Recommendation
 from ml.recommendation_explanations import new_content_explanation
+from ml.moderation_policy import ModerationPolicy
+
+
+def mock_execution():
+    return {'protocol':'bounded_moderation_attempts_explicit_fallback_v1','source':'mock','status':'complete',
+            'backend':'mock','attempts':1,'max_attempts':3,'fallback_attempts':0,'fallback_policy':'error',
+            'failures':[],'retry_delays':[]}
 
 
 class ApiModelTests(unittest.TestCase):
@@ -50,11 +57,11 @@ class ApiModelTests(unittest.TestCase):
             with self.subTest(label=label, published=published, item_id=item_id):
                 with self.assertRaises(ValidationError):
                     PublishResponse(audit={'label': label, 'confidence': 0.5, 'evidence': ''},
-                                    published=published, item_id=item_id)
+                                    moderation=mock_execution(),published=published, item_id=item_id)
         for label, published, item_id in [('normal', True, 'p00000001'), ('privacy', False, None)]:
             result = PublishResponse(audit={'label': label, 'confidence': 0.5,
                                            'evidence': '' if label=='normal' else '手机号'},
-                                     published=published, item_id=item_id)
+                                     moderation=mock_execution(),published=published, item_id=item_id)
             self.assertEqual(result.item_id, item_id)
 
     def test_response_rejects_extra_fields_and_nonfinite_recommendation_scores(self):
@@ -118,7 +125,7 @@ class ApiModerationBoundaryTests(unittest.TestCase):
                 self.asgi_request('/api/recommend', query=b'user_id=u0100&k=3')
 
     def test_invalid_moderation_has_documented_http_error_body(self):
-        backend = Mock()
+        backend = Mock(backend='mock')
         backend.moderate.return_value = {'label': 'normal', 'confidence': 'invalid', 'evidence': ''}
         before = self.api.STORE.count()
         with patch.dict(self.api.ENGINE, {'llm': backend}):
@@ -145,6 +152,27 @@ class ApiModerationBoundaryTests(unittest.TestCase):
             self.assertEqual(cache,{'keep':[1]})
             self.assertEqual(audits,[])
 
+    def test_http_degraded_normal_is_review_only_and_trace_is_validated(self):
+        backend = self.api.llm_client.LLMClient(backend='local')
+        before = self.api.STORE.count()
+        cache,audits = {'keep':[1]},[]
+        engine = {'llm':backend,'cache':cache,'audit':audits,
+                  'moderation_policy':ModerationPolicy(max_attempts=2,backoff=0,fallback='mock')}
+        with patch.dict(self.api.ENGINE,engine), \
+                patch.object(self.api.llm_client,'_post_json',side_effect=TimeoutError()):
+            status,body = self.asgi_request('/api/publish',method='POST',body={'user_id':'u0100','text':'图书馆一起自习'})
+            audit_status,records = self.asgi_request('/api/audit')
+        self.assertEqual((status,audit_status),(200,200))
+        self.assertEqual(body['audit']['label'],'normal')
+        self.assertFalse(body['published'])
+        self.assertIsNone(body['item_id'])
+        self.assertEqual(body['moderation']['source'],'fallback_mock')
+        self.assertEqual(body['moderation']['status'],'review_required')
+        self.assertEqual(body['moderation']['attempts'],2)
+        self.assertEqual(records[0]['moderation'],body['moderation'])
+        self.assertEqual(self.api.STORE.count(),before)
+        self.assertEqual(cache,{'keep':[1]})
+
     def test_invalid_moderation_result_is_rejected_before_publication_or_cache_change(self):
         before = self.api.STORE.count()
         audits = list(self.api.ENGINE['audit'])
@@ -159,7 +187,7 @@ class ApiModerationBoundaryTests(unittest.TestCase):
             for value in invalid:
                 with self.subTest(value=value):
                     self.api.ENGINE['cache']['boundary-test'] = []
-                    backend = Mock()
+                    backend = Mock(backend='mock')
                     backend.moderate.return_value = value
                     with patch.dict(self.api.ENGINE, {'llm': backend}):
                         with self.assertRaises(self.api.HTTPException) as result:

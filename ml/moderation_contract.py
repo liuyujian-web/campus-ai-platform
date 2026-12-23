@@ -27,6 +27,10 @@ class ModerationContractError(ValueError):
 class ModerationUnavailableError(RuntimeError):
     """Moderation transport/envelope failed; no moderation decision exists."""
 
+    def __init__(self, code, *, retryable=True):
+        super().__init__(code)
+        self.retryable = retryable
+
 
 def validate_moderation_result(value):
     """Validate fields without coercion, trimming, evidence replacement or defaults.

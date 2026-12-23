@@ -63,6 +63,7 @@ ml/recommendation_explanations.py 线上ItemKNN真实贡献、零历史及新内
 ml/recommendation_explanation_report.py 原始目录推荐解释的完整只读复核
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
 ml/moderation_contract.py 标准库审核严格JSON契约、固定错误原因码与Schema
+ml/moderation_policy.py 有界尝试、显式离线参考与每请求来源轨迹
 ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
 app/schemas.py      请求、响应模型与发布结果一致性约束
@@ -324,16 +325,16 @@ analysis 为 null、退出码为 1。context 的日历警告也会导致特征�
 ## 10. HTTP 接口契约
 
 服务启动后，访问 [交互文档](http://127.0.0.1:8000/docs) 或
-[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) 查看当前 0.3.0 版契约。
+[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) 查看当前 0.4.0 版契约。
 请求和响应由 `app/schemas.py` 定义，文档随运行代码生成，
 推荐首次计算与缓存命中均经过响应校验。
 
 | 方法与路径 | 请求 | 200 响应 |
 |---|---|---|
 | POST /api/login | JSON：user_id | user_id、name |
-| POST /api/publish | JSON：user_id、text，可选 category | audit、published、item_id |
+| POST /api/publish | JSON：user_id、text，可选 category | audit、moderation、published、item_id |
 | GET /api/recommend | 必需 user_id；k 默认 10、范围 1–100 | 推荐数组，每项含 item_id、title、category、score、reason、evidence |
-| GET /api/audit | limit 默认 20、范围 1–100 | 最近审核记录数组，每项含 text、label、confidence、evidence |
+| GET /api/audit | limit 默认 20、范围 1–100 | 最近审核记录数组，每项含 text、label、confidence、evidence、moderation |
 | GET /api/stats | 无 | users、items、interactions、llm_backend、llm_model、warm_sec、cache_size |
 
 登录和发布的 user_id 必须是真正的字符串，去首尾空白后长度为 1–32；
@@ -368,7 +369,7 @@ score 必须是有限数值；统计计数非负，warm_sec 可为 null。
 本轮修复了错误类型登录请求可能报 500、audit limit=0 返回全部记录的边界问题，
 并拒绝此前被忽略的 JSON 额外字段；现有前端发送的合法载荷保持兼容。
 结构校验不证明审核语义或证据正确：第25项已取消审核的隐式mock降级和JSON解析失败normal回退，
-重试、显式降级策略、原文证据定位和真实模型评估仍需后续独立实现。
+第26项已补齐有界重试与显式降级参考；原文证据定位和真实模型评估仍需后续独立实现。
 接口模型测试、真实 HTTP 测试与缓存响应边界测试均包含在现有 unittest 命令中，
 不需要添加新的测试依赖。
 
@@ -1272,3 +1273,36 @@ mock前缀证据仍可能未覆盖触发词，后续证据定位需修复；后�
 专项测试覆盖严格JSON、重复键、数值/长度/Unicode边界、远端信封与截断、无隐式mock、合法发布/拦截和失败无副作用。
 HTTP边界另测真实客户端异常映射和状态保持；全部使用模拟返回或明确mock，不调用外部模型、不消费API额度。
 六张原始CSV、全部冻结实验、历史llm.json/md及教师参考均保留；契约正确性不当作审核准确率提升。
+
+## 28. 审核有界重试与显式离线参考
+
+第二十五次功能提交新增[审核重试与降级说明](docs/审核重试与降级.md)。
+单次moderate保持严格三字段契约，发布入口用run_moderation编排：默认最多3次主尝试（含首次），
+每次socket超时10秒，退避0.25/0.5秒；次数限制1–3，超时大于0且不超过30，初始退避0–2秒，单次退避封顶2秒。
+网络/超时、408/429/5xx、JSON/字段/信封错误和截断可重试；其他4xx、模型明确拒绝/content_filter立即终止。
+合法normal或违规结果都立即采用，不按标签是否放行决定重试，不回放模型失败输出或改走其他远端服务。
+
+默认LLM_MODERATION_FALLBACK=error，耗尽后返回502/503，不入库、不追加审核结果、不清缓存。
+显式设为mock才在可重试失败耗尽后调用一次离线规则，标为fallback_mock / review_required，
+即使规则给出normal也不发布，item_id=null且保留推荐缓存；没有假装审核通过或将失败伪造为违规标签。
+直接选择mock（项目默认后端）仍可离线演示并按规则结果发布，标为mock / complete；远端成功标为remote / complete。
+
+0.4.0接口在发布响应和审核记录中新增必需moderation：协议、来源/状态、主后端、主尝试/预算、
+离线调用数、失败原因白名单和实际退避序列；依赖严格字段清单的旧客户端需要适配。
+编排失败用X-Moderation-Attempts、X-Moderation-Retries和X-Moderation-Fallback-Attempts头记录次数，原detail字符串保留。
+轨迹在每次调用内独立创建，不依赖共享last_result，不包含原文、原始失败输出、密钥或地址。
+页面展示审核来源和次数；降级时明确“未发布，请稍后重试”，保留输入框原文。
+这不是人工审核系统：没有裁决按钮、持久化草稿或自动补审，审核记录仍只保存在当前服务进程。
+
+```powershell
+$env:LLM_MODERATION_MAX_ATTEMPTS = '3'
+$env:LLM_MODERATION_TIMEOUT = '10'
+$env:LLM_MODERATION_BACKOFF = '0.25'
+$env:LLM_MODERATION_FALLBACK = 'error'
+./.venv/Scripts/python.exe app/main.py
+```
+
+socket超时不是整个请求的硬性墙钟期限；当前为同步编排，不宣称已有异步任务、总截止时间、熔断、限流或更快P95。
+测试覆盖HTTP状态分类、退避边界、第二次恢复只发布一次、离线自身失败、并发轨迹隔离、真实HTTP响应验证及前端草稿保留。
+全部测试使用模拟远端返回或明确mock，不调用外部模型、不消费API额度；原始六表及冻结实验、旧llm报告保留。
+证据定位与语义正确性尚待下一项修复，不能由重试成功率推断审核准确率或已防住提示注入。

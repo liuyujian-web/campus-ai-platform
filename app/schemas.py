@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ml.moderation_contract import validate_moderation_result
+from ml.moderation_policy import validate_execution
 
 
 Category = Literal['课程资料', '社团活动', '二手交易', '失物招领', '讲座信息', '社群动态']
@@ -42,15 +43,42 @@ class AuditResult(ResponseBody):
     def strict_moderation_contract(cls, value):
         # AuditRecord adds text; do not drop or weaken its inherited response fields.
         if isinstance(value,dict):
-            validate_moderation_result({key:item for key,item in value.items() if key!='text'}
-                                       if 'text' in cls.model_fields else value)
+            extra_fields = set(cls.model_fields)-{'label','confidence','evidence'}
+            validate_moderation_result({key:item for key,item in value.items() if key not in extra_fields})
         else:
             validate_moderation_result(value)
         return value
 
 
+class ModerationFailure(ResponseBody):
+    attempt: int = Field(ge=1,le=3)
+    kind: Literal['contract','unavailable']
+    code: str
+    retryable: bool
+
+
+class ModerationExecution(ResponseBody):
+    protocol: Literal['bounded_moderation_attempts_explicit_fallback_v1']
+    source: Literal['remote','mock','fallback_mock']
+    status: Literal['complete','review_required']
+    backend: Literal['mock','local','ollama','dashscope','deepseek','zhipu']
+    attempts: int = Field(ge=1,le=3)
+    max_attempts: int = Field(ge=1,le=3)
+    fallback_attempts: int = Field(ge=0,le=1)
+    fallback_policy: Literal['error','mock']
+    failures: list[ModerationFailure] = Field(max_length=3)
+    retry_delays: list[float] = Field(max_length=2)
+
+    @model_validator(mode='before')
+    @classmethod
+    def consistent_execution(cls,value):
+        validate_execution(value)
+        return value
+
+
 class PublishResponse(ResponseBody):
     audit: AuditResult
+    moderation: ModerationExecution
     published: bool
     item_id: str | None = Field(pattern=r'^p[0-9]{8,}$')
 
@@ -58,8 +86,8 @@ class PublishResponse(ResponseBody):
     def consistent_publication(self):
         if self.published != (self.item_id is not None):
             raise ValueError('A published result must have an item_id; a blocked result must not.')
-        if self.published != (self.audit.label == 'normal'):
-            raise ValueError('Only normal moderation results can report a successful publication.')
+        if self.published != (self.audit.label=='normal' and self.moderation.status=='complete'):
+            raise ValueError('Only completed normal moderation can report a successful publication.')
         return self
 
 
@@ -139,6 +167,7 @@ class Recommendation(ResponseBody):
 
 class AuditRecord(AuditResult):
     text: str
+    moderation: ModerationExecution
 
 
 class StatsResponse(ResponseBody):

@@ -24,10 +24,11 @@ from ml import llm_client  # noqa: E402
 import recommend as RC  # noqa: E402
 from recommendation_explanations import ItemKNNEvidence, new_content_explanation  # noqa: E402
 from ml.moderation_contract import ModerationContractError, ModerationUnavailableError  # noqa: E402
+from ml.moderation_policy import ModerationPolicy, ModerationExecutionError, run_moderation  # noqa: E402
 from store import PublicationStore  # noqa: E402
 from schemas import (  # noqa: E402
     AuditRecord, AuditResult, ErrorResponse, LoginBody, LoginResponse,
-    PublishBody, PublishResponse, Recommendation, StatsResponse,
+    PublishBody, PublishResponse, Recommendation, StatsResponse, ModerationExecution,
 )
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
@@ -38,10 +39,11 @@ W = np.zeros((N_U, N_U), dtype=np.float32)
 for a, b, w in D.social_edges(DATA["social"], N_U):
     W[a, b] = W[b, a] = w
 
-app = FastAPI(title="Campus Rec & Moderation", version="0.3.0",
+app = FastAPI(title="Campus Rec & Moderation", version="0.4.0",
               description="本机教学演示：用户编号用于选择用户，不构成身份认证。")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
+ENGINE['moderation_policy'] = ModerationPolicy.from_env()
 STORE = PublicationStore(os.getenv("CAMPUS_DB_PATH", os.path.join(BASE, "runtime", "campus.sqlite3")))
 STATE_LOCK = RLock()
 
@@ -80,22 +82,29 @@ def publish(body: PublishBody):
     if body.user_id not in {u["user_id"] for u in DATA["users"]}:
         raise HTTPException(404, "user not found")
     try:
-        res = AuditResult.model_validate(ENGINE["llm"].moderate(body.text)).model_dump()
+        outcome = run_moderation(ENGINE['llm'],body.text,ENGINE['moderation_policy'])
+        res = AuditResult.model_validate(outcome['audit']).model_dump()
+        execution = ModerationExecution.model_validate(outcome['moderation']).model_dump()
+    except ModerationExecutionError as error:
+        raise HTTPException(error.status_code,str(error),headers={
+            'X-Moderation-Attempts':str(error.execution['attempts']),
+            'X-Moderation-Retries':str(error.execution['attempts']-1),
+            'X-Moderation-Fallback-Attempts':str(error.execution['fallback_attempts'])}) from None
     except (ValidationError, ModerationContractError):
         raise HTTPException(502, "invalid moderation response") from None
     except ModerationUnavailableError:
         raise HTTPException(503,'moderation unavailable') from None
     item = None
     with STATE_LOCK:
-        if res["label"] == "normal":
+        if res['label']=='normal' and execution['status']=='complete':
             try:
                 item = STORE.add(body.user_id, body.text, body.category)
             except sqlite3.Error:
                 raise HTTPException(503, "publication storage unavailable") from None
             # Persist first; a failed write must not report success or evict the cache.
             ENGINE["cache"].clear()
-        ENGINE["audit"].append({"text": body.text, **res})
-    return {"audit": res, "published": item is not None,
+        ENGINE["audit"].append({"text": body.text, **res,'moderation':execution})
+    return {"audit": res, 'moderation':execution, "published": item is not None,
             "item_id": item["item_id"] if item else None}
 
 

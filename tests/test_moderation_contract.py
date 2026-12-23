@@ -21,6 +21,12 @@ def valid(label='normal'):
     return {'label':label,'confidence':.62,'evidence':'' if label=='normal' else '手机号'}
 
 
+def mock_execution():
+    return {'protocol':'bounded_moderation_attempts_explicit_fallback_v1','source':'mock','status':'complete',
+            'backend':'mock','attempts':1,'max_attempts':3,'fallback_attempts':0,'fallback_policy':'error',
+            'failures':[],'retry_delays':[]}
+
+
 def completion(content=None,finish='stop',refusal=None):
     return {'choices':[{'finish_reason':finish,'message':{
         'content':json.dumps(valid()) if content is None else content,'refusal':refusal}}]}
@@ -98,15 +104,15 @@ class ContractTests(unittest.TestCase):
         for label in ('normal','ad','abuse','privacy'):
             obj = valid(label)
             self.assertEqual(AuditResult.model_validate(obj).model_dump(),validate_moderation_result(obj))
-            record = AuditRecord.model_validate({'text':'原始文本',**obj}).model_dump()
-            self.assertEqual(record,{'text':'原始文本',**obj})
+            record = AuditRecord.model_validate({'text':'原始文本','moderation':mock_execution(),**obj}).model_dump()
+            self.assertEqual(record,{'text':'原始文本','moderation':mock_execution(),**obj})
         cases = [{**valid(),'confidence':True},{**valid(),'evidence':'编造'},
                  {**valid('privacy'),'evidence':''},{**valid(),'extra':1}]
         for obj in cases:
             with self.subTest(obj=obj),self.assertRaises(ValidationError):
                 AuditResult.model_validate(obj)
             with self.subTest(record=obj),self.assertRaises(ValidationError):
-                AuditRecord.model_validate({'text':'原始文本',**obj})
+                AuditRecord.model_validate({'text':'原始文本','moderation':mock_execution(),**obj})
 
 
 class ClientTests(unittest.TestCase):

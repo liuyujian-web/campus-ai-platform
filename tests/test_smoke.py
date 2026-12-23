@@ -270,18 +270,21 @@ class BaselineSmokeTests(unittest.TestCase):
         status, result = self.request('/api/publish', {
             'user_id': 'u0100', 'text': '资料免费领，加微信'})
         self.assertEqual(status, 200)
-        self.assertEqual(set(result), {'audit', 'published', 'item_id'})
+        self.assertEqual(set(result), {'audit', 'moderation','published', 'item_id'})
         self.assertEqual(set(result['audit']), {'label', 'confidence', 'evidence'})
         self.assertIs(result['published'], False)
         self.assertIsNone(result['item_id'])
         status, rows = self.request('/api/audit?limit=1')
         self.assertEqual(status, 200)
-        self.assertEqual(set(rows[0]), {'text', 'label', 'confidence', 'evidence'})
+        self.assertEqual(set(rows[0]), {'text', 'label', 'confidence', 'evidence','moderation'})
+        self.assertEqual(rows[0]['moderation']['source'],'mock')
+        self.assertEqual(rows[0]['moderation']['attempts'],1)
 
     def test_openapi_documents_requests_responses_and_error_statuses(self):
         status, schema = self.request('/openapi.json')
         self.assertEqual(status, 200)
-        self.assertEqual(schema['info']['version'], '0.3.0')
+        self.assertEqual(schema['info']['version'], '0.4.0')
+        self.assertIn('moderation',schema['components']['schemas']['PublishResponse']['required'])
         self.assertIn('evidence',schema['components']['schemas']['Recommendation']['required'])
         self.assertIn('503',schema['paths']['/api/recommend']['get']['responses'])
         components = schema['components']['schemas']
