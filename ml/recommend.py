@@ -6,6 +6,7 @@ import numpy as np
 
 
 MF_OPTIMIZER_VERSION = 'observed_sum_global_l2_simultaneous_sgd_v1'
+SOCIAL_MF_OPTIMIZER_VERSION = 'observed_global_l2_sgd_then_synchronous_graph_v1'
 
 
 def _mf_matrix(R):
@@ -169,39 +170,126 @@ class MF:
         return result
 
 
-class SocialMF:
-    """社交正则矩阵分解(SocialMF, 课内社交推荐算法)。
+def _social_parameters(alpha):
+    if (isinstance(alpha, (bool, np.bool_))
+            or not isinstance(alpha, (int, float, np.integer, np.floating))
+            or not np.isfinite(alpha) or alpha < 0):
+        raise ValueError('alpha must be finite and nonnegative.')
 
-    目标: min ||R - P Q^T||^2 + lam*(||P||^2+||Q||^2)
-           + alpha * sum_ij W_ij * ||P_i - P_j||^2
-    其中 W 为社交关系矩阵, alpha 控制社交正则强度。
+
+def _social_graph(W, n_users):
+    """Symmetric affinity A=(W+W.T)/2; self links have zero pairwise loss."""
+    W = np.asarray(W)
+    if (W.shape != (n_users, n_users) or W.dtype.kind not in 'iuf'
+            or not np.isfinite(W).all() or (W < 0).any()):
+        raise ValueError('W must be a finite nonnegative real user-by-user matrix.')
+    W = W.astype(np.float64, copy=False)
+    with np.errstate(over='raise', invalid='raise'):
+        A = .5 * W + .5 * W.T
+    np.fill_diagonal(A, 0.)
+    left, right = np.nonzero(np.triu(A, 1))
+    return left, right, A[left, right]
+
+
+def _social_loss_gradient(P, graph, alpha):
+    # Each unordered edge occurs once: alpha/2 * Aij * ||Pi-Pj||².
+    gradient = np.zeros_like(P)
+    if alpha == 0 or not len(graph[0]):
+        return 0., gradient
+    left, right, weight = graph
+    with np.errstate(over='raise', invalid='raise'):
+        difference = P[left] - P[right]
+        scaled = (alpha * weight)[:, None] * difference
+        penalty = float(.5 * np.sum(scaled * difference))
+        np.add.at(gradient, left, scaled)
+        np.add.at(gradient, right, -scaled)
+    if not np.isfinite(penalty) or not np.isfinite(gradient).all():
+        raise FloatingPointError('Nonfinite social objective or gradient.')
+    return penalty, gradient
+
+
+def _social_mf_loss_gradient(R, P, Q, graph, lam, alpha):
+    objective, reconstruction, penalty, dP, dQ = _mf_loss_gradient(R, P, Q, lam)
+    social, social_gradient = _social_loss_gradient(P, graph, alpha)
+    with np.errstate(over='raise', invalid='raise'):
+        objective += social
+        dP = dP + social_gradient
+    if not np.isfinite(objective) or not np.isfinite(dP).all():
+        raise FloatingPointError('Nonfinite SocialMF objective or gradient.')
+    return objective, reconstruction, penalty, social, dP, dQ
+
+
+def social_mf_loss_gradient(R, P, Q, W, lam=.05, alpha=.6):
+    """MF objective + alpha/4 * sum_ordered Wuv*||Pu-Pv||² and full gradients.
+
+    Both incoming/outgoing edges contribute; asymmetric weights are averaged.
+    For symmetric W, each unordered edge has coefficient alpha/2, not alpha.
+    """
+    # Reuse the public MF input contract before evaluating the social term.
+    mf_loss_gradient(R, P, Q, lam)
+    _social_parameters(alpha)
+    R, P, Q = _mf_matrix(R), np.asarray(P, dtype=float), np.asarray(Q, dtype=float)
+    return _social_mf_loss_gradient(R, P, Q, _social_graph(W, len(P)), lam, alpha)
+
+
+class SocialMF(MF):
+    """Observed-only MF SGD followed by one synchronous social step per epoch.
+
+    Social loss is alpha/4 * sum_ordered Wuv*||Pu-Pv||². Its descent step
+    subtracts alpha*L(A)@P, where A=(W+W.T)/2 and diagonal links are ignored.
+    No degree normalization. alpha=0 or an empty graph reproduces MF exactly.
     """
 
-    def __init__(self, k=16, epochs=60, lr=0.01, lam=0.05, alpha=0.6, seed=42):
-        self.k, self.epochs, self.lr = k, epochs, lr
-        self.lam, self.alpha, self.seed = lam, alpha, seed
+    def __init__(self, k=16, epochs=60, lr=.01, lam=.05, alpha=.6, seed=42, *, record_history=False):
+        super().__init__(k, epochs, lr, lam, seed, record_history=record_history)
+        _social_parameters(alpha)
+        self.alpha = alpha
 
     def fit(self, R, W):
+        _mf_parameters(self.k, self.epochs, self.lr, self.lam, self.seed, self.record_history)
+        _social_parameters(self.alpha)
+        R = _mf_matrix(R)
+        graph = _social_graph(W, R.shape[0])
         rng = np.random.default_rng(self.seed)
-        n, m = R.shape
-        self.P_ = rng.normal(0, 0.1, (n, self.k))
-        self.Q_ = rng.normal(0, 0.1, (m, self.k))
-        D = W.sum(axis=1)
-        for _ in range(self.epochs):
-            for i in range(n):
-                idx = np.where(R[i] > 0)[0]
-                for j in idx:
-                    err = R[i, j] - self.P_[i] @ self.Q_[j]
-                    self.P_[i] += self.lr * (err * self.Q_[j] - self.lam * self.P_[i])
-                    self.Q_[j] += self.lr * (err * self.P_[i] - self.lam * self.Q_[j])
-                # 社交正则: 让关系紧密的用户向量彼此靠近
-                if D[i] > 0:
-                    diff = (W[i][:, None] * (self.P_[i] - self.P_)).sum(axis=0)
-                    self.P_[i] += self.lr * self.alpha * diff
-        return self
+        P = rng.normal(0, .1, (R.shape[0], self.k))
+        Q = rng.normal(0, .1, (R.shape[1], self.k))
+        observed = R > 0
+        user_degree, item_degree = observed.sum(axis=1), observed.sum(axis=0)
+        pairs, history = np.argwhere(observed), []
 
-    def score(self, R):
-        return self.P_ @ self.Q_.T
+        def checkpoint(epoch):
+            objective, reconstruction, penalty, social, dP, dQ = _social_mf_loss_gradient(
+                R, P, Q, graph, self.lam, self.alpha)
+            with np.errstate(over='raise', invalid='raise'):
+                pnorm, qnorm = float(np.linalg.norm(dP)), float(np.linalg.norm(dQ))
+            if not np.isfinite(pnorm) or not np.isfinite(qnorm):
+                raise FloatingPointError('Nonfinite SocialMF gradient norm.')
+            history.append({'epoch': epoch, 'objective': objective, 'reconstruction': reconstruction,
+                            'regularization': penalty, 'social': social,
+                            'user_gradient_l2': pnorm, 'item_gradient_l2': qnorm})
+
+        if self.record_history:
+            checkpoint(0)
+        with np.errstate(over='raise', invalid='raise'):
+            for epoch in range(1, self.epochs + 1):
+                for i, j in pairs:
+                    p, q = P[i].copy(), Q[j].copy()
+                    dP, dQ = _mf_pair_gradient(R[i, j], p, q, self.lam, user_degree[i], item_degree[j])
+                    P[i], Q[j] = p - self.lr * dP, q - self.lr * dQ
+                P[user_degree == 0] *= 1 - self.lr * self.lam
+                Q[item_degree == 0] *= 1 - self.lr * self.lam
+                if self.alpha and len(graph[0]):
+                    # Compute ALL users' gradients before changing ANY user.
+                    _, gradient = _social_loss_gradient(P, graph, self.alpha)
+                    P = P - self.lr * gradient
+                if not np.isfinite(P).all() or not np.isfinite(Q).all():
+                    raise FloatingPointError('Nonfinite SocialMF factors.')
+                if self.record_history:
+                    checkpoint(epoch)
+        self.P_, self.Q_ = P, Q
+        self.n_iter_, self.history_ = int(self.epochs), history
+        self.optimizer_version_ = SOCIAL_MF_OPTIMIZER_VERSION
+        return self
 
 
 def precision_at_k(R_train, R_test, S, k=10):

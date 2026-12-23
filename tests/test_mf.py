@@ -230,7 +230,14 @@ class MFReportTests(unittest.TestCase):
     def test_report_reproduces_and_final_gradient_matches_final_factors(self):
         report = mf_report.analyze_mf_optimizer(ROOT / 'data')
         self.assertTrue(report['ok'])
-        self.assertEqual(report, json.loads((ROOT / 'reports/mf_optimizer.json').read_text(encoding='utf-8')))
+        snapshot = json.loads((ROOT / 'reports/mf_optimizer.json').read_text(encoding='utf-8'))
+        # SocialMF now shares recommend.py; retain the original MF snapshot and
+        # verify all numeric/protocol fields, allowing only that file's hash to change.
+        current, archived = deepcopy(report), deepcopy(snapshot)
+        for value in (current, archived):
+            fingerprint = value['analysis']['implementation_sha256'].pop('recommend.py')
+            self.assertRegex(fingerprint, r'^[0-9a-f]{64}$')
+        self.assertEqual(current, archived)
         self.assertEqual(mf_report.mf_optimizer_markdown(report),
                          (ROOT / 'reports/mf_optimizer.md').read_text(encoding='utf-8'))
         analysis = report['analysis']

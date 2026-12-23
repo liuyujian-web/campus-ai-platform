@@ -1,0 +1,1221 @@
+{
+  "analysis": {
+    "alpha": 0.6,
+    "alpha_zero_exact_mf_factors": true,
+    "configuration": {
+      "epochs": 40,
+      "k": 16,
+      "lam": 0.05,
+      "lr": 0.01,
+      "seed": 42
+    },
+    "environment": {
+      "numpy": "2.5.5",
+      "python": "3.12.14"
+    },
+    "graph": {
+      "asymmetry_policy": "A=(W+W.T)/2, no degree normalization",
+      "isolated_users": 0,
+      "matrix_sha256": "80d5c2317e4236df1c9d1eaf40b70fe84b37dfebb5616addcf420c382768489d",
+      "self_links": "ignored (zero pairwise energy)",
+      "source": "CSV weights, symmetrically assigned as float32; no inferred similarities",
+      "unordered_edges": 971
+    },
+    "implementation_sha256": {
+      "data.py": "cb1f88c298e738f227ee3568ff23b50620e4ed0080a2e01bce0e62053ef1bf1e",
+      "recommend.py": "d74edbbc93e6f106c7ae2b4a925cdc0057837744a67e62386222f1f9654dd12d",
+      "social_mf_report.py": "d34bef992f78bf2901939031f2a290633d21affc119d7809b4cb3eca48261546",
+      "train.py": "0afa983a00f7af196ff9536c80d5c4d3b445108103104ab29e8cbdf90c6dda72"
+    },
+    "objective": "MF observed sum/global L2 + alpha/4 * sum_ordered Wuv*||Pu-Pv||^2",
+    "runs": [
+      {
+        "alpha": 0.0,
+        "completed_epochs": 40,
+        "final": {
+          "item_gradient_l2": 2.1160537919785702,
+          "objective": 13.562215190678486,
+          "reconstruction": 5.439050511789586,
+          "regularization": 8.123164678888902,
+          "social": 0.0,
+          "user_gradient_l2": 4.545334111308295
+        },
+        "history": [
+          {
+            "epoch": 0,
+            "item_gradient_l2": 23.583057430386475,
+            "objective": 2168.646931533998,
+            "reconstruction": 2167.1150259198857,
+            "regularization": 1.5319056141126988,
+            "user_gradient_l2": 25.421623912540596
+          },
+          {
+            "epoch": 1,
+            "item_gradient_l2": 23.694356661848985,
+            "objective": 2156.593264804122,
+            "reconstruction": 2155.0710261696086,
+            "regularization": 1.5222386345137437,
+            "user_gradient_l2": 25.58224436748395
+          },
+          {
+            "epoch": 2,
+            "item_gradient_l2": 27.04846596520607,
+            "objective": 2142.880642836515,
+            "reconstruction": 2141.3553092051598,
+            "regularization": 1.5253336313553727,
+            "user_gradient_l2": 28.804127204077133
+          },
+          {
+            "epoch": 3,
+            "item_gradient_l2": 34.252208691818794,
+            "objective": 2123.2918601613665,
+            "reconstruction": 2121.747282853029,
+            "regularization": 1.544577308337259,
+            "user_gradient_l2": 35.761379873731734
+          },
+          {
+            "epoch": 4,
+            "item_gradient_l2": 46.289909181163665,
+            "objective": 2090.1138685909705,
+            "reconstruction": 2088.5249150175737,
+            "regularization": 1.5889535733969655,
+            "user_gradient_l2": 47.52871911333185
+          },
+          {
+            "epoch": 5,
+            "item_gradient_l2": 64.27543837400641,
+            "objective": 2028.3062244228709,
+            "reconstruction": 2026.6283169002963,
+            "regularization": 1.6779075225746045,
+            "user_gradient_l2": 65.26508744773564
+          },
+          {
+            "epoch": 6,
+            "item_gradient_l2": 88.5661497688163,
+            "objective": 1910.5645247489997,
+            "reconstruction": 1908.7149020858947,
+            "regularization": 1.8496226631050126,
+            "user_gradient_l2": 89.30468347175855
+          },
+          {
+            "epoch": 7,
+            "item_gradient_l2": 116.34248279896421,
+            "objective": 1697.7447918433538,
+            "reconstruction": 1695.5762307527089,
+            "regularization": 2.168561090644999,
+            "user_gradient_l2": 116.74759695060322
+          },
+          {
+            "epoch": 8,
+            "item_gradient_l2": 137.99392921440358,
+            "objective": 1365.0244946440669,
+            "reconstruction": 1362.313130107531,
+            "regularization": 2.711364536535839,
+            "user_gradient_l2": 138.0098119948356
+          },
+          {
+            "epoch": 9,
+            "item_gradient_l2": 138.90688917581522,
+            "objective": 962.0807204979001,
+            "reconstruction": 958.5842276224266,
+            "regularization": 3.496492875473483,
+            "user_gradient_l2": 139.34239950578802
+          },
+          {
+            "epoch": 10,
+            "item_gradient_l2": 114.8824491477373,
+            "objective": 613.7406375672123,
+            "reconstruction": 609.3400311073701,
+            "regularization": 4.4006064598421935,
+            "user_gradient_l2": 119.1165021399137
+          },
+          {
+            "epoch": 11,
+            "item_gradient_l2": 81.27315860279185,
+            "objective": 391.64568052266657,
+            "reconstruction": 386.4212911913072,
+            "regularization": 5.224389331359337,
+            "user_gradient_l2": 94.3537809609297
+          },
+          {
+            "epoch": 12,
+            "item_gradient_l2": 54.27102456184476,
+            "objective": 266.94570549162455,
+            "reconstruction": 261.0846255380675,
+            "regularization": 5.861079953557046,
+            "user_gradient_l2": 76.99349766247093
+          },
+          {
+            "epoch": 13,
+            "item_gradient_l2": 37.27855366843547,
+            "objective": 193.20750586246572,
+            "reconstruction": 186.88484279567982,
+            "regularization": 6.3226630667859,
+            "user_gradient_l2": 65.09779430305508
+          },
+          {
+            "epoch": 14,
+            "item_gradient_l2": 27.162189533687993,
+            "objective": 145.53135178581624,
+            "reconstruction": 138.8714388170151,
+            "regularization": 6.659912968801129,
+            "user_gradient_l2": 55.55831185214118
+          },
+          {
+            "epoch": 15,
+            "item_gradient_l2": 20.84302110036483,
+            "objective": 112.88091562452345,
+            "reconstruction": 105.96592962232802,
+            "regularization": 6.9149860021954375,
+            "user_gradient_l2": 47.56836587409247
+          },
+          {
+            "epoch": 16,
+            "item_gradient_l2": 16.585173370373745,
+            "objective": 89.71532877108052,
+            "reconstruction": 82.60060683887899,
+            "regularization": 7.114721932201538,
+            "user_gradient_l2": 40.93667166113144
+          },
+          {
+            "epoch": 17,
+            "item_gradient_l2": 13.527476000914318,
+            "objective": 72.84956434649817,
+            "reconstruction": 65.57418379864484,
+            "regularization": 7.275380547853338,
+            "user_gradient_l2": 35.45590032255345
+          },
+          {
+            "epoch": 18,
+            "item_gradient_l2": 11.234175159925634,
+            "objective": 60.316794861954754,
+            "reconstruction": 52.90969512325299,
+            "regularization": 7.407099738701769,
+            "user_gradient_l2": 30.9043443268902
+          },
+          {
+            "epoch": 19,
+            "item_gradient_l2": 9.466319834282077,
+            "objective": 50.846822308927756,
+            "reconstruction": 43.330271922666725,
+            "regularization": 7.516550386261028,
+            "user_gradient_l2": 27.094427557143266
+          },
+          {
+            "epoch": 20,
+            "item_gradient_l2": 8.079721578440832,
+            "objective": 43.588877762780434,
+            "reconstruction": 35.98050740586543,
+            "regularization": 7.608370356915003,
+            "user_gradient_l2": 23.881518773229185
+          },
+          {
+            "epoch": 21,
+            "item_gradient_l2": 6.979645182494051,
+            "objective": 37.9557951289696,
+            "reconstruction": 30.269856137754747,
+            "regularization": 7.685938991214851,
+            "user_gradient_l2": 21.15555610030138
+          },
+          {
+            "epoch": 22,
+            "item_gradient_l2": 6.099729748088197,
+            "objective": 33.53278816251916,
+            "reconstruction": 25.780976689922362,
+            "regularization": 7.751811472596799,
+            "user_gradient_l2": 18.831246244269085
+          },
+          {
+            "epoch": 23,
+            "item_gradient_l2": 5.391409711824744,
+            "objective": 30.021592631458184,
+            "reconstruction": 22.21361730723943,
+            "regularization": 7.807975324218751,
+            "user_gradient_l2": 16.840918593152608
+          },
+          {
+            "epoch": 24,
+            "item_gradient_l2": 4.81810101858351,
+            "objective": 27.204730046232836,
+            "reconstruction": 19.348719906750997,
+            "regularization": 7.856010139481838,
+            "user_gradient_l2": 15.129872022825294
+          },
+          {
+            "epoch": 25,
+            "item_gradient_l2": 4.3517086398686065,
+            "objective": 24.92179546093142,
+            "reconstruction": 17.024603410978543,
+            "regularization": 7.897192049952878,
+            "user_gradient_l2": 13.653342131366221
+          },
+          {
+            "epoch": 26,
+            "item_gradient_l2": 3.970368173166444,
+            "objective": 23.05328496372725,
+            "reconstruction": 15.120719896835322,
+            "regularization": 7.932565066891927,
+            "user_gradient_l2": 12.374422472256375
+          },
+          {
+            "epoch": 27,
+            "item_gradient_l2": 3.6569039777949257,
+            "objective": 21.509342646295757,
+            "reconstruction": 13.546350981584208,
+            "regularization": 7.962991664711547,
+            "user_gradient_l2": 11.262547875991244
+          },
+          {
+            "epoch": 28,
+            "item_gradient_l2": 3.397735009435893,
+            "objective": 20.221814152210726,
+            "reconstruction": 12.23262432524812,
+            "regularization": 7.989189826962606,
+            "user_gradient_l2": 10.292328682821195
+          },
+          {
+            "epoch": 29,
+            "item_gradient_l2": 3.1820754790440136,
+            "objective": 19.138570492698392,
+            "reconstruction": 11.12680955639783,
+            "regularization": 8.011760936300561,
+            "user_gradient_l2": 9.442623333658611
+          },
+          {
+            "epoch": 30,
+            "item_gradient_l2": 3.0013367631484424,
+            "objective": 18.219414714595104,
+            "reconstruction": 10.188203454653635,
+            "regularization": 8.03121125994147,
+            "user_gradient_l2": 8.695786463280013
+          },
+          {
+            "epoch": 31,
+            "item_gradient_l2": 2.848670513568276,
+            "objective": 17.4331050055316,
+            "reconstruction": 9.385136190695349,
+            "regularization": 8.047968814836253,
+            "user_gradient_l2": 8.03705396418106
+          },
+          {
+            "epoch": 32,
+            "item_gradient_l2": 2.7186134233465125,
+            "objective": 16.75517266041187,
+            "reconstruction": 8.692775854031847,
+            "regularization": 8.062396806380022,
+            "user_gradient_l2": 7.454038589167386
+          },
+          {
+            "epoch": 33,
+            "item_gradient_l2": 2.606807190454401,
+            "objective": 16.16631056860732,
+            "reconstruction": 8.091506104055469,
+            "regularization": 8.07480446455185,
+            "user_gradient_l2": 6.936316135850979
+          },
+          {
+            "epoch": 34,
+            "item_gradient_l2": 2.5097756510301625,
+            "objective": 15.651174263340867,
+            "reconstruction": 7.5657183999600255,
+            "regularization": 8.085455863380842,
+            "user_gradient_l2": 6.4750862024947615
+          },
+          {
+            "epoch": 35,
+            "item_gradient_l2": 2.424746453081922,
+            "objective": 15.197483442055411,
+            "reconstruction": 7.102906289889421,
+            "regularization": 8.094577152165991,
+            "user_gradient_l2": 6.062894293243522
+          },
+          {
+            "epoch": 36,
+            "item_gradient_l2": 2.349508085949594,
+            "objective": 14.795343850806539,
+            "reconstruction": 6.69298133121051,
+            "regularization": 8.102362519596028,
+            "user_gradient_l2": 5.693404254934428
+          },
+          {
+            "epoch": 37,
+            "item_gradient_l2": 2.2822953068509353,
+            "objective": 14.436731897947706,
+            "reconstruction": 6.327752761307558,
+            "regularization": 8.108979136640148,
+            "user_gradient_l2": 5.361211874009735
+          },
+          {
+            "epoch": 38,
+            "item_gradient_l2": 2.2216975004978874,
+            "objective": 14.115100257607326,
+            "reconstruction": 6.000528987855446,
+            "regularization": 8.11457126975188,
+            "user_gradient_l2": 5.061692038209647
+          },
+          {
+            "epoch": 39,
+            "item_gradient_l2": 2.166585573064968,
+            "objective": 13.825074037728228,
+            "reconstruction": 5.705810322027796,
+            "regularization": 8.119263715700432,
+            "user_gradient_l2": 4.790873211999307
+          },
+          {
+            "epoch": 40,
+            "item_gradient_l2": 2.1160537919785702,
+            "objective": 13.562215190678486,
+            "reconstruction": 5.439050511789586,
+            "regularization": 8.123164678888902,
+            "user_gradient_l2": 4.545334111308295
+          }
+        ],
+        "name": "mf",
+        "optimizer": "observed_sum_global_l2_simultaneous_sgd_v1"
+      },
+      {
+        "alpha": 0.0,
+        "completed_epochs": 40,
+        "final": {
+          "item_gradient_l2": 2.1160537919785702,
+          "objective": 13.562215190678486,
+          "reconstruction": 5.439050511789586,
+          "regularization": 8.123164678888902,
+          "social": 0.0,
+          "user_gradient_l2": 4.545334111308295
+        },
+        "history": [
+          {
+            "epoch": 0,
+            "item_gradient_l2": 23.583057430386475,
+            "objective": 2168.646931533998,
+            "reconstruction": 2167.1150259198857,
+            "regularization": 1.5319056141126988,
+            "social": 0.0,
+            "user_gradient_l2": 25.421623912540596
+          },
+          {
+            "epoch": 1,
+            "item_gradient_l2": 23.694356661848985,
+            "objective": 2156.593264804122,
+            "reconstruction": 2155.0710261696086,
+            "regularization": 1.5222386345137437,
+            "social": 0.0,
+            "user_gradient_l2": 25.58224436748395
+          },
+          {
+            "epoch": 2,
+            "item_gradient_l2": 27.04846596520607,
+            "objective": 2142.880642836515,
+            "reconstruction": 2141.3553092051598,
+            "regularization": 1.5253336313553727,
+            "social": 0.0,
+            "user_gradient_l2": 28.804127204077133
+          },
+          {
+            "epoch": 3,
+            "item_gradient_l2": 34.252208691818794,
+            "objective": 2123.2918601613665,
+            "reconstruction": 2121.747282853029,
+            "regularization": 1.544577308337259,
+            "social": 0.0,
+            "user_gradient_l2": 35.761379873731734
+          },
+          {
+            "epoch": 4,
+            "item_gradient_l2": 46.289909181163665,
+            "objective": 2090.1138685909705,
+            "reconstruction": 2088.5249150175737,
+            "regularization": 1.5889535733969655,
+            "social": 0.0,
+            "user_gradient_l2": 47.52871911333185
+          },
+          {
+            "epoch": 5,
+            "item_gradient_l2": 64.27543837400641,
+            "objective": 2028.3062244228709,
+            "reconstruction": 2026.6283169002963,
+            "regularization": 1.6779075225746045,
+            "social": 0.0,
+            "user_gradient_l2": 65.26508744773564
+          },
+          {
+            "epoch": 6,
+            "item_gradient_l2": 88.5661497688163,
+            "objective": 1910.5645247489997,
+            "reconstruction": 1908.7149020858947,
+            "regularization": 1.8496226631050126,
+            "social": 0.0,
+            "user_gradient_l2": 89.30468347175855
+          },
+          {
+            "epoch": 7,
+            "item_gradient_l2": 116.34248279896421,
+            "objective": 1697.7447918433538,
+            "reconstruction": 1695.5762307527089,
+            "regularization": 2.168561090644999,
+            "social": 0.0,
+            "user_gradient_l2": 116.74759695060322
+          },
+          {
+            "epoch": 8,
+            "item_gradient_l2": 137.99392921440358,
+            "objective": 1365.0244946440669,
+            "reconstruction": 1362.313130107531,
+            "regularization": 2.711364536535839,
+            "social": 0.0,
+            "user_gradient_l2": 138.0098119948356
+          },
+          {
+            "epoch": 9,
+            "item_gradient_l2": 138.90688917581522,
+            "objective": 962.0807204979001,
+            "reconstruction": 958.5842276224266,
+            "regularization": 3.496492875473483,
+            "social": 0.0,
+            "user_gradient_l2": 139.34239950578802
+          },
+          {
+            "epoch": 10,
+            "item_gradient_l2": 114.8824491477373,
+            "objective": 613.7406375672123,
+            "reconstruction": 609.3400311073701,
+            "regularization": 4.4006064598421935,
+            "social": 0.0,
+            "user_gradient_l2": 119.1165021399137
+          },
+          {
+            "epoch": 11,
+            "item_gradient_l2": 81.27315860279185,
+            "objective": 391.64568052266657,
+            "reconstruction": 386.4212911913072,
+            "regularization": 5.224389331359337,
+            "social": 0.0,
+            "user_gradient_l2": 94.3537809609297
+          },
+          {
+            "epoch": 12,
+            "item_gradient_l2": 54.27102456184476,
+            "objective": 266.94570549162455,
+            "reconstruction": 261.0846255380675,
+            "regularization": 5.861079953557046,
+            "social": 0.0,
+            "user_gradient_l2": 76.99349766247093
+          },
+          {
+            "epoch": 13,
+            "item_gradient_l2": 37.27855366843547,
+            "objective": 193.20750586246572,
+            "reconstruction": 186.88484279567982,
+            "regularization": 6.3226630667859,
+            "social": 0.0,
+            "user_gradient_l2": 65.09779430305508
+          },
+          {
+            "epoch": 14,
+            "item_gradient_l2": 27.162189533687993,
+            "objective": 145.53135178581624,
+            "reconstruction": 138.8714388170151,
+            "regularization": 6.659912968801129,
+            "social": 0.0,
+            "user_gradient_l2": 55.55831185214118
+          },
+          {
+            "epoch": 15,
+            "item_gradient_l2": 20.84302110036483,
+            "objective": 112.88091562452345,
+            "reconstruction": 105.96592962232802,
+            "regularization": 6.9149860021954375,
+            "social": 0.0,
+            "user_gradient_l2": 47.56836587409247
+          },
+          {
+            "epoch": 16,
+            "item_gradient_l2": 16.585173370373745,
+            "objective": 89.71532877108052,
+            "reconstruction": 82.60060683887899,
+            "regularization": 7.114721932201538,
+            "social": 0.0,
+            "user_gradient_l2": 40.93667166113144
+          },
+          {
+            "epoch": 17,
+            "item_gradient_l2": 13.527476000914318,
+            "objective": 72.84956434649817,
+            "reconstruction": 65.57418379864484,
+            "regularization": 7.275380547853338,
+            "social": 0.0,
+            "user_gradient_l2": 35.45590032255345
+          },
+          {
+            "epoch": 18,
+            "item_gradient_l2": 11.234175159925634,
+            "objective": 60.316794861954754,
+            "reconstruction": 52.90969512325299,
+            "regularization": 7.407099738701769,
+            "social": 0.0,
+            "user_gradient_l2": 30.9043443268902
+          },
+          {
+            "epoch": 19,
+            "item_gradient_l2": 9.466319834282077,
+            "objective": 50.846822308927756,
+            "reconstruction": 43.330271922666725,
+            "regularization": 7.516550386261028,
+            "social": 0.0,
+            "user_gradient_l2": 27.094427557143266
+          },
+          {
+            "epoch": 20,
+            "item_gradient_l2": 8.079721578440832,
+            "objective": 43.588877762780434,
+            "reconstruction": 35.98050740586543,
+            "regularization": 7.608370356915003,
+            "social": 0.0,
+            "user_gradient_l2": 23.881518773229185
+          },
+          {
+            "epoch": 21,
+            "item_gradient_l2": 6.979645182494051,
+            "objective": 37.9557951289696,
+            "reconstruction": 30.269856137754747,
+            "regularization": 7.685938991214851,
+            "social": 0.0,
+            "user_gradient_l2": 21.15555610030138
+          },
+          {
+            "epoch": 22,
+            "item_gradient_l2": 6.099729748088197,
+            "objective": 33.53278816251916,
+            "reconstruction": 25.780976689922362,
+            "regularization": 7.751811472596799,
+            "social": 0.0,
+            "user_gradient_l2": 18.831246244269085
+          },
+          {
+            "epoch": 23,
+            "item_gradient_l2": 5.391409711824744,
+            "objective": 30.021592631458184,
+            "reconstruction": 22.21361730723943,
+            "regularization": 7.807975324218751,
+            "social": 0.0,
+            "user_gradient_l2": 16.840918593152608
+          },
+          {
+            "epoch": 24,
+            "item_gradient_l2": 4.81810101858351,
+            "objective": 27.204730046232836,
+            "reconstruction": 19.348719906750997,
+            "regularization": 7.856010139481838,
+            "social": 0.0,
+            "user_gradient_l2": 15.129872022825294
+          },
+          {
+            "epoch": 25,
+            "item_gradient_l2": 4.3517086398686065,
+            "objective": 24.92179546093142,
+            "reconstruction": 17.024603410978543,
+            "regularization": 7.897192049952878,
+            "social": 0.0,
+            "user_gradient_l2": 13.653342131366221
+          },
+          {
+            "epoch": 26,
+            "item_gradient_l2": 3.970368173166444,
+            "objective": 23.05328496372725,
+            "reconstruction": 15.120719896835322,
+            "regularization": 7.932565066891927,
+            "social": 0.0,
+            "user_gradient_l2": 12.374422472256375
+          },
+          {
+            "epoch": 27,
+            "item_gradient_l2": 3.6569039777949257,
+            "objective": 21.509342646295757,
+            "reconstruction": 13.546350981584208,
+            "regularization": 7.962991664711547,
+            "social": 0.0,
+            "user_gradient_l2": 11.262547875991244
+          },
+          {
+            "epoch": 28,
+            "item_gradient_l2": 3.397735009435893,
+            "objective": 20.221814152210726,
+            "reconstruction": 12.23262432524812,
+            "regularization": 7.989189826962606,
+            "social": 0.0,
+            "user_gradient_l2": 10.292328682821195
+          },
+          {
+            "epoch": 29,
+            "item_gradient_l2": 3.1820754790440136,
+            "objective": 19.138570492698392,
+            "reconstruction": 11.12680955639783,
+            "regularization": 8.011760936300561,
+            "social": 0.0,
+            "user_gradient_l2": 9.442623333658611
+          },
+          {
+            "epoch": 30,
+            "item_gradient_l2": 3.0013367631484424,
+            "objective": 18.219414714595104,
+            "reconstruction": 10.188203454653635,
+            "regularization": 8.03121125994147,
+            "social": 0.0,
+            "user_gradient_l2": 8.695786463280013
+          },
+          {
+            "epoch": 31,
+            "item_gradient_l2": 2.848670513568276,
+            "objective": 17.4331050055316,
+            "reconstruction": 9.385136190695349,
+            "regularization": 8.047968814836253,
+            "social": 0.0,
+            "user_gradient_l2": 8.03705396418106
+          },
+          {
+            "epoch": 32,
+            "item_gradient_l2": 2.7186134233465125,
+            "objective": 16.75517266041187,
+            "reconstruction": 8.692775854031847,
+            "regularization": 8.062396806380022,
+            "social": 0.0,
+            "user_gradient_l2": 7.454038589167386
+          },
+          {
+            "epoch": 33,
+            "item_gradient_l2": 2.606807190454401,
+            "objective": 16.16631056860732,
+            "reconstruction": 8.091506104055469,
+            "regularization": 8.07480446455185,
+            "social": 0.0,
+            "user_gradient_l2": 6.936316135850979
+          },
+          {
+            "epoch": 34,
+            "item_gradient_l2": 2.5097756510301625,
+            "objective": 15.651174263340867,
+            "reconstruction": 7.5657183999600255,
+            "regularization": 8.085455863380842,
+            "social": 0.0,
+            "user_gradient_l2": 6.4750862024947615
+          },
+          {
+            "epoch": 35,
+            "item_gradient_l2": 2.424746453081922,
+            "objective": 15.197483442055411,
+            "reconstruction": 7.102906289889421,
+            "regularization": 8.094577152165991,
+            "social": 0.0,
+            "user_gradient_l2": 6.062894293243522
+          },
+          {
+            "epoch": 36,
+            "item_gradient_l2": 2.349508085949594,
+            "objective": 14.795343850806539,
+            "reconstruction": 6.69298133121051,
+            "regularization": 8.102362519596028,
+            "social": 0.0,
+            "user_gradient_l2": 5.693404254934428
+          },
+          {
+            "epoch": 37,
+            "item_gradient_l2": 2.2822953068509353,
+            "objective": 14.436731897947706,
+            "reconstruction": 6.327752761307558,
+            "regularization": 8.108979136640148,
+            "social": 0.0,
+            "user_gradient_l2": 5.361211874009735
+          },
+          {
+            "epoch": 38,
+            "item_gradient_l2": 2.2216975004978874,
+            "objective": 14.115100257607326,
+            "reconstruction": 6.000528987855446,
+            "regularization": 8.11457126975188,
+            "social": 0.0,
+            "user_gradient_l2": 5.061692038209647
+          },
+          {
+            "epoch": 39,
+            "item_gradient_l2": 2.166585573064968,
+            "objective": 13.825074037728228,
+            "reconstruction": 5.705810322027796,
+            "regularization": 8.119263715700432,
+            "social": 0.0,
+            "user_gradient_l2": 4.790873211999307
+          },
+          {
+            "epoch": 40,
+            "item_gradient_l2": 2.1160537919785702,
+            "objective": 13.562215190678486,
+            "reconstruction": 5.439050511789586,
+            "regularization": 8.123164678888902,
+            "social": 0.0,
+            "user_gradient_l2": 4.545334111308295
+          }
+        ],
+        "name": "social_alpha_zero",
+        "optimizer": "observed_global_l2_sgd_then_synchronous_graph_v1"
+      },
+      {
+        "alpha": 0.6,
+        "completed_epochs": 40,
+        "final": {
+          "item_gradient_l2": 1.36819072373792,
+          "objective": 19.142388384795346,
+          "reconstruction": 1.9608315204401463,
+          "regularization": 7.359898989092938,
+          "social": 9.821657875262263,
+          "user_gradient_l2": 7.233693373741521
+        },
+        "history": [
+          {
+            "epoch": 0,
+            "item_gradient_l2": 23.583057430386475,
+            "objective": 2228.7664005955457,
+            "reconstruction": 2167.1150259198857,
+            "regularization": 1.5319056141126988,
+            "social": 60.11946906154765,
+            "user_gradient_l2": 32.883111645855635
+          },
+          {
+            "epoch": 1,
+            "item_gradient_l2": 23.309784297984223,
+            "objective": 2212.689498438185,
+            "reconstruction": 2155.0506765269956,
+            "regularization": 1.46331508864165,
+            "social": 56.17550682254813,
+            "user_gradient_l2": 31.897658040916102
+          },
+          {
+            "epoch": 2,
+            "item_gradient_l2": 26.34876635388722,
+            "objective": 2195.845589784636,
+            "reconstruction": 2141.715395329228,
+            "regularization": 1.4113630276590732,
+            "social": 52.71883142774872,
+            "user_gradient_l2": 33.54111892128297
+          },
+          {
+            "epoch": 3,
+            "item_gradient_l2": 33.28767768030346,
+            "objective": 2174.067296887002,
+            "reconstruction": 2122.9681209121554,
+            "regularization": 1.3785196153892594,
+            "social": 49.72065635945735,
+            "user_gradient_l2": 38.73556260326191
+          },
+          {
+            "epoch": 4,
+            "item_gradient_l2": 45.037324229318386,
+            "objective": 2139.926307247844,
+            "reconstruction": 2091.358668289938,
+            "regularization": 1.3727318337785477,
+            "social": 47.19490712412691,
+            "user_gradient_l2": 48.821296365646674
+          },
+          {
+            "epoch": 5,
+            "item_gradient_l2": 62.65187081679555,
+            "objective": 2079.073428417554,
+            "reconstruction": 2032.438423096733,
+            "regularization": 1.4120176593233946,
+            "social": 45.222987661497925,
+            "user_gradient_l2": 65.07942899113952
+          },
+          {
+            "epoch": 6,
+            "item_gradient_l2": 86.55232280572025,
+            "objective": 1965.4266054427655,
+            "reconstruction": 1919.8987263875879,
+            "regularization": 1.5324156577245778,
+            "social": 43.99546339745299,
+            "user_gradient_l2": 87.88649136167074
+          },
+          {
+            "epoch": 7,
+            "item_gradient_l2": 114.29626983472244,
+            "objective": 1760.878863217297,
+            "reconstruction": 1715.24855726898,
+            "regularization": 1.7957465913316686,
+            "social": 43.83455935698554,
+            "user_gradient_l2": 114.59258433434208
+          },
+          {
+            "epoch": 8,
+            "item_gradient_l2": 137.0735053460905,
+            "objective": 1438.2845319553717,
+            "reconstruction": 1390.959906870959,
+            "regularization": 2.278272872406035,
+            "social": 45.04635221200681,
+            "user_gradient_l2": 136.2520452483479
+          },
+          {
+            "epoch": 9,
+            "item_gradient_l2": 140.72083202879503,
+            "objective": 1038.6638515641816,
+            "reconstruction": 988.2741805286487,
+            "regularization": 3.0063342565762428,
+            "social": 47.38333677895669,
+            "user_gradient_l2": 139.41938368950707
+          },
+          {
+            "epoch": 10,
+            "item_gradient_l2": 119.68986160291477,
+            "objective": 680.8620420600195,
+            "reconstruction": 627.4474353686454,
+            "regularization": 3.871345587212563,
+            "social": 49.543261104161516,
+            "user_gradient_l2": 121.15406101923745
+          },
+          {
+            "epoch": 11,
+            "item_gradient_l2": 87.42019560718889,
+            "objective": 443.7096375890583,
+            "reconstruction": 389.0320502515092,
+            "regularization": 4.678941319667624,
+            "social": 49.998646017881484,
+            "user_gradient_l2": 97.00813945481778
+          },
+          {
+            "epoch": 12,
+            "item_gradient_l2": 60.11739481871813,
+            "objective": 306.74228776056583,
+            "reconstruction": 252.98004038705193,
+            "regularization": 5.312685787326188,
+            "social": 48.44956158618772,
+            "user_gradient_l2": 79.3843036458131
+          },
+          {
+            "epoch": 13,
+            "item_gradient_l2": 42.211768062157844,
+            "objective": 224.8324951159704,
+            "reconstruction": 173.39977890538603,
+            "regularization": 5.774324831513994,
+            "social": 45.65839137907038,
+            "user_gradient_l2": 67.11864856152508
+          },
+          {
+            "epoch": 14,
+            "item_gradient_l2": 31.188463496428366,
+            "objective": 171.80788644799804,
+            "reconstruction": 123.25913852845726,
+            "regularization": 6.110208640083698,
+            "social": 42.438539279457075,
+            "user_gradient_l2": 57.26007010155586
+          },
+          {
+            "epoch": 15,
+            "item_gradient_l2": 24.12926631223183,
+            "objective": 135.55563775273959,
+            "reconstruction": 89.9372263456211,
+            "regularization": 6.361512256050819,
+            "social": 39.25689915106767,
+            "user_gradient_l2": 49.009683873821885
+          },
+          {
+            "epoch": 16,
+            "item_gradient_l2": 19.285843894791043,
+            "objective": 109.88263373601588,
+            "reconstruction": 67.01959748171235,
+            "regularization": 6.555213112232977,
+            "social": 36.307823142070546,
+            "user_gradient_l2": 42.1814916076453
+          },
+          {
+            "epoch": 17,
+            "item_gradient_l2": 15.756001370115348,
+            "objective": 91.21099199416574,
+            "reconstruction": 50.85698005207185,
+            "regularization": 6.7079698583060665,
+            "social": 33.64604208378783,
+            "user_gradient_l2": 36.570252621269496
+          },
+          {
+            "epoch": 18,
+            "item_gradient_l2": 13.071875592750855,
+            "objective": 77.32720306994693,
+            "reconstruction": 39.23025695749893,
+            "regularization": 6.830347546103181,
+            "social": 31.26659856634481,
+            "user_gradient_l2": 31.953353521376506
+          },
+          {
+            "epoch": 19,
+            "item_gradient_l2": 10.973525267852697,
+            "objective": 66.80071126246229,
+            "reconstruction": 30.72860633246174,
+            "regularization": 6.929413441623137,
+            "social": 29.14269148837741,
+            "user_gradient_l2": 28.13894829192289
+          },
+          {
+            "epoch": 20,
+            "item_gradient_l2": 9.303095241516816,
+            "objective": 58.675264850795685,
+            "reconstruction": 24.422995348380006,
+            "regularization": 7.010154596155779,
+            "social": 27.2421149062599,
+            "user_gradient_l2": 24.97445841733214
+          },
+          {
+            "epoch": 21,
+            "item_gradient_l2": 7.956505786424141,
+            "objective": 52.29496949178183,
+            "reconstruction": 19.68477337229736,
+            "regularization": 7.076247813399556,
+            "social": 25.53394830608491,
+            "user_gradient_l2": 22.339216865327828
+          },
+          {
+            "epoch": 22,
+            "item_gradient_l2": 6.8606569992354265,
+            "objective": 47.20129918598716,
+            "reconstruction": 16.07988171804618,
+            "regularization": 7.130494464155198,
+            "social": 23.99092300378578,
+            "user_gradient_l2": 20.136310792539593
+          },
+          {
+            "epoch": 23,
+            "item_gradient_l2": 5.961925358287737,
+            "objective": 43.06904197656213,
+            "reconstruction": 13.304051577316812,
+            "regularization": 7.175080242171551,
+            "social": 22.58991015707377,
+            "user_gradient_l2": 18.28688154848618
+          },
+          {
+            "epoch": 24,
+            "item_gradient_l2": 5.21983394816527,
+            "objective": 39.664778258604215,
+            "reconstruction": 11.14139616164817,
+            "regularization": 7.211739760630332,
+            "social": 21.31164233632571,
+            "user_gradient_l2": 16.726403336954746
+          },
+          {
+            "epoch": 25,
+            "item_gradient_l2": 4.603246496794676,
+            "objective": 36.81915473266132,
+            "reconstruction": 9.437112974066292,
+            "regularization": 7.241866634920067,
+            "social": 20.140175123674954,
+            "user_gradient_l2": 15.402086662782578
+          },
+          {
+            "epoch": 26,
+            "item_gradient_l2": 4.087897662865529,
+            "objective": 34.40800336126466,
+            "reconstruction": 8.079100163056802,
+            "regularization": 7.266590583971677,
+            "social": 19.06231261423618,
+            "user_gradient_l2": 14.270875581895083
+          },
+          {
+            "epoch": 27,
+            "item_gradient_l2": 3.65469512972302,
+            "objective": 32.33931478260257,
+            "reconstruction": 6.98539411392149,
+            "regularization": 7.286833520105749,
+            "social": 18.067087148575332,
+            "user_gradient_l2": 13.297788587987247
+          },
+          {
+            "epoch": 28,
+            "item_gradient_l2": 3.2885038124840764,
+            "objective": 30.54416561091373,
+            "reconstruction": 6.095492575319533,
+            "regularization": 7.30335160949324,
+            "social": 17.145321426100956,
+            "user_gradient_l2": 12.454502496625018
+          },
+          {
+            "epoch": 29,
+            "item_gradient_l2": 2.977250613320371,
+            "objective": 28.970350050004612,
+            "reconstruction": 5.364308777506725,
+            "regularization": 7.316767565506897,
+            "social": 16.28927370699099,
+            "user_gradient_l2": 11.718141031661014
+          },
+          {
+            "epoch": 30,
+            "item_gradient_l2": 2.7112523562757294,
+            "objective": 27.57787712538386,
+            "reconstruction": 4.7579250898594445,
+            "regularization": 7.32759589182148,
+            "social": 15.492356143702935,
+            "user_gradient_l2": 11.070249340393303
+          },
+          {
+            "epoch": 31,
+            "item_gradient_l2": 2.4827042910449446,
+            "objective": 26.33576366069552,
+            "reconstruction": 4.25058734475987,
+            "regularization": 7.336262880393747,
+            "social": 14.748913435541905,
+            "user_gradient_l2": 10.495938282252194
+          },
+          {
+            "epoch": 32,
+            "item_gradient_l2": 2.2852868205998775,
+            "objective": 25.21973274830282,
+            "reconstruction": 3.8225606084814228,
+            "regularization": 7.343122611712523,
+            "social": 14.054049528108877,
+            "user_gradient_l2": 9.983180345916406
+          },
+          {
+            "epoch": 33,
+            "item_gradient_l2": 2.1138607154863798,
+            "objective": 24.21054892169156,
+            "reconstruction": 3.458587234878918,
+            "regularization": 7.348469850618201,
+            "social": 13.403491836194444,
+            "user_gradient_l2": 9.5222372673516
+          },
+          {
+            "epoch": 34,
+            "item_gradient_l2": 1.964229353705601,
+            "objective": 23.29280394150978,
+            "reconstruction": 3.1467689757066184,
+            "regularization": 7.352550497384681,
+            "social": 12.793484468418484,
+            "user_gradient_l2": 9.105199141847635
+          },
+          {
+            "epoch": 35,
+            "item_gradient_l2": 1.8329521922928298,
+            "objective": 22.454023695207532,
+            "reconstruction": 2.8777498361309246,
+            "regularization": 7.355570093604101,
+            "social": 12.220703765472507,
+            "user_gradient_l2": 8.72561593839088
+          },
+          {
+            "epoch": 36,
+            "item_gradient_l2": 1.7171976832755351,
+            "objective": 21.684005590243824,
+            "reconstruction": 2.6441138246647364,
+            "regularization": 7.357700768583278,
+            "social": 11.68219099699581,
+            "user_gradient_l2": 8.37820432615272
+          },
+          {
+            "epoch": 37,
+            "item_gradient_l2": 1.6146267457310988,
+            "objective": 20.97432264735262,
+            "reconstruction": 2.439937435418142,
+            "regularization": 7.35908692844949,
+            "social": 11.175298283484986,
+            "user_gradient_l2": 8.058615113825297
+          },
+          {
+            "epoch": 38,
+            "item_gradient_l2": 1.5233000381800867,
+            "objective": 20.317949096338836,
+            "reconstruction": 2.2604544131006614,
+            "regularization": 7.359849927280052,
+            "social": 10.697644755958123,
+            "user_gradient_l2": 7.763249025136736
+          },
+          {
+            "epoch": 39,
+            "item_gradient_l2": 1.4416038627098116,
+            "objective": 19.708975234172236,
+            "reconstruction": 2.1018026354679162,
+            "regularization": 7.360091911249768,
+            "social": 10.247080687454554,
+            "user_gradient_l2": 7.489110775455374
+          },
+          {
+            "epoch": 40,
+            "item_gradient_l2": 1.36819072373792,
+            "objective": 19.142388384795346,
+            "reconstruction": 1.9608315204401463,
+            "regularization": 7.359898989092938,
+            "social": 9.821657875262263,
+            "user_gradient_l2": 7.233693373741521
+          }
+        ],
+        "name": "social",
+        "optimizer": "observed_global_l2_sgd_then_synchronous_graph_v1"
+      }
+    ],
+    "schedule": "one row-major observed/global-L2 SGD epoch, then one synchronous social descent step",
+    "scope": "training-only formula diagnostic; no held-out predictions, ranking or cold-start metrics",
+    "source_content_sha256": "8352cd4abbe1226bb89a79fd1c6328160ae224888fcb8ae780886886867ca668",
+    "split": {
+      "heldout_mask_sha256": "a62836fbbc475f6edaba04ce781cecdbb05544454ca8e54ecc426455d9c867c4",
+      "heldout_pairs": 970,
+      "overlapping_pairs": 0,
+      "policy": "degree<2 all train; otherwise max(1,floor(degree*0.2)) holdout",
+      "ratio": 0.2,
+      "seed": 42,
+      "shape": [
+        320,
+        60
+      ],
+      "training_matrix_sha256": "59d12e938cd832a75c8612f944bac87c405eae953fbf3e43036a7676be0b10ce",
+      "training_pairs": 4320
+    },
+    "zero_training_users": 1
+  },
+  "ok": true,
+  "protocol": "social_mf_training_optimizer_diagnostic_v1",
+  "quality": {
+    "issues": [],
+    "notes": [
+      "is_noise is a synthetic marker, not an invalid-data verdict.",
+      "label_source is not two independent annotations of the same text; no agreement score is inferred.",
+      "Repeated text templates are counted, not automatically removed or treated as invalid."
+    ],
+    "ok": true,
+    "schema_version": 1,
+    "statistics": {
+      "duplicate_text_rows": 779,
+      "items_without_interactions": 0,
+      "label_counts": {
+        "abuse": 170,
+        "ad": 190,
+        "normal": 400,
+        "privacy": 140
+      },
+      "label_source_counts": {
+        "groupA": 824,
+        "groupB": 76
+      },
+      "noise_marked_interactions": 264,
+      "users_without_interactions": 1
+    },
+    "status": "pass",
+    "summary": {
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "tables": {
+      "context": {
+        "rows": 5290
+      },
+      "interactions": {
+        "rows": 5290
+      },
+      "items": {
+        "rows": 60
+      },
+      "social": {
+        "rows": 971
+      },
+      "texts": {
+        "rows": 900
+      },
+      "users": {
+        "rows": 320
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "warn"
+}

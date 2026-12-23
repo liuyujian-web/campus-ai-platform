@@ -53,6 +53,7 @@ ml/supervised.py    逻辑回归 / KNN / 高斯朴素贝叶斯 / CART 决策树
 ml/cluster.py       K-Means 与轮廓系数
 ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启动指标
 ml/mf_report.py     MF 更新公式与训练集目标诊断
+ml/social_mf_report.py SocialMF 社交梯度、固定训练日志与 alpha=0 对照
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
 ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
@@ -76,6 +77,7 @@ scripts/run_cluster_grid.py 固定 60 次多种子/k 值对照、轮廓系数和
 scripts/analyze_cluster_profiles.py 解释冻结代表运行，核对用户/类别/物品依据
 scripts/plot_cluster_grid.py 从已有网格导出全部 60 次 SSE 曲线（PNG/SVG/PDF）
 scripts/analyze_mf.py 固定训练划分上的 MF 损失与梯度诊断（不评估留出集）
+scripts/analyze_social_mf.py 固定训练划分上的 SocialMF 公式与退化对照诊断
 reports/            基线实验结果（JSON + Markdown）
 docs/实验任务书.md   任务书源文件
 ```
@@ -962,3 +964,63 @@ JSON 保留未舍入日志、数据/实现/划分指纹和 Python/NumPy 版本�
 仅正交互重建不足以约束未观测候选排序，目标下降不能证明 P@K 或泛化提升。
 SocialMF 更新/社交正则、排名指标和公平留出评估仍待后续修复；
 原始六表及旧推荐成绩保留，不能用新旧目标或历史排名差声称效果改进。
+
+## 22. SocialMF 社交正则与同步更新
+
+第十九次功能提交修正旧版社交项加上差向量、将相连用户推远的问题。
+旧版还逐用户更新、混用新旧状态，且继承了 MF 的两类因子更新与正则计权问题。
+现在沿用第 21 节的正交互/全局 L2 更新，每轮末增加一次同步社交梯度下降。
+社交目标及系数明确为：
+
+```text
+L_total = L_MF + alpha/4 * Σ所有有序边 W[u,v] * ||P[u]-P[v]||²
+A = (W + W.T) / 2，去掉对角线
+L_graph = diag(A 的行和) - A
+g_social = alpha * L_graph @ P
+P_new = P - lr * g_social
+```
+
+对称 W 的一条无向边只贡献 `alpha/2 * W[u,v] * ||P[u]-P[v]||²`，
+避免把矩阵双向存储再当两条完整无向边计算。非对称 W 按上述平均约定处理，
+梯度同时包含入边和出边，不保留方向含义；它是相似性约束，不是有向信任模型。
+自环差值为零，不参与更新；没有度数归一化。旧目标注释的比例与新协议不同，
+同一个 alpha 数字不能解释为完全相同的旧正则强度。
+
+全部用户梯度先从同一份 P 计算完，再统一写回；Q 不受社交项直接更新。
+每轮依次完成 MF 增量步骤和一个社交步骤，不是对总目标做一次全批梯度下降。
+不保证任意步长下目标单调下降、收敛或全局最优；高连接度可能要求更小步长。
+
+手算 R 全零、lam=0、P=(0,2)、对称边权 1、alpha=0.5、lr=0.1：
+社交损失为 1，梯度 (-1,1)，同步更新后 P=(0.1,1.9)、社交损失 0.81。
+只有单向 W01=1 时，平均边权为 0.5，两端梯度 (-0.5,0.5)。
+独立中心差分按原始有序 W 标量求和核对全部因子梯度；另验证用户重排一致性、
+社交步保持用户向量均值、边权/alpha 线性缩放、自环和孤立用户。
+
+`SocialMF(k=16, epochs=60, lr=0.01, lam=0.05, alpha=0.6, seed=42, *, record_history=False)`
+保留原位置参数，输入 R/训练失败/评分的规则沿用 MF；W 必须是与用户数对齐的
+有限、非负实数方阵，alpha 为有限非负数，拒绝布尔值及数字字符串。
+`record_history=True` 额外记录社交损失、总目标及完整梯度范数，初始化到最终共 epochs+1 条。
+开启记录不改变因子；`alpha=0`、空图或只有自环时，与相同配置 MF 的因子逐元素完全一致。
+失败重训保留已拟合模型，非法输入或数值溢出不会发布部分结果。
+
+```powershell
+./.venv/Scripts/python.exe scripts/analyze_social_mf.py --data-dir data --output reports/social_mf_optimizer.json --markdown-output reports/social_mf_optimizer.md
+```
+
+[SocialMF 训练诊断报告](reports/social_mf_optimizer.md)使用与 MF 相同的固定 seed=42 划分：
+训练 4,320 对、留出 970 对、交集为零。图直接读取 social.csv 的 971 条边，
+沿用基线 float32 双向赋权，0 位孤立用户；不从交互或留出推导边，不改变六张 CSV。
+固定 k=16、40 轮、lr=0.01、lam=0.05，分别记录 MF、SocialMF alpha=0、SocialMF alpha=0.6。
+每项保留 41 条日志，末条按最终因子重算全部损失和梯度核对。
+alpha=0 与 MF 因子完全相同，总目标均从 2168.646932 到 13.562215；
+alpha=0.6 的自身总目标从 2228.766401 到 19.142388，末条重建/L2/社交项
+分别约 1.960832、7.359899、9.821658。不同 alpha 的目标不同，不能据总目标大小给算法排名。
+
+本项只验证公式、更新与训练过程；不调用推荐评分、P@K 或冷启动指标，
+训练损失下降不证明排序、泛化或社交增益。零交互用户有邻居时可获得邻居信号，
+无交互且无边时只有 L2，随机残余没有兴趣证据；实际效果仍需公平留出和冷启动分层评价。
+关系可靠性、排名指标、验证集选参和消融仍待后续完成。
+
+JSON 保留全部未舍入日志与数据/实现/环境/图/划分指纹；输出保护和退出码沿用报告入口。
+上一节 MF 报告保留为当时提交的快照：共享 recommend.py 的文件指纹已变化，
+其全部数值及其他协议字段继续复核，不覆盖旧快照。原始六表、冻结网格和历史推荐报告保持原样。
