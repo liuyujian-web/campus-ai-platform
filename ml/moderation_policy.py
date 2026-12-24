@@ -5,17 +5,18 @@ import os
 import time
 
 if __package__:
-    from .moderation_contract import (MAX_TEXT_LENGTH, ModerationContractError,
-                                      ModerationUnavailableError, validate_moderation_result)
+    from .moderation_contract import (validate_moderation_text, ModerationContractError,
+                                      ModerationUnavailableError, validate_moderation_result, locate_moderation_evidence)
 else:
-    from moderation_contract import (MAX_TEXT_LENGTH, ModerationContractError,
-                                     ModerationUnavailableError, validate_moderation_result)
+    from moderation_contract import (validate_moderation_text, ModerationContractError,
+                                     ModerationUnavailableError, validate_moderation_result, locate_moderation_evidence)
 
 
 PROTOCOL = 'bounded_moderation_attempts_explicit_fallback_v1'
 BACKENDS = ('mock','local','ollama','dashscope','deepseek','zhipu')
 CONTRACT_CODES = ('invalid_fields','invalid_label','invalid_confidence','invalid_evidence','inconsistent_evidence',
-                  'invalid_output','duplicate_field','nonfinite_number','invalid_json','invalid_input','invalid_timeout')
+                  'invalid_output','duplicate_field','nonfinite_number','invalid_json','invalid_input','invalid_timeout',
+                  'evidence_not_in_text')
 UNAVAILABLE_CODES = ('backend_unavailable','incomplete_completion','invalid_completion','model_refused',
                      'http_retryable','http_terminal','unsupported_backend')
 TERMINAL_CODES = ('model_refused','http_terminal','unsupported_backend','invalid_input','invalid_timeout')
@@ -114,8 +115,7 @@ def run_moderation(client,text,policy=None):
     policy = ModerationPolicy() if policy is None else policy
     if not isinstance(policy,ModerationPolicy):
         raise ValueError('Expected moderation policy.')
-    if type(text) is not str or not text.strip() or len(text)>MAX_TEXT_LENGTH:
-        raise ModerationContractError('invalid_input')
+    validate_moderation_text(text)
     backend = client.backend
     if type(backend) is not str or backend not in BACKENDS:
         raise ModerationUnavailableError('unsupported_backend',retryable=False)
@@ -130,6 +130,7 @@ def run_moderation(client,text,policy=None):
     for attempt in range(1,policy.max_attempts+1):
         try:
             result = validate_moderation_result(client.moderate(text,timeout=policy.timeout))
+            locate_moderation_evidence(text,result)
         except (ModerationContractError,ModerationUnavailableError) as error:
             contract = isinstance(error,ModerationContractError)
             code = str(error)
@@ -154,6 +155,7 @@ def run_moderation(client,text,policy=None):
                 fallback = LLMClient(backend='mock')
                 try:
                     result = validate_moderation_result(fallback.moderate(text,timeout=policy.timeout))
+                    locate_moderation_evidence(text,result)
                 except (ModerationContractError,ModerationUnavailableError):
                     raise ModerationExecutionError(502,execution('none','failed',attempt,failed_fallback=True)) from None
                 return {'audit':result,'moderation':execution('fallback_mock','review_required',attempt)}

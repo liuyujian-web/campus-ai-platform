@@ -201,6 +201,57 @@ class ApiModerationBoundaryTests(unittest.TestCase):
             self.api.ENGINE['cache'].clear()
             self.api.ENGINE['cache'].update(original_cache)
 
+    def test_absent_quote_returns_502_without_database_audit_or_cache_changes(self):
+        for backend in (Mock(backend='local'),self.api.llm_client.LLMClient(backend='local')):
+            value = {'label':'privacy','confidence':.9,'evidence':'private-fabricated-quote'}
+            if isinstance(backend,Mock):
+                backend.moderate.return_value=value
+            cache,audits = {'keep':[1]},[]
+            before = self.api.STORE.count()
+            engine = {'llm':backend,'cache':cache,'audit':audits,
+                      'moderation_policy':ModerationPolicy(backoff=0)}
+            envelope = {'choices':[{'finish_reason':'stop','message':{'content':json.dumps(value)}}]}
+            with self.subTest(backend=type(backend).__name__),patch.dict(self.api.ENGINE,engine), \
+                    patch.object(self.api.llm_client,'_post_json',return_value=envelope):
+                status,body = self.asgi_request('/api/publish',method='POST',
+                    body={'user_id':'u0100','text':'原始文本不含引用'})
+            self.assertEqual((status,body),(502,{'detail':'invalid moderation response'}))
+            self.assertEqual(self.api.STORE.count(),before)
+            self.assertEqual(cache,{'keep':[1]})
+            self.assertEqual(audits,[])
+
+    def test_publish_boundary_rechecks_source_even_if_orchestration_is_replaced(self):
+        value = {'label':'privacy','confidence':.9,'evidence':'缺失引用'}
+        cache,audits = {'keep':[1]},[]
+        before = self.api.STORE.count()
+        with patch.dict(self.api.ENGINE,{'cache':cache,'audit':audits}), \
+                patch.object(self.api,'run_moderation',return_value={'audit':value,'moderation':mock_execution()}):
+            status,body = self.asgi_request('/api/publish',method='POST',
+                body={'user_id':'u0100','text':'原始文本'})
+        self.assertEqual((status,body),(502,{'detail':'invalid moderation response'}))
+        self.assertEqual(self.api.STORE.count(),before)
+        self.assertEqual(cache,{'keep':[1]})
+        self.assertEqual(audits,[])
+
+    def test_late_quote_roundtrips_to_audit_and_tampered_source_is_rejected(self):
+        text = '中性前文'*30+'手机号'
+        cache,audits = {'keep':[1]},[]
+        engine = {'llm':self.api.llm_client.LLMClient(backend='mock'),'cache':cache,'audit':audits}
+        before = self.api.STORE.count()
+        with patch.dict(self.api.ENGINE,engine):
+            status,body = self.asgi_request('/api/publish',method='POST',body={'user_id':'u0100','text':text})
+            audit_status,rows = self.asgi_request('/api/audit')
+            self.assertEqual((status,audit_status),(200,200))
+            self.assertEqual(body['audit']['evidence'],'手机号')
+            self.assertEqual(rows[0]['text'],text)
+            self.assertEqual(rows[0]['evidence'],body['audit']['evidence'])
+            self.assertFalse(body['published'])
+            audits[0]['text']='篡改后的原文'
+            with self.assertRaises(ResponseValidationError):
+                self.asgi_request('/api/audit')
+        self.assertEqual(self.api.STORE.count(),before)
+        self.assertEqual(cache,{'keep':[1]})
+
 
 if __name__ == '__main__':
     unittest.main()

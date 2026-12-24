@@ -104,8 +104,8 @@ class ContractTests(unittest.TestCase):
         for label in ('normal','ad','abuse','privacy'):
             obj = valid(label)
             self.assertEqual(AuditResult.model_validate(obj).model_dump(),validate_moderation_result(obj))
-            record = AuditRecord.model_validate({'text':'原始文本','moderation':mock_execution(),**obj}).model_dump()
-            self.assertEqual(record,{'text':'原始文本','moderation':mock_execution(),**obj})
+            record = AuditRecord.model_validate({'text':'原始文本含手机号','moderation':mock_execution(),**obj}).model_dump()
+            self.assertEqual(record,{'text':'原始文本含手机号','moderation':mock_execution(),**obj})
         cases = [{**valid(),'confidence':True},{**valid(),'evidence':'编造'},
                  {**valid('privacy'),'evidence':''},{**valid(),'extra':1}]
         for obj in cases:
@@ -185,11 +185,13 @@ class ClientTests(unittest.TestCase):
             LLMClient(backend='typo').moderate('待审核文本')
         post.assert_not_called()
 
-    def test_valid_evidence_is_preserved_but_grounding_is_explicitly_not_yet_checked(self):
-        # The contract commit must not pretend quote localization is implemented.
+    def test_structurally_valid_but_absent_quote_is_rejected_without_replacement(self):
         obj = {**valid('ad'),'evidence':'不在原文的片段'}
-        with patch('ml.llm_client._post_json',return_value=completion(json.dumps(obj))):
-            self.assertEqual(LLMClient(backend='local').moderate('原始文本'),obj)
+        with patch('ml.llm_client._post_json',return_value=completion(json.dumps(obj))) as post, \
+                patch.object(LLMClient,'_mock') as mock,self.assertRaisesRegex(ModerationContractError,'evidence_not_in_text'):
+            LLMClient(backend='local').moderate('原始文本')
+        post.assert_called_once()
+        mock.assert_not_called()
 
 
 class PublishContractTests(unittest.TestCase):

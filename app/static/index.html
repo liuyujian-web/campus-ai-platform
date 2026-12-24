@@ -31,6 +31,8 @@ th{color:var(--dim);font-weight:600}
 .tag.ad{color:var(--warn);border-color:var(--warn)}
 .tag.abuse,.tag.privacy{color:var(--bad);border-color:var(--bad)}
 .muted{color:var(--dim);font-size:13px}
+.source{white-space:pre-wrap;overflow-wrap:anywhere;max-width:640px}
+mark{background:#f5a524;color:#171b21;border-radius:2px}
 </style>
 </head>
 <body>
@@ -80,9 +82,10 @@ async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await
 async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}
 async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
 const moderationText=m=>`${({remote:'模型审核',mock:'离线规则',fallback_mock:'离线降级参考，未发布，请稍后重试'})[m.source]||'未知来源'} · 尝试${m.attempts}次`;
-async function publish(){const t=$('#txt').value.trim(),uid=$('#uid').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${esc(r.audit.label)}">${esc(r.audit.label)}</span> 置信度 ${esc(r.audit.confidence)} · 证据「${esc(r.audit.evidence)}」 · ${esc(moderationText(r.moderation))} · ${r.published?'已发布':r.moderation.status==='review_required'?'尚未完成审核':'已拦截'}`;if(r.moderation.status!=='review_required')$('#txt').value='';await Promise.all([logs(),stats(),rec()]);}catch(e){alert(e.message);}}
+function evidenceSource(text,audit){const quote=audit.label==='normal'?'':audit.evidence;const start=typeof quote==='string'&&quote?text.indexOf(quote):-1;const body=start<0?esc(text):`${esc(text.slice(0,start))}<mark>${esc(quote)}</mark>${esc(text.slice(start+quote.length))}`;const caption=audit.label==='normal'?'原文（无引用）':start<0?'原文（引用未定位）':'原文首处引用（仅核对字面，不代表判断正确）';return `<details><summary>${caption}</summary><div class="source">${body}</div></details>`;}
+async function publish(){const t=$('#txt').value.trim(),uid=$('#uid').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${esc(r.audit.label)}">${esc(r.audit.label)}</span> 置信度 ${esc(r.audit.confidence)} · 证据「${esc(r.audit.evidence)}」 · ${esc(moderationText(r.moderation))} · ${r.published?'已发布':r.moderation.status==='review_required'?'尚未完成审核':'已拦截'}${evidenceSource(t,r.audit)}`;if(r.moderation.status!=='review_required')$('#txt').value='';await Promise.all([logs(),stats(),rec()]);}catch(e){alert(e.message);}}
 async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${encodeURIComponent(k)}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${esc(x.title)}</div><div class="m">${esc(x.category)} · 分数 ${esc(x.score)}</div><div class="r">${esc(x.reason)}</div></div>`).join(''):'<div class="muted">暂无未读推荐，可尝试 u0100</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${esc(e.message)}</div>`;}}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${esc(x.text.slice(0,26))}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span></td><td>${esc(x.confidence)}</td><td class="muted">${esc(x.evidence)}</td><td>${esc(moderationText(x.moderation))}</td></tr>`).join('');}
+async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${esc(x.text.slice(0,26))}${evidenceSource(x.text,x)}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span></td><td>${esc(x.confidence)}</td><td class="muted">${esc(x.evidence)}</td><td>${esc(moderationText(x.moderation))}</td></tr>`).join('');}
 stats();logs();setInterval(stats,15000);
 </script>
 </body>

@@ -80,3 +80,30 @@ def parse_moderation_json(raw):
     except (ValueError,RecursionError):
         raise ModerationContractError('invalid_json') from None
     return validate_moderation_result(value)
+
+
+def validate_moderation_text(text):
+    """Check the original source before any remote request, without changing it."""
+    if type(text) is not str or not text.strip() or len(text)>MAX_TEXT_LENGTH:
+        raise ModerationContractError('invalid_input')
+    try:
+        text.encode('utf-8')
+    except UnicodeError:
+        raise ModerationContractError('invalid_input') from None
+    return text
+
+
+def locate_moderation_evidence(text, value):
+    """Return the first exact quote's [start, end) code-point offsets, or None.
+
+    No normalization, trimming, fuzzy matching or quote replacement is allowed.
+    Source presence does not establish relevance, label accuracy or completeness.
+    """
+    validate_moderation_text(text)
+    result = validate_moderation_result(value)
+    if result['label']=='normal':
+        return None
+    start = text.find(result['evidence'])
+    if start<0:
+        raise ModerationContractError('evidence_not_in_text')
+    return start,start+len(result['evidence'])

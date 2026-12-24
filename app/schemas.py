@@ -3,7 +3,7 @@ import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from ml.moderation_contract import validate_moderation_result
+from ml.moderation_contract import validate_moderation_result, locate_moderation_evidence
 from ml.moderation_policy import validate_execution
 
 
@@ -36,7 +36,7 @@ class LoginResponse(ResponseBody):
 class AuditResult(ResponseBody):
     label: ModerationLabel
     confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
-    evidence: str
+    evidence: str = Field(description='normal为空；其他标签为待审核原文中逐字连续引用，不代表标签语义已验证。')
 
     @model_validator(mode='before')
     @classmethod
@@ -168,6 +168,12 @@ class Recommendation(ResponseBody):
 class AuditRecord(AuditResult):
     text: str
     moderation: ModerationExecution
+
+    @model_validator(mode='after')
+    def evidence_matches_source(self):
+        locate_moderation_evidence(self.text,{
+            'label':self.label,'confidence':self.confidence,'evidence':self.evidence})
+        return self
 
 
 class StatsResponse(ResponseBody):

@@ -283,7 +283,7 @@ class BaselineSmokeTests(unittest.TestCase):
     def test_openapi_documents_requests_responses_and_error_statuses(self):
         status, schema = self.request('/openapi.json')
         self.assertEqual(status, 200)
-        self.assertEqual(schema['info']['version'], '0.4.0')
+        self.assertEqual(schema['info']['version'], '0.4.1')
         self.assertIn('moderation',schema['components']['schemas']['PublishResponse']['required'])
         self.assertIn('evidence',schema['components']['schemas']['Recommendation']['required'])
         self.assertIn('503',schema['paths']['/api/recommend']['get']['responses'])

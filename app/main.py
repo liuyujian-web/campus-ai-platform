@@ -23,7 +23,7 @@ import data as D  # noqa: E402
 from ml import llm_client  # noqa: E402
 import recommend as RC  # noqa: E402
 from recommendation_explanations import ItemKNNEvidence, new_content_explanation  # noqa: E402
-from ml.moderation_contract import ModerationContractError, ModerationUnavailableError  # noqa: E402
+from ml.moderation_contract import ModerationContractError, ModerationUnavailableError, locate_moderation_evidence  # noqa: E402
 from ml.moderation_policy import ModerationPolicy, ModerationExecutionError, run_moderation  # noqa: E402
 from store import PublicationStore  # noqa: E402
 from schemas import (  # noqa: E402
@@ -39,7 +39,7 @@ W = np.zeros((N_U, N_U), dtype=np.float32)
 for a, b, w in D.social_edges(DATA["social"], N_U):
     W[a, b] = W[b, a] = w
 
-app = FastAPI(title="Campus Rec & Moderation", version="0.4.0",
+app = FastAPI(title="Campus Rec & Moderation", version="0.4.1",
               description="本机教学演示：用户编号用于选择用户，不构成身份认证。")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
@@ -74,7 +74,7 @@ def login(body: LoginBody):
 
 @app.post("/api/publish", response_model=PublishResponse, responses={
     **USER_NOT_FOUND,
-    502: {"model": ErrorResponse, "description": "Invalid moderation response; no publication persisted."},
+    502: {"model": ErrorResponse, "description": "Invalid moderation structure or quote absent from source; no publication persisted."},
     503: {"model": ErrorResponse, "description": "Moderation backend or publication storage unavailable."},
 })
 def publish(body: PublishBody):
@@ -84,6 +84,7 @@ def publish(body: PublishBody):
     try:
         outcome = run_moderation(ENGINE['llm'],body.text,ENGINE['moderation_policy'])
         res = AuditResult.model_validate(outcome['audit']).model_dump()
+        locate_moderation_evidence(body.text,res)
         execution = ModerationExecution.model_validate(outcome['moderation']).model_dump()
     except ModerationExecutionError as error:
         raise HTTPException(error.status_code,str(error),headers={
