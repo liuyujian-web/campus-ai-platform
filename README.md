@@ -11,11 +11,12 @@ pip install -r requirements.txt      # 仅 numpy / fastapi / uvicorn
 ```
 
 大模型后端默认 `mock`（纯离线规则实现），无 GPU、无网络也能跑通全部流程。
-接入国内开源大模型时改环境变量即可，代码无需改动：
+接入国内开源大模型时设置环境变量并运行接入检查，代码无需改动。
+以下后端配置互为替代；云端示例密钥是占位符，需在本地换成自己的真实密钥，不能提交到Git：
 
 ```bash
 # 本地 vLLM 部署 Qwen2.5-7B-Instruct
-export LLM_BACKEND=local LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=Qwen2.5-7B-Instruct
+export LLM_BACKEND=local LLM_BASE_URL=http://127.0.0.1:8001/v1 LLM_MODEL=Qwen2.5-7B-Instruct
 
 # 本地 Ollama
 export LLM_BACKEND=ollama LLM_MODEL=qwen2.5:7b
@@ -29,6 +30,10 @@ export LLM_BACKEND=deepseek LLM_API_KEY=sk-xxx
 # 智谱 GLM 系列
 export LLM_BACKEND=zhipu LLM_API_KEY=sk-xxx
 ```
+
+先运行`python scripts/check_llm_backend.py`只检查配置；确认端点后加`--connect`才发送一次固定合成句。
+模型服务需另行部署，云端默认模型名不保证账号可用；Windows示例和详细边界见[审核后端接入](docs/审核后端接入.md)。
+[.env.example](.env.example)仅是模板，项目不会自动加载.env；切换后端时需清理不适用的地址/模型环境变量。
 
 ## 2. 一键复现
 
@@ -62,6 +67,7 @@ ml/recommendation_ablation.py 冻结SocialMF的五项单因素对照与逐用户
 ml/recommendation_explanations.py 线上ItemKNN真实贡献、零历史及新内容补位说明
 ml/recommendation_explanation_report.py 原始目录推荐解释的完整只读复核
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
+ml/backend_check.py 后端配置预检与显式单次合成接入诊断
 ml/moderation_contract.py 标准库审核严格JSON契约、固定错误原因码与Schema
 ml/moderation_policy.py 有界尝试、显式离线参考与每请求来源轨迹
 ml/train.py         基线实验入口
@@ -70,6 +76,7 @@ app/schemas.py      请求、响应模型与发布结果一致性约束
 app/static/         前端页面
 scripts/gen_data.py 数据生成
 scripts/check_data.py 数据检查命令行入口
+scripts/check_llm_backend.py 默认不联网的后端检查，--connect才执行一次探测
 scripts/analyze_noise.py 噪声分析命令行入口
 scripts/annotations.py 生成复标任务与评估两份标注
 scripts/analyze_context.py 情境特征诊断与统计
@@ -1324,3 +1331,23 @@ evidence_not_in_text进入既有重试预算；默认耗尽502，不发布、不
 替换客户端/降级/HTTP/记录响应边界、重试和前端注入字符。没有调用外部模型或更新历史报告。
 字面存在不代表证据支持标签，normal空引用也不证明安全；没有新增置信度阈值、语义准确率或提示注入防护结论。
 六表及冻结实验保留，真实后端验证、独立人工复标与模型评估仍待后续完成。
+
+## 30. 审核后端接入检查
+
+第二十七次功能提交新增[接入检查命令及说明](docs/审核后端接入.md)。默认只验证配置；
+显式--connect才向选定端点发送一次固定合成句，没有重试、降级、真实用户数据或实验报告写入。
+结果区分configured、offline_complete和remote_contract_complete，失败返回非零退出码，
+不输出密钥、服务地址、模型ID、原始响应或模型证据，quality_evaluated始终为false。
+
+```powershell
+./.venv/Scripts/python.exe scripts/check_llm_backend.py
+# 确认已设置自己的服务和模型后再执行，远端可能收费：
+./.venv/Scripts/python.exe scripts/check_llm_backend.py --connect --timeout 10
+```
+
+配置显式值优先，不用预设掩盖空地址/模型；云端模式要求HTTPS与非占位密钥。
+传输不跟随重定向，响应体超过1MiB即终止；错误配置、重定向和超限不进入重试或离线参考。
+本地无鉴权服务不发送EMPTY认证头；其他HTTP分类与审核契约沿用既有规则，HTTP字段仍为0.4.1。
+loopback HTTP测试覆盖真实请求体、认证头、路径、429/401、重定向、字节边界和CLI退出状态。
+全部使用本机模拟服务或可控替身，不宣称已接通真实供应商、部署模型或取得语义评估成绩。
+六表、冻结实验和历史报告保持不变；下一项补齐对抗用例，真实模型评估和人工复标仍待完成。

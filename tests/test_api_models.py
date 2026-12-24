@@ -14,6 +14,7 @@ from fastapi.exceptions import ResponseValidationError
 from app.schemas import AuditResult, LoginBody, PublishBody, PublishResponse, Recommendation
 from ml.recommendation_explanations import new_content_explanation
 from ml.moderation_policy import ModerationPolicy
+from ml.moderation_contract import ModerationUnavailableError
 
 
 def mock_execution():
@@ -219,6 +220,25 @@ class ApiModerationBoundaryTests(unittest.TestCase):
             self.assertEqual(self.api.STORE.count(),before)
             self.assertEqual(cache,{'keep':[1]})
             self.assertEqual(audits,[])
+
+    def test_invalid_backend_and_oversize_transport_return_503_without_state_changes(self):
+        for invalid_config in (True,False):
+            backend = self.api.llm_client.LLMClient(backend='local',
+                base_url='file:///private-key' if invalid_config else 'http://test.invalid/v1')
+            cache,audits = {'keep':[1]},[]
+            before = self.api.STORE.count()
+            engine = {'llm':backend,'cache':cache,'audit':audits,
+                      'moderation_policy':ModerationPolicy(backoff=0,fallback='mock')}
+            with self.subTest(config=invalid_config),patch.dict(self.api.ENGINE,engine), \
+                    patch.object(self.api.llm_client,'_post_json',
+                        side_effect=ModerationUnavailableError('response_too_large',retryable=False)) as post:
+                status,body = self.asgi_request('/api/publish',method='POST',
+                    body={'user_id':'u0100','text':'合成测试用例'})
+            self.assertEqual((status,body),(503,{'detail':'moderation unavailable'}))
+            self.assertEqual(post.call_count,0 if invalid_config else 1)
+            self.assertEqual(cache,{'keep':[1]})
+            self.assertEqual(audits,[])
+            self.assertEqual(self.api.STORE.count(),before)
 
     def test_publish_boundary_rechecks_source_even_if_orchestration_is_replaced(self):
         value = {'label':'privacy','confidence':.9,'evidence':'缺失引用'}

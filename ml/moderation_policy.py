@@ -18,8 +18,9 @@ CONTRACT_CODES = ('invalid_fields','invalid_label','invalid_confidence','invalid
                   'invalid_output','duplicate_field','nonfinite_number','invalid_json','invalid_input','invalid_timeout',
                   'evidence_not_in_text')
 UNAVAILABLE_CODES = ('backend_unavailable','incomplete_completion','invalid_completion','model_refused',
-                     'http_retryable','http_terminal','unsupported_backend')
-TERMINAL_CODES = ('model_refused','http_terminal','unsupported_backend','invalid_input','invalid_timeout')
+                     'http_retryable','http_terminal','unsupported_backend','invalid_backend_config','response_too_large')
+TERMINAL_CODES = ('model_refused','http_terminal','unsupported_backend','invalid_input','invalid_timeout',
+                  'invalid_backend_config','response_too_large')
 
 
 @dataclass(frozen=True)

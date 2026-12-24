@@ -8,15 +8,17 @@
   local      本地 vLLM / Ollama 部署的开源模型(Qwen2.5-7B-Instruct 等)
 
 环境变量:
-  LLM_BACKEND=local LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=Qwen2.5-7B-Instruct
+  LLM_BACKEND=local LLM_BASE_URL=http://127.0.0.1:8001/v1 LLM_MODEL=Qwen2.5-7B-Instruct
   LLM_API_KEY=sk-xxx
 """
 import json
+import http.client
 import math
 import os
 import re
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 
 if __package__:
     from .moderation_contract import (MODERATION_SCHEMA, ModerationContractError, validate_moderation_text,
@@ -33,13 +35,27 @@ PROFILES = {
     "ollama": ("http://127.0.0.1:11434/v1", "qwen2.5:7b"),
 }
 
+MAX_RESPONSE_BYTES = 1024 * 1024
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # A configured model endpoint must not move campus text or credentials.
+        return None
+
+
 def _post_json(url, payload, api_key, timeout=30):
+    headers = {'Content-Type':'application/json','Accept':'application/json'}
+    if api_key not in ('','EMPTY'):
+        headers['Authorization'] = f'Bearer {api_key}'
     req = urllib.request.Request(
         url, data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json",
-                 "Authorization": f"Bearer {api_key}"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+        headers=headers)
+    with urllib.request.build_opener(_NoRedirect()).open(req, timeout=timeout) as r:
+        raw = r.read(MAX_RESPONSE_BYTES+1)
+        if len(raw)>MAX_RESPONSE_BYTES:
+            raise ModerationUnavailableError('response_too_large',retryable=False)
+        return json.loads(raw.decode('utf-8'))
 
 
 MOCK_RULES = (
@@ -63,16 +79,52 @@ def extract_evidence(text, label):
 
 class LLMClient:
     def __init__(self, backend=None, base_url=None, model=None, api_key=None):
-        self.backend = (backend or os.getenv("LLM_BACKEND", "mock")).lower()
-        default_url, default_model = PROFILES.get(self.backend, PROFILES["mock"] if "mock" in PROFILES else PROFILES["local"])
-        self.base_url = (base_url or os.getenv("LLM_BASE_URL") or default_url).rstrip("/")
-        self.model = model or os.getenv("LLM_MODEL") or default_model
-        self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
+        selected = os.getenv('LLM_BACKEND','mock') if backend is None else backend
+        if type(selected) is not str:
+            raise ModerationUnavailableError('invalid_backend_config',retryable=False)
+        self.backend = selected.lower()
+        default_url, default_model = PROFILES.get(self.backend,PROFILES['local'])
+        selected_url = os.getenv('LLM_BASE_URL',default_url) if base_url is None else base_url
+        self.base_url = selected_url.rstrip('/') if type(selected_url) is str else selected_url
+        self.model = os.getenv('LLM_MODEL',default_model) if model is None else model
+        self.api_key = os.getenv('LLM_API_KEY','EMPTY') if api_key is None else api_key
         self.calls = 0
+
+    def validate_config(self):
+        """No network; errors expose fixed codes, never configured values."""
+        if self.backend=='mock':
+            return
+        if self.backend not in PROFILES:
+            raise ModerationUnavailableError('unsupported_backend',retryable=False)
+        try:
+            if (type(self.base_url) is not str or not self.base_url
+                    or any(c.isspace() or ord(c)<32 or ord(c)==127 for c in self.base_url)
+                    or '\\' in self.base_url):
+                raise ValueError
+            url = urlsplit(self.base_url)
+            if (url.scheme not in ('http','https') or not url.hostname or url.username is not None
+                    or url.password is not None or url.query or url.fragment or '?' in self.base_url
+                    or '#' in self.base_url or url.port==0):
+                raise ValueError
+            if self.backend in ('dashscope','deepseek','zhipu') and url.scheme!='https':
+                raise ValueError
+            if (type(self.model) is not str or not self.model.strip() or self.model!=self.model.strip()
+                    or any(ord(c)<32 or ord(c)==127 for c in self.model)):
+                raise ValueError
+            if (type(self.api_key) is not str or any(c.isspace() or ord(c)<32 or ord(c)==127 for c in self.api_key)):
+                raise ValueError
+            self.api_key.encode('ascii')
+            self.model.encode('utf-8')
+            self.base_url.encode('ascii')
+            if self.backend in ('dashscope','deepseek','zhipu') and self.api_key in ('','EMPTY','sk-xxx'):
+                raise ValueError
+        except (ValueError,UnicodeError,TypeError):
+            raise ModerationUnavailableError('invalid_backend_config',retryable=False) from None
 
     # ---------- 低层 ----------
     def chat(self, messages, temperature=0.2, max_tokens=512, *, fallback_to_mock=True, timeout=30):
         """Legacy chat may fall back; moderation explicitly disables that path."""
+        self.validate_config()
         self.calls += 1
         if self.backend == "mock":
             return self._mock(messages)
@@ -91,12 +143,15 @@ class LLMClient:
                 raise ModerationUnavailableError('invalid_completion')
             return content
         except urllib.error.HTTPError as error:
+            status = error.code
+            error.close()
             if not fallback_to_mock:
-                retryable = error.code in (408,429) or 500<=error.code<=599
+                retryable = status in (408,429) or 500<=status<=599
                 raise ModerationUnavailableError('http_retryable' if retryable else 'http_terminal',
                                                   retryable=retryable) from None
             return self._mock(messages)
-        except (urllib.error.URLError, OSError, TimeoutError, KeyError, ValueError, TypeError, IndexError, AttributeError):
+        except (urllib.error.URLError, OSError, TimeoutError, http.client.HTTPException,
+                KeyError, ValueError, TypeError, IndexError, AttributeError, RecursionError):
             if not fallback_to_mock:
                 raise ModerationUnavailableError('backend_unavailable') from None
             # 线上模型不可用时自动降级, 保证课堂演示不中断
@@ -120,8 +175,7 @@ class LLMClient:
         if type(timeout) not in (int,float) or not math.isfinite(timeout) or not 0<timeout<=30:
             raise ModerationContractError('invalid_timeout')
         # Unknown backends must not accidentally send campus text to a default URL.
-        if self.backend!='mock' and self.backend not in PROFILES:
-            raise ModerationUnavailableError('unsupported_backend',retryable=False)
+        self.validate_config()
         raw = self.chat([
             {"role": "system", "content": "你是校园社群内容审核员, 只输出 JSON, "
                                           "字段为 label(normal/ad/abuse/privacy), "
