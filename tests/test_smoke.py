@@ -3,6 +3,7 @@
 Each run starts and stops its own server and uses an isolated SQLite database.
 """
 import csv
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import json
 import os
@@ -12,6 +13,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+from threading import Barrier
 import time
 import unittest
 from urllib.error import HTTPError, URLError
@@ -71,13 +73,13 @@ class BaselineSmokeTests(unittest.TestCase):
             cls.server.wait(timeout=5)
 
     @classmethod
-    def request(cls, path, body=None, method=None):
+    def request(cls, path, body=None, method=None, *, opener=None):
         payload = body if isinstance(body, bytes) else (
             None if body is None else json.dumps(body).encode("utf-8"))
         req = Request(cls.base_url + path, data=payload,
                       headers={"Content-Type": "application/json"}, method=method)
         try:
-            response = cls.opener.open(req, timeout=3)
+            response = (opener or cls.opener).open(req, timeout=3)
         except HTTPError as error:
             response = error
         with response:
@@ -131,6 +133,54 @@ class BaselineSmokeTests(unittest.TestCase):
         self.assertEqual(stats['cache']['content_revision'],first_stats['cache']['content_revision']+1)
         self.assertEqual(stats['cache']['invalidations'],first_stats['cache']['invalidations']+1)
         self.assertEqual(self.request(query),(200,after))
+
+    def test_concurrent_http_publish_read_and_block_preserve_state(self):
+        query='/api/recommend?user_id=u0001&k=100'
+        status,before=self.request(query)
+        self.assertEqual(status,200)
+        _,initial_stats=self.request('/api/stats')
+        jobs=[('approved',i) for i in range(4)]+[('read',i) for i in range(4)]+[('blocked',i) for i in range(2)]
+        start=Barrier(len(jobs),timeout=10)
+        def request_job(job):
+            kind,index=job
+            # Each HTTP worker owns its opener and request; no shared client state.
+            opener=build_opener(ProxyHandler({}))
+            start.wait()
+            if kind=='read':
+                return kind,self.request(query,opener=opener)
+            text='加微信购买代写服务' if kind=='blocked' else f'并发HTTP发布学习交流{index}'
+            return kind,self.request('/api/publish',{'user_id':'u0100','text':text},opener=opener)
+        with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+            futures=[pool.submit(request_job,job) for job in jobs]
+            try:
+                results=[future.result(timeout=15) for future in futures]
+            finally:
+                start.abort()
+        approved,reads=[],[]
+        for kind,(status,value) in results:
+            self.assertEqual(status,200)
+            if kind=='approved':
+                self.assertTrue(value['published'])
+                approved.append(value['item_id'])
+            elif kind=='blocked':
+                self.assertFalse(value['published'])
+                self.assertIsNone(value['item_id'])
+            else:
+                reads.append(value)
+        self.assertEqual(len(set(approved)),4)
+        old_ids=[row['item_id'] for row in before]
+        final=sorted(approved+old_ids,reverse=True)
+        for rows in reads:
+            ids=[row['item_id'] for row in rows]
+            self.assertEqual(ids,final[-len(ids):] if ids else [])
+        status,after=self.request(query)
+        self.assertEqual(status,200)
+        self.assertEqual([row['item_id'] for row in after],final)
+        _,stats=self.request('/api/stats')
+        self.assertEqual(stats['items'],initial_stats['items']+4)
+        self.assertEqual(stats['cache']['content_revision'],initial_stats['cache']['content_revision']+4)
+        self.assertEqual(stats['cache']['invalidations'],initial_stats['cache']['invalidations']+4)
+        self.assertEqual(stats['cache_size'],stats['cache']['size'])
 
     def test_login(self):
         status, user = self.request("/api/login", {"user_id": "u0001"})
