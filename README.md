@@ -76,6 +76,7 @@ ml/moderation_policy.py 有界尝试、显式离线参考与每请求来源轨�
 ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
 app/schemas.py      请求、响应模型与发布结果一致性约束
+app/recommendation_cache.py 有容量上限的进程内LRU与固定TTL缓存、失效统计
 app/static/         前端页面
 scripts/gen_data.py 数据生成
 scripts/check_data.py 数据检查命令行入口
@@ -337,7 +338,7 @@ analysis 为 null、退出码为 1。context 的日历警告也会导致特征�
 ## 10. HTTP 接口契约
 
 服务启动后，访问 [交互文档](http://127.0.0.1:8000/docs) 或
-[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) 查看当前 0.4.1 版契约。
+[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) 查看当前 0.5.0 版契约。
 请求和响应由 `app/schemas.py` 定义，文档随运行代码生成，
 推荐首次计算与缓存命中均经过响应校验。
 
@@ -347,7 +348,7 @@ analysis 为 null、退出码为 1。context 的日历警告也会导致特征�
 | POST /api/publish | JSON：user_id、text，可选 category | audit、moderation、published、item_id |
 | GET /api/recommend | 必需 user_id；k 默认 10、范围 1–100 | 推荐数组，每项含 item_id、title、category、score、reason、evidence |
 | GET /api/audit | limit 默认 20、范围 1–100 | 最近审核记录数组，每项含 text、label、confidence、evidence、moderation |
-| GET /api/stats | 无 | users、items、interactions、llm_backend、llm_model、warm_sec、cache_size |
+| GET /api/stats | 无 | users、items、interactions、llm_backend、llm_model、warm_sec、cache_size、cache |
 
 登录和发布的 user_id 必须是真正的字符串，去首尾空白后长度为 1–32；
 禁止数字、数组、对象、null，以及未知的 JSON 字段。
@@ -1395,3 +1396,19 @@ run默认显式mock；远端需--backend和--connect，会把参考集原文逐�
 dataset与metrics均为null。本次完成工具和公式/门槛测试，尚未完成真人复标或真实模型评估。
 原数据已被历史实验使用，复标也不能自动变成新的独立最终测试集；仍需新数据与实际实验。
 所有导出只用新目录，六表、标注任务、冻结实验与旧报告保持不变；下一项进入缓存设计与命中/失效策略。
+
+## 33. 推荐缓存容量、TTL与统计
+
+第三十次功能提交新增[推荐缓存协议与边界说明](docs/推荐缓存.md)。
+默认最多256条、写入后60秒到期；命中更新LRU顺序但不延长TTL，过期项先清理，超量再淘汰最久未使用项。
+按用户与k隔离，空结果也缓存；读写均复制嵌套值，返回对象的修改不会污染后续命中。
+首次推荐仍须通过解释与响应契约才写缓存，命中继续经过HTTP响应校验。
+
+可用RECOMMEND_CACHE_MAX_ENTRIES（1–4096）和RECOMMEND_CACHE_TTL_SECONDS（大于0且不超过3600秒）配置，
+非法配置在启动时报错；.env.example只作模板，不自动加载。
+0.5.0的/api/stats保留cache_size，并增加一致的cache快照：命中、未命中、写入、容量淘汰、过期、失效事件及条目数。
+只有发布持久化成功或模型替换成功才按原因失效；审核拦截、降级、存储失败和训练失败不清缓存。
+
+受控时钟测试核对到期边界、LRU顺序、拷贝隔离及排名/分数/解释不变，不将其当作线上性能结果。
+缓存仅在当前进程有效，条数上限不是字节上限；不支持跨进程即时广播，也未报告P95或加速倍数。
+六表、冻结实验与历史报告保持不变；下一项补齐持久化内容版本与缓存失效核对，再做并发和性能对照。

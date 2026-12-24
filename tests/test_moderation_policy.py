@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 from pydantic import ValidationError
 
 from app.schemas import ModerationExecution, PublishBody, PublishResponse
+from app.recommendation_cache import RecommendationCache
 from ml.llm_client import LLMClient
 from ml.moderation_contract import ModerationContractError, ModerationUnavailableError
 from ml.moderation_policy import ModerationPolicy, ModerationExecutionError, run_moderation, validate_execution
@@ -227,7 +228,9 @@ class PublishPolicyTests(unittest.TestCase):
         client = client_with(ModerationContractError('invalid_json'),NORMAL)
         store = Mock()
         store.add.return_value={'item_id':'p00000001'}
-        state = {'llm':client,'cache':{'keep':1},'audit':[],'moderation_policy':ModerationPolicy(backoff=0)}
+        cache = RecommendationCache()
+        cache['keep']=[1]
+        state = {'llm':client,'cache':cache,'audit':[],'moderation_policy':ModerationPolicy(backoff=0)}
         with patch.dict(self.api.ENGINE,state),patch.object(self.api,'STORE',store):
             out = self.api.publish(PublishBody(user_id='u0100',text='图书馆一起自习'))
         self.assertTrue(out['published'])

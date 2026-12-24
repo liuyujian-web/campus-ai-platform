@@ -26,6 +26,7 @@ from recommendation_explanations import ItemKNNEvidence, new_content_explanation
 from ml.moderation_contract import ModerationContractError, ModerationUnavailableError, locate_moderation_evidence  # noqa: E402
 from ml.moderation_policy import ModerationPolicy, ModerationExecutionError, run_moderation  # noqa: E402
 from store import PublicationStore  # noqa: E402
+from recommendation_cache import RecommendationCache  # noqa: E402
 from schemas import (  # noqa: E402
     AuditRecord, AuditResult, ErrorResponse, LoginBody, LoginResponse,
     PublishBody, PublishResponse, Recommendation, StatsResponse, ModerationExecution,
@@ -39,10 +40,10 @@ W = np.zeros((N_U, N_U), dtype=np.float32)
 for a, b, w in D.social_edges(DATA["social"], N_U):
     W[a, b] = W[b, a] = w
 
-app = FastAPI(title="Campus Rec & Moderation", version="0.4.1",
+app = FastAPI(title="Campus Rec & Moderation", version="0.5.0",
               description="本机教学演示：用户编号用于选择用户，不构成身份认证。")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
-ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": []}
+ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": RecommendationCache.from_env(), "audit": []}
 ENGINE['moderation_policy'] = ModerationPolicy.from_env()
 STORE = PublicationStore(os.getenv("CAMPUS_DB_PATH", os.path.join(BASE, "runtime", "campus.sqlite3")))
 STATE_LOCK = RLock()
@@ -54,8 +55,11 @@ USER_NOT_FOUND = {404: {"model": ErrorResponse, "description": "Unknown user ID.
 @app.on_event("startup")
 def _warm():
     t0 = time.time()
-    ENGINE["rec"] = RC.ItemKNN(topk=30).fit(R)
-    ENGINE["warm_sec"] = round(time.time() - t0, 2)
+    model = RC.ItemKNN(topk=30).fit(R)
+    with STATE_LOCK:
+        ENGINE['rec'] = model
+        ENGINE['cache'].invalidate('model_refresh')
+        ENGINE['warm_sec'] = round(time.time()-t0,2)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -103,7 +107,7 @@ def publish(body: PublishBody):
             except sqlite3.Error:
                 raise HTTPException(503, "publication storage unavailable") from None
             # Persist first; a failed write must not report success or evict the cache.
-            ENGINE["cache"].clear()
+            ENGINE["cache"].invalidate('publication')
         ENGINE["audit"].append({"text": body.text, **res,'moderation':execution})
     return {"audit": res, 'moderation':execution, "published": item is not None,
             "item_id": item["item_id"] if item else None}
@@ -127,8 +131,9 @@ def recommend(user_id: str = Query(min_length=1, max_length=32),
 
 def _recommend(user_id, k):
     ck = f"{user_id}:{k}"
-    if ck in ENGINE["cache"]:
-        return ENGINE["cache"][ck]
+    cached = ENGINE['cache'].get(ck)
+    if cached is not None:
+        return cached
     i = int(user_id[1:]) - 1
     try:
         if type(ENGINE['rec']) is not RC.ItemKNN:
@@ -175,9 +180,11 @@ def audit(limit: int = Query(default=20, ge=1, le=100)):
 
 @app.get("/api/stats", response_model=StatsResponse)
 def stats():
-    return {"users": N_U, "items": N_I + STORE.count(), "interactions": len(DATA["inter"]),
-            "llm_backend": ENGINE["llm"].backend, "llm_model": ENGINE["llm"].model,
-            "warm_sec": ENGINE.get("warm_sec"), "cache_size": len(ENGINE["cache"])}
+    with STATE_LOCK:
+        cache = ENGINE['cache'].snapshot()
+        return {"users": N_U, "items": N_I + STORE.count(), "interactions": len(DATA["inter"]),
+                "llm_backend": ENGINE["llm"].backend, "llm_model": ENGINE["llm"].model,
+                "warm_sec": ENGINE.get("warm_sec"), "cache_size":cache['size'],'cache':cache}
 
 
 if __name__ == "__main__":

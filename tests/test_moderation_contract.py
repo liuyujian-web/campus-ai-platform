@@ -12,6 +12,7 @@ import urllib.error
 from pydantic import ValidationError
 
 from app.schemas import AuditRecord, AuditResult, PublishBody
+from app.recommendation_cache import RecommendationCache
 from ml.llm_client import LLMClient
 from ml.moderation_contract import (MAX_OUTPUT_LENGTH, MODERATION_SCHEMA, ModerationContractError,
                                      ModerationUnavailableError, parse_moderation_json, validate_moderation_result)
@@ -224,7 +225,9 @@ class PublishContractTests(unittest.TestCase):
         for label in ('normal','ad','abuse','privacy'):
             store = Mock()
             store.add.return_value = {'item_id':'p00000001'}
-            engine = {'llm':client,'cache':{'sentinel':[1]},'audit':[]}
+            cache = RecommendationCache()
+            cache['sentinel']=[1]
+            engine = {'llm':client,'cache':cache,'audit':[]}
             with self.subTest(label=label),patch.dict(self.api.ENGINE,engine),patch.object(self.api,'STORE',store), \
                     patch.object(self.api.llm_client,'_post_json',return_value=completion(json.dumps(valid(label)))):
                 result = self.api.publish(PublishBody(user_id='u0100',text='原文含手机号与其他内容'))

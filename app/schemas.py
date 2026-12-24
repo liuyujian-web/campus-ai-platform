@@ -176,6 +176,29 @@ class AuditRecord(AuditResult):
         return self
 
 
+class CacheStats(ResponseBody):
+    policy: Literal['lru_fixed_ttl_v1']
+    max_entries: int = Field(ge=1,le=4096,strict=True)
+    ttl_seconds: float = Field(gt=0,le=3600,allow_inf_nan=False)
+    size: int = Field(ge=0,strict=True)
+    hits: int = Field(ge=0,strict=True)
+    misses: int = Field(ge=0,strict=True)
+    sets: int = Field(ge=0,strict=True)
+    evictions: int = Field(ge=0,strict=True)
+    expirations: int = Field(ge=0,strict=True)
+    invalidations: int = Field(ge=0,strict=True)
+    invalidated_entries: int = Field(ge=0,strict=True)
+    generation: int = Field(ge=0,strict=True)
+    last_invalidation: Literal['none','manual','publication','model_refresh']
+
+    @model_validator(mode='after')
+    def consistent_counters(self):
+        if (self.size>self.max_entries or self.generation!=self.invalidations
+                or (self.last_invalidation=='none')!=(self.invalidations==0)):
+            raise ValueError('Inconsistent cache statistics.')
+        return self
+
+
 class StatsResponse(ResponseBody):
     users: int = Field(ge=0)
     items: int = Field(ge=0)
@@ -184,6 +207,13 @@ class StatsResponse(ResponseBody):
     llm_model: str
     warm_sec: float | None = Field(ge=0, allow_inf_nan=False)
     cache_size: int = Field(ge=0)
+    cache: CacheStats
+
+    @model_validator(mode='after')
+    def consistent_cache_size(self):
+        if self.cache_size!=self.cache.size:
+            raise ValueError('Cache size must match its statistics snapshot.')
+        return self
 
 
 class ErrorResponse(ResponseBody):

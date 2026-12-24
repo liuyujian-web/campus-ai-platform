@@ -117,11 +117,13 @@ class ApiModerationBoundaryTests(unittest.TestCase):
             status, result = self.asgi_request('/api/recommend', query=b'user_id=u0100&k=3')
             self.assertEqual((status, result), (200, [row]))
             row['score'] = 'invalid'
+            self.api.ENGINE['cache']['u0100:3']=[row]
             # A direct JSONResponse used to bypass validation on a cache hit.
             with self.assertRaises(ResponseValidationError):
                 self.asgi_request('/api/recommend', query=b'user_id=u0100&k=3')
             row['score'] = 0.
             row['evidence']['status'] = 'supported'
+            self.api.ENGINE['cache']['u0100:3']=[row]
             with self.assertRaises(ResponseValidationError):
                 self.asgi_request('/api/recommend', query=b'user_id=u0100&k=3')
 

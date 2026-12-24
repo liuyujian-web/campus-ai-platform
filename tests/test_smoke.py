@@ -250,7 +250,9 @@ class BaselineSmokeTests(unittest.TestCase):
         status, stats = self.request('/api/stats')
         self.assertEqual(status, 200)
         self.assertEqual(set(stats), {
-            'users', 'items', 'interactions', 'llm_backend', 'llm_model', 'warm_sec', 'cache_size'})
+            'users', 'items', 'interactions', 'llm_backend', 'llm_model', 'warm_sec', 'cache_size','cache'})
+        self.assertEqual(stats['cache_size'],stats['cache']['size'])
+        self.assertEqual(stats['cache']['policy'],'lru_fixed_ttl_v1')
         for key in ('users', 'items', 'interactions', 'cache_size'):
             self.assertIs(type(stats[key]), int)
             self.assertGreaterEqual(stats[key], 0)
@@ -283,7 +285,9 @@ class BaselineSmokeTests(unittest.TestCase):
     def test_openapi_documents_requests_responses_and_error_statuses(self):
         status, schema = self.request('/openapi.json')
         self.assertEqual(status, 200)
-        self.assertEqual(schema['info']['version'], '0.4.1')
+        self.assertEqual(schema['info']['version'], '0.5.0')
+        self.assertIn('cache',schema['components']['schemas']['StatsResponse']['required'])
+        self.assertEqual(schema['components']['schemas']['CacheStats']['properties']['policy']['const'],'lru_fixed_ttl_v1')
         self.assertIn('moderation',schema['components']['schemas']['PublishResponse']['required'])
         self.assertIn('evidence',schema['components']['schemas']['Recommendation']['required'])
         self.assertIn('503',schema['paths']['/api/recommend']['get']['responses'])
