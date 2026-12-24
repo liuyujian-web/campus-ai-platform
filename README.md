@@ -70,6 +70,7 @@ ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama
 ml/backend_check.py 后端配置预检与显式单次合成接入诊断
 ml/moderation_cases.py 固定24条作者合成挑战及预期说明（非独立人工金标准）
 ml/moderation_adversarial.py 单次无降级的挑战运行与完整失败分母
+ml/moderation_evaluation.py 完整复标/裁决参考集与全量/条件模型评估指标
 ml/moderation_contract.py 标准库审核严格JSON契约、固定错误原因码与Schema
 ml/moderation_policy.py 有界尝试、显式离线参考与每请求来源轨迹
 ml/train.py         基线实验入口
@@ -80,6 +81,7 @@ scripts/gen_data.py 数据生成
 scripts/check_data.py 数据检查命令行入口
 scripts/check_llm_backend.py 默认不联网的后端检查，--connect才执行一次探测
 scripts/run_moderation_challenges.py 默认mock的合成对抗用例与新目录报告导出
+scripts/evaluate_moderation.py 参考标签准备与显式模型评估，不虚构未完成标签
 scripts/analyze_noise.py 噪声分析命令行入口
 scripts/annotations.py 生成复标任务与评估两份标注
 scripts/analyze_context.py 情境特征诊断与统计
@@ -1376,3 +1378,20 @@ matched、mismatched、契约失败、不可用和运行器异常分别计数，
 不符集中在字符混淆3条、关键词误拦截4条及引用语境3条，未删例或调规则掩盖结果。
 命令发现不符时返回1，因此当前基线复现返回1是预期行为；单元测试另行验证运行器是否正确。
 这不是线上准确率，也没有运行真实模型或证明抗注入有效；六表及全部旧报告、冻结实验原样保留。
+
+## 32. 审核模型评估协议与工具
+
+第二十九次功能提交新增[评估协议和运行说明](docs/审核模型评估.md)。
+prepare复核第6项的源数据、盲标清单和两份独立标注文件，双方必须填全；分歧需另行声明裁决。
+未满足门槛时只报告待办，不用旧存储标签或模型结果补齐，也不导出部分参考集或模型指标。
+ready才生成带原文与来源指纹的dataset.json；身份、独立性和裁决质量仍需人工负责，指纹不是来源认证。
+
+run默认显式mock；远端需--backend和--connect，会把参考集原文逐条发送到指定服务。
+每条一次、无重试或降级，结果保留失败；固定四类混淆矩阵另列no_valid_result，
+同时提供全样本/成功条件accuracy、Macro-F1、逐类指标、完成率及误放行/误拦截和未决分母。
+记录模型ID和操作者声明版本的指纹，但不声称已冻结或验证远端权重；run报告不存原文、引用或原始模型输出。
+
+当前[待标注状态](reports/moderation_evaluation_pending_v1/report.md)对应100条任务，两人各完成0条，
+dataset与metrics均为null。本次完成工具和公式/门槛测试，尚未完成真人复标或真实模型评估。
+原数据已被历史实验使用，复标也不能自动变成新的独立最终测试集；仍需新数据与实际实验。
+所有导出只用新目录，六表、标注任务、冻结实验与旧报告保持不变；下一项进入缓存设计与命中/失效策略。

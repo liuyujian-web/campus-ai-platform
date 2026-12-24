@@ -1,0 +1,27 @@
+{
+  "annotation_sha256": {
+    "a": "e0e3317b2848063760a8a471a9b32d9574ac9dec008e2f157113e7eecd4d039d",
+    "b": "e0e3317b2848063760a8a471a9b32d9574ac9dec008e2f157113e7eecd4d039d"
+  },
+  "coverage": {
+    "completed_a": 0,
+    "completed_b": 0,
+    "paired": 0
+  },
+  "dataset": null,
+  "disagreements": null,
+  "manifest_sha256": "5eacdb82c97e54f183c3db70273538b756b64ee462f89ff37188fc82cf937c06",
+  "metrics": null,
+  "notes": [
+    "Human identities, independence and adjudication are declarations, not software-verified facts.",
+    "Existing stored labels are not reference labels; no partial reference metrics are produced.",
+    "The sample represents unique source templates, not source-row frequency or a new final holdout.",
+    "All-case classification counts failures as missing predictions; completed-case metrics are conditional.",
+    "No semantic evidence assessment, confidence calibration, significance test or production safety claim."
+  ],
+  "protocol": "declared_moderation_reference_v1",
+  "sample_size": 100,
+  "source_sha256": "b7961da7dc79bb3f65dc4005553466cfb322c7c5951ac41007345f9e796c09a5",
+  "status": "needs_annotations",
+  "unresolved": null
+}
