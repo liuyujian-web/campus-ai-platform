@@ -189,7 +189,8 @@ class CacheStats(ResponseBody):
     invalidations: int = Field(ge=0,strict=True)
     invalidated_entries: int = Field(ge=0,strict=True)
     generation: int = Field(ge=0,strict=True)
-    last_invalidation: Literal['none','manual','publication','model_refresh']
+    last_invalidation: Literal['none','manual','publication','model_refresh','content_revision']
+    content_revision: int | None = Field(ge=0,strict=True)
 
     @model_validator(mode='after')
     def consistent_counters(self):

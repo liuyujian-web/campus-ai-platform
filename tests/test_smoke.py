@@ -108,6 +108,30 @@ class BaselineSmokeTests(unittest.TestCase):
         self.assertGreater(stats["interactions"], 0)
         self.assertEqual(stats["llm_backend"], "mock")
 
+    def test_external_process_commit_invalidates_live_http_cache(self):
+        query='/api/recommend?user_id=u0001&k=100'
+        status,before=self.request(query)
+        self.assertEqual(status,200)
+        _,first_stats=self.request('/api/stats')
+        text='独立进程写库验证缓存内容版本'
+        result=subprocess.run(
+            [sys.executable,'-c',
+             'from app.store import PublicationStore; import sys; print(PublicationStore(sys.argv[1]).add("u0100",sys.argv[2],"课程资料")["item_id"])',
+             self.db_path,text],cwd=ROOT,capture_output=True,text=True,encoding='utf-8',timeout=15,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+        self.assertEqual(result.returncode,0,result.stderr)
+        item_id=result.stdout.strip()
+        status,after=self.request(query)
+        self.assertEqual(status,200)
+        self.assertNotIn(item_id,[row['item_id'] for row in before])
+        self.assertEqual(after[0]['item_id'],item_id)
+        self.assertEqual(after[0]['title'],text)
+        _,stats=self.request('/api/stats')
+        self.assertEqual(stats['cache']['last_invalidation'],'content_revision')
+        self.assertEqual(stats['cache']['content_revision'],first_stats['cache']['content_revision']+1)
+        self.assertEqual(stats['cache']['invalidations'],first_stats['cache']['invalidations']+1)
+        self.assertEqual(self.request(query),(200,after))
+
     def test_login(self):
         status, user = self.request("/api/login", {"user_id": "u0001"})
         self.assertEqual(status, 200)
@@ -285,8 +309,9 @@ class BaselineSmokeTests(unittest.TestCase):
     def test_openapi_documents_requests_responses_and_error_statuses(self):
         status, schema = self.request('/openapi.json')
         self.assertEqual(status, 200)
-        self.assertEqual(schema['info']['version'], '0.5.0')
+        self.assertEqual(schema['info']['version'], '0.5.1')
         self.assertIn('cache',schema['components']['schemas']['StatsResponse']['required'])
+        self.assertIn('content_revision',schema['components']['schemas']['CacheStats']['required'])
         self.assertEqual(schema['components']['schemas']['CacheStats']['properties']['policy']['const'],'lru_fixed_ttl_v1')
         self.assertIn('moderation',schema['components']['schemas']['PublishResponse']['required'])
         self.assertIn('evidence',schema['components']['schemas']['Recommendation']['required'])
@@ -428,13 +453,18 @@ class BaselineSmokeTests(unittest.TestCase):
         text = "持久化验证：图书馆一起自习"
         status, result = self.request("/api/publish", {"user_id": "u0100", "text": text})
         self.assertEqual(status, 200)
+        self.assertEqual(self.request('/api/recommend?user_id=u0001&k=100')[0],200)
         _, before = self.request("/api/stats")
         self.stop_server()
         self.start_server()
         _, after = self.request("/api/stats")
         self.assertEqual(after["items"], before["items"])
+        self.assertIsNone(after['cache']['content_revision'])
+        self.assertEqual(after['cache']['size'],0)
         _, items = self.request("/api/recommend?user_id=u0001&k=100")
         self.assertIn(result["item_id"], {item["item_id"] for item in items})
+        _, rebound = self.request('/api/stats')
+        self.assertEqual(rebound['cache']['content_revision'],before['cache']['content_revision'])
         _, next_result = self.request("/api/publish", {"user_id": "u0100", "text": text})
         self.assertNotEqual(next_result["item_id"], result["item_id"])
 

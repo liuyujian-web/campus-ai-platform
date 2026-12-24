@@ -30,6 +30,7 @@ class PublicationStoreTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=4) as pool:
             items = list(pool.map(add, range(12)))
         self.assertEqual(self.store.count(), 12)
+        self.assertEqual(self.store.content_version()[1],12)
         self.assertEqual(len({item["item_id"] for item in items}), 12)
         ids = [item["item_id"] for item in self.store.list_items()]
         self.assertEqual(ids, sorted(ids, reverse=True))

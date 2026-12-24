@@ -111,6 +111,7 @@ class ApiModerationBoundaryTests(unittest.TestCase):
         return asyncio.run(request())
 
     def test_cached_recommendations_are_validated_by_real_response_boundary(self):
+        self.api.ENGINE['cache'].synchronize_content_version(self.api.STORE.content_version())
         row = {'item_id': 'p00000001', 'title': '测试资料', 'category': '课程资料',
                'score': 0., **new_content_explanation(0)}
         with patch.dict(self.api.ENGINE['cache'], {'u0100:3': [row]}, clear=True):

@@ -40,7 +40,7 @@ W = np.zeros((N_U, N_U), dtype=np.float32)
 for a, b, w in D.social_edges(DATA["social"], N_U):
     W[a, b] = W[b, a] = w
 
-app = FastAPI(title="Campus Rec & Moderation", version="0.5.0",
+app = FastAPI(title="Campus Rec & Moderation", version="0.5.1",
               description="本机教学演示：用户编号用于选择用户，不构成身份认证。")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": RecommendationCache.from_env(), "audit": []}
@@ -114,7 +114,7 @@ def publish(body: PublishBody):
 
 
 @app.get("/api/recommend", response_model=list[Recommendation], responses={
-    **USER_NOT_FOUND, 503: {"model": ErrorResponse, "description": "Recommendation evidence unavailable."},
+    **USER_NOT_FOUND, 503: {"model": ErrorResponse, "description": "Recommendation evidence or publication storage unavailable."},
 })
 def recommend(user_id: str = Query(min_length=1, max_length=32),
               k: int = Query(default=10, ge=1, le=100)):
@@ -125,15 +125,22 @@ def recommend(user_id: str = Query(min_length=1, max_length=32),
     with STATE_LOCK:
         try:
             return _recommend(user_id, k)
+        except sqlite3.Error:
+            raise HTTPException(503,'publication storage unavailable') from None
         except (ValueError,FloatingPointError):
             raise HTTPException(503,'recommendation evidence unavailable') from None
 
 
 def _recommend(user_id, k):
+    # Every hit must first observe a committed database version. Never serve
+    # cached content when this read fails, even if its TTL has not expired.
+    ENGINE['cache'].synchronize_content_version(STORE.content_version())
     ck = f"{user_id}:{k}"
     cached = ENGINE['cache'].get(ck)
     if cached is not None:
         return cached
+    version, online_items = STORE.snapshot_items()
+    ENGINE['cache'].synchronize_content_version(version)
     i = int(user_id[1:]) - 1
     try:
         if type(ENGINE['rec']) is not RC.ItemKNN:
@@ -155,7 +162,7 @@ def _recommend(user_id, k):
     ranked = [(float(S[i, j]), 1, index, DATA["items"][j], False, int(j))
               for index, j in enumerate(cand)]
     ranked.extend((0.0, 0, index, item, True, None)
-                  for index, item in enumerate(STORE.list_items()))
+                  for index, item in enumerate(online_items))
     ranked.sort(key=lambda entry: (-entry[0], entry[1], entry[2]))
     out = []
     for score, _, _, it, is_new, column in ranked[:k]:

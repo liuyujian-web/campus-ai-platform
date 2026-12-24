@@ -163,6 +163,8 @@ class CacheIntegrationTests(unittest.TestCase):
         self.model=self.api.RC.ItemKNN(topk=30).fit(self.api.R)
         self.store=Mock()
         self.store.list_items.return_value=[]
+        self.store.content_version.return_value=('a'*32,0)
+        self.store.snapshot_items.return_value=(('a'*32,0),[])
         self.store.count.return_value=0
         self.store.add.return_value={'item_id':'p00000001'}
         self.engine=patch.dict(self.api.ENGINE,{'rec':self.model,'cache':self.cache,'llm':LLMClient(backend='mock'),

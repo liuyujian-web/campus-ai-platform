@@ -179,10 +179,13 @@ class LiveExplanationTests(unittest.TestCase):
     def setUp(self):
         self.store = Mock()
         self.store.list_items.return_value = []
+        self.store.content_version.return_value = ('a'*32,0)
+        self.store.snapshot_items.return_value = (('a'*32,0),[])
         self.model = self.api.RC.ItemKNN(topk=30).fit(self.api.R)
         self.llm = Mock()
         self.llm.explain.side_effect = AssertionError('No generated facts')
-        self.patch_engine = patch.dict(self.api.ENGINE,{'rec':self.model,'llm':self.llm,'cache':{}})
+        self.patch_engine = patch.dict(self.api.ENGINE,{'rec':self.model,'llm':self.llm,
+                                                      'cache':self.api.RecommendationCache()})
         self.patch_store = patch.object(self.api,'STORE',self.store)
         self.patch_engine.start()
         self.patch_store.start()

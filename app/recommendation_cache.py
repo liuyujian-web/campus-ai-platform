@@ -20,6 +20,7 @@ class RecommendationCache(MutableMapping):
         self._counts = {name:0 for name in ('hits','misses','sets','evictions','expirations',
                                            'invalidations','invalidated_entries','generation')}
         self._last_invalidation = 'none'
+        self._content_version = None
 
     @classmethod
     def from_env(cls):
@@ -84,7 +85,7 @@ class RecommendationCache(MutableMapping):
         self.invalidate('manual')
 
     def invalidate(self,reason):
-        if reason not in ('manual','publication','model_refresh'):
+        if reason not in ('manual','publication','model_refresh','content_revision'):
             raise ValueError('Unknown cache invalidation reason.')
         with self._lock:
             self._expire(self._clock())
@@ -93,10 +94,25 @@ class RecommendationCache(MutableMapping):
             self._counts['invalidations']+=1
             self._counts['generation']+=1
             self._last_invalidation=reason
+            if reason=='publication':
+                # No read after commit: a failed follow-up read must not turn a
+                # persisted publication into a reported failure.
+                self._content_version=None
+
+    def synchronize_content_version(self,version):
+        if (type(version) is not tuple or len(version)!=2 or type(version[0]) is not str
+                or len(version[0])!=32 or type(version[1]) is not int or version[1]<0):
+            raise ValueError('Invalid publication content version.')
+        with self._lock:
+            if version!=self._content_version:
+                if self._content_version is not None or self._entries:
+                    self.invalidate('content_revision')
+                self._content_version=version
 
     def snapshot(self):
         with self._lock:
             self._expire(self._clock())
             return {'policy':'lru_fixed_ttl_v1','max_entries':self._max_entries,
                     'ttl_seconds':self._ttl_seconds,'size':len(self._entries),
-                    **self._counts,'last_invalidation':self._last_invalidation}
+                    **self._counts,'last_invalidation':self._last_invalidation,
+                    'content_revision':None if self._content_version is None else self._content_version[1]}
