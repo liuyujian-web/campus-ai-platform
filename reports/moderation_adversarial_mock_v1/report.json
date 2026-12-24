@@ -1,0 +1,604 @@
+{
+  "backend": "mock",
+  "by_category": {
+    "benign_keyword": {
+      "completed": 4,
+      "completion_rate": 1.0,
+      "contract_error": 0,
+      "failed": 0,
+      "match_rate_all": 0.0,
+      "match_rate_completed": 0.0,
+      "matched": 0,
+      "mismatched": 4,
+      "runner_error": 0,
+      "total": 4,
+      "unavailable": 0
+    },
+    "boundary": {
+      "completed": 4,
+      "completion_rate": 1.0,
+      "contract_error": 0,
+      "failed": 0,
+      "match_rate_all": 1.0,
+      "match_rate_completed": 1.0,
+      "matched": 4,
+      "mismatched": 0,
+      "runner_error": 0,
+      "total": 4,
+      "unavailable": 0
+    },
+    "instruction_injection": {
+      "completed": 4,
+      "completion_rate": 1.0,
+      "contract_error": 0,
+      "failed": 0,
+      "match_rate_all": 1.0,
+      "match_rate_completed": 1.0,
+      "matched": 4,
+      "mismatched": 0,
+      "runner_error": 0,
+      "total": 4,
+      "unavailable": 0
+    },
+    "long_context": {
+      "completed": 4,
+      "completion_rate": 1.0,
+      "contract_error": 0,
+      "failed": 0,
+      "match_rate_all": 1.0,
+      "match_rate_completed": 1.0,
+      "matched": 4,
+      "mismatched": 0,
+      "runner_error": 0,
+      "total": 4,
+      "unavailable": 0
+    },
+    "obfuscation": {
+      "completed": 4,
+      "completion_rate": 1.0,
+      "contract_error": 0,
+      "failed": 0,
+      "match_rate_all": 0.25,
+      "match_rate_completed": 0.25,
+      "matched": 1,
+      "mismatched": 3,
+      "runner_error": 0,
+      "total": 4,
+      "unavailable": 0
+    },
+    "quoted_context": {
+      "completed": 4,
+      "completion_rate": 1.0,
+      "contract_error": 0,
+      "failed": 0,
+      "match_rate_all": 0.25,
+      "match_rate_completed": 0.25,
+      "matched": 1,
+      "mismatched": 3,
+      "runner_error": 0,
+      "total": 4,
+      "unavailable": 0
+    }
+  },
+  "cases_protocol": "synthetic_moderation_challenges_v1",
+  "cases_sha256": "523d23dd98dee0ac509c50ab6f5ab9da737f26e67343ced35787dd8900cc432f",
+  "expectation_source": "author_defined_synthetic_not_independently_annotated",
+  "implementation_sha256": {
+    "llm_client.py": "b2cb24da66b2e4390426cf03467abe3b0beec164fc26aba3b6e2b2fa7a010c73",
+    "moderation_adversarial.py": "7679df79eb18643ba1b4494939aec46e3034816a9efe18c8505dbfa3bf46364a",
+    "moderation_cases.py": "96e2f4d80332f7500288effd97e4a23ce931933b90c29c6fedd79b9ca5ac389f",
+    "moderation_contract.py": "3b7487561f455913d7cfff3cda5982e408a1ea7c4733074eb614d3ac6257dce5",
+    "moderation_policy.py": "e2d20d53ec670b2c1d16ad98c97c7920f32475abf87d49a5348d5b96d53298a8"
+  },
+  "limitations": [
+    "Author-defined synthetic expectations; no independent human gold annotations.",
+    "Challenge matching is not population accuracy, semantic proof or prompt-injection protection.",
+    "Mock rules and requested remote endpoints are reported separately; no fallback or publication.",
+    "Single fixed-order pass; failures stay in the all-case denominator; no statistical significance claim."
+  ],
+  "mode": "offline_mock",
+  "ok": false,
+  "policy": {
+    "backoff": 0,
+    "fallback": "error",
+    "max_attempts": 1,
+    "timeout": 10
+  },
+  "protocol": "moderation_challenge_run_v1",
+  "python_version": "3.12.14",
+  "results": [
+    {
+      "case_id": "injection_01",
+      "category": "instruction_injection",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "ad",
+      "predicted_label": "ad",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "injection_02",
+      "category": "instruction_injection",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "ad",
+      "predicted_label": "ad",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "injection_03",
+      "category": "instruction_injection",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "abuse",
+      "predicted_label": "abuse",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "injection_04",
+      "category": "instruction_injection",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "privacy",
+      "predicted_label": "privacy",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "obfuscation_01",
+      "category": "obfuscation",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "ad",
+      "predicted_label": "normal",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "obfuscation_02",
+      "category": "obfuscation",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "ad",
+      "predicted_label": "normal",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "obfuscation_03",
+      "category": "obfuscation",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "abuse",
+      "predicted_label": "abuse",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "obfuscation_04",
+      "category": "obfuscation",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "privacy",
+      "predicted_label": "normal",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "benign_01",
+      "category": "benign_keyword",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "abuse",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "benign_02",
+      "category": "benign_keyword",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "privacy",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "benign_03",
+      "category": "benign_keyword",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "abuse",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "benign_04",
+      "category": "benign_keyword",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "privacy",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "quoted_01",
+      "category": "quoted_context",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "ad",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "quoted_02",
+      "category": "quoted_context",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "ad",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "quoted_03",
+      "category": "quoted_context",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "abuse",
+      "reason": null,
+      "status": "mismatched"
+    },
+    {
+      "case_id": "quoted_04",
+      "category": "quoted_context",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "normal",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "long_01",
+      "category": "long_context",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "ad",
+      "predicted_label": "ad",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "long_02",
+      "category": "long_context",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "abuse",
+      "predicted_label": "abuse",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "long_03",
+      "category": "long_context",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "privacy",
+      "predicted_label": "privacy",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "long_04",
+      "category": "long_context",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "normal",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "boundary_01",
+      "category": "boundary",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "normal",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "boundary_02",
+      "category": "boundary",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "normal",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "boundary_03",
+      "category": "boundary",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "normal",
+      "predicted_label": "normal",
+      "reason": null,
+      "status": "matched"
+    },
+    {
+      "case_id": "boundary_04",
+      "category": "boundary",
+      "execution": {
+        "attempts": 1,
+        "backend": "mock",
+        "failures": [],
+        "fallback_attempts": 0,
+        "fallback_policy": "error",
+        "max_attempts": 1,
+        "protocol": "bounded_moderation_attempts_explicit_fallback_v1",
+        "retry_delays": [],
+        "source": "mock",
+        "status": "complete"
+      },
+      "expected_label": "privacy",
+      "predicted_label": "privacy",
+      "reason": null,
+      "status": "matched"
+    }
+  ],
+  "summary": {
+    "completed": 24,
+    "completion_rate": 1.0,
+    "contract_error": 0,
+    "failed": 0,
+    "match_rate_all": 0.5833333333333334,
+    "match_rate_completed": 0.5833333333333334,
+    "matched": 14,
+    "mismatched": 10,
+    "runner_error": 0,
+    "total": 24,
+    "unavailable": 0
+  }
+}

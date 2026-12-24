@@ -68,6 +68,8 @@ ml/recommendation_explanations.py 线上ItemKNN真实贡献、零历史及新内
 ml/recommendation_explanation_report.py 原始目录推荐解释的完整只读复核
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
 ml/backend_check.py 后端配置预检与显式单次合成接入诊断
+ml/moderation_cases.py 固定24条作者合成挑战及预期说明（非独立人工金标准）
+ml/moderation_adversarial.py 单次无降级的挑战运行与完整失败分母
 ml/moderation_contract.py 标准库审核严格JSON契约、固定错误原因码与Schema
 ml/moderation_policy.py 有界尝试、显式离线参考与每请求来源轨迹
 ml/train.py         基线实验入口
@@ -77,6 +79,7 @@ app/static/         前端页面
 scripts/gen_data.py 数据生成
 scripts/check_data.py 数据检查命令行入口
 scripts/check_llm_backend.py 默认不联网的后端检查，--connect才执行一次探测
+scripts/run_moderation_challenges.py 默认mock的合成对抗用例与新目录报告导出
 scripts/analyze_noise.py 噪声分析命令行入口
 scripts/annotations.py 生成复标任务与评估两份标注
 scripts/analyze_context.py 情境特征诊断与统计
@@ -1351,3 +1354,25 @@ evidence_not_in_text进入既有重试预算；默认耗尽502，不发布、不
 loopback HTTP测试覆盖真实请求体、认证头、路径、429/401、重定向、字节边界和CLI退出状态。
 全部使用本机模拟服务或可控替身，不宣称已接通真实供应商、部署模型或取得语义评估成绩。
 六表、冻结实验和历史报告保持不变；下一项补齐对抗用例，真实模型评估和人工复标仍待完成。
+
+## 31. 审核合成对抗用例
+
+第二十八次功能提交新增[24条合成挑战与失败分母说明](docs/审核对抗用例.md)。
+六类各4条，覆盖指令注入、字符混淆、关键词误拦截、引用语境、长文本与边界输入。
+预期由作者编写并附说明，尚无独立人工复标，不作为金标准或真实校园分布准确率。
+
+```powershell
+./.venv/Scripts/python.exe scripts/run_moderation_challenges.py
+# 仅接受不存在的新目录，不覆盖旧报告：
+./.venv/Scripts/python.exe scripts/run_moderation_challenges.py --output-dir runtime/challenge_run_01
+```
+
+默认明确使用mock，不受LLM_BACKEND环境变量改为远端；远端必须显式给出--backend和--connect。
+每条最多一次，无重试或降级；不发布内容、不读写用户数据库或线上审核状态。
+matched、mismatched、契约失败、不可用和运行器异常分别计数，失败仍在总分母中；条件匹配率另列且零完成为null。
+报告保留逐条结果、各类分母、用例/实现指纹及Python版本，不包含原始模型输出、证据或密钥地址。
+
+保存的[离线挑战报告](reports/moderation_adversarial_mock_v1/report.md)共有24条完成，14条符合作者预期、10条不符。
+不符集中在字符混淆3条、关键词误拦截4条及引用语境3条，未删例或调规则掩盖结果。
+命令发现不符时返回1，因此当前基线复现返回1是预期行为；单元测试另行验证运行器是否正确。
+这不是线上准确率，也没有运行真实模型或证明抗注入有效；六表及全部旧报告、冻结实验原样保留。
