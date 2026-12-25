@@ -74,6 +74,7 @@ ml/moderation_evaluation.py 完整复标/裁决参考集与全量/条件模型�
 ml/moderation_contract.py 标准库审核严格JSON契约、固定错误原因码与Schema
 ml/moderation_policy.py 有界尝试、显式离线参考与每请求来源轨迹
 ml/train.py         基线实验入口
+ml/recommendation_benchmark.py 独立串行缓存路径计时、正确性和原始样本汇总
 app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
 app/schemas.py      请求、响应模型与发布结果一致性约束
 app/recommendation_cache.py 有容量上限的进程内LRU与固定TTL缓存、失效统计
@@ -84,6 +85,7 @@ scripts/check_data.py 数据检查命令行入口
 scripts/check_llm_backend.py 默认不联网的后端检查，--connect才执行一次探测
 scripts/run_moderation_challenges.py 默认mock的合成对抗用例与新目录报告导出
 scripts/evaluate_moderation.py 参考标签准备与显式模型评估，不虚构未完成标签
+scripts/benchmark_recommendation.py 全新进程/临时库性能对照，仅导出新目录
 scripts/analyze_noise.py 噪声分析命令行入口
 scripts/annotations.py 生成复标任务与评估两份标注
 scripts/analyze_context.py 情境特征诊断与统计
@@ -1441,3 +1443,20 @@ SQLite通过触发器在发布表INSERT、UPDATE、DELETE的同一事务内推�
 测试不假定线程发起顺序等于提交顺序，也不将有限交错通过解释为所有并发情况都已证明正确。
 应用行为和0.5.1契约沿用上一项，本次增加回归验证；六表及历史实验报告保持不变。
 下一项进行P95性能对照，目前不报告吞吐量、加速倍数或响应时间承诺。
+
+## 36. 推荐缓存路径性能对照
+
+第三十三次功能提交新增[计时协议与复现说明](docs/推荐缓存性能对照.md)，
+使用临时空在线库、固定六个用户/k键和当前ItemKNN topk=30，对强制未命中与预热命中交替测量。
+当前[独立本机报告](reports/recommendation_cache_performance_v1/report.md)共360条，失败0；
+两路径各180条，完整推荐和JSON结果一致，P95分别3.1575ms和1.2166ms。
+
+```powershell
+./.venv/Scripts/python.exe scripts/benchmark_recommendation.py --output-dir runtime/performance_run_02
+```
+
+测量边界是实际推荐函数、响应Schema校验与JSON序列化，不包含HTTP/浏览器、并发负载或审核。
+JSON保存原始纳秒、分解阶段、每键分母、缓存/评分调用核对及输入/实现指纹；P95按nearest-rank计算。
+任一样本失败、结果不一致或路径不符均不展示成功子集汇总，输出只使用全新目录。
+本次没有比较历史代码或宣称线上加速、吞吐量、统计显著性；六表、旧报告和应用契约保留。
+下一项进入页面交互、可解释性展示及异常反馈。
