@@ -15,9 +15,14 @@ main{max-width:1080px;margin:0 auto;padding:22px;display:grid;gap:18px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 section h2{font-size:14px;margin:0 0 12px;color:var(--dim);font-weight:600;letter-spacing:.04em}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-input,select{background:#0f1216;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 11px;font-size:14px;flex:1;min-width:180px}
+input,select,textarea{background:#0f1216;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 11px;font:inherit;flex:1;min-width:180px}
+textarea{width:100%;resize:vertical}
 button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.feedback{min-height:1.6em;margin:8px 0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.feedback.error{color:#ff9b9e}.feedback.success{color:var(--ok)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#12161b}
 .card .t{font-weight:600;margin-bottom:4px}
@@ -38,55 +43,131 @@ mark{background:#f5a524;color:#171b21;border-radius:2px}
 <body>
 <header>
   <h1>校园社群推荐与审核平台</h1>
-  <span class="badge" id="stat">加载中</span>
+  <span class="badge" id="stat">统计尚未加载</span>
+  <button class="ghost" id="statsBtn" onclick="stats()">刷新统计</button>
+  <span id="statsStatus" class="feedback" role="status" aria-live="polite"></span>
 </header>
 <main>
   <section>
     <h2>身份</h2>
     <div class="row">
-      <input id="uid" value="u0001" placeholder="用户编号 u0001"/>
-      <button onclick="login()">进入社群</button>
-      <span class="muted" id="who"></span>
+      <label for="uid">用户编号</label>
+      <input id="uid" value="u0001" placeholder="用户编号 u0001" oninput="userChanged()" aria-describedby="identityHint"/>
+      <button id="loginBtn" onclick="login()">进入社群</button>
+      <span class="muted" id="who" role="status" aria-live="polite"></span>
     </div>
+    <div class="muted" id="identityHint">教学演示：编号仅用于选择用户，不是身份认证。更换编号后请重新加载推荐。</div>
   </section>
 
   <section>
     <h2>发布内容（先审核，再进推荐池）</h2>
+    <label for="txt">发布正文</label>
     <div class="row">
-      <input id="txt" placeholder="说点什么，例如：今晚七点图书馆自习，有人一起吗"/>
-      <button onclick="publish()">发布</button>
+      <textarea id="txt" rows="3" aria-describedby="textHint" placeholder="说点什么，例如：今晚七点图书馆自习，有人一起吗"></textarea>
+      <button id="publishBtn" onclick="publish()">发布</button>
     </div>
+    <div id="textHint" class="muted">去除首尾空白后4–2000个Unicode码点。失败、拦截或离线参考会保留原文；不会自动重发。</div>
+    <div id="publishStatus" class="feedback" role="status" aria-live="polite"></div>
     <div id="auditBox" class="muted" style="margin-top:10px"></div>
   </section>
 
   <section>
     <h2>推荐流</h2>
     <div class="row" style="margin-bottom:12px">
-      <select id="k"><option>5</option><option selected>10</option><option>20</option></select>
-      <button onclick="rec()">刷新推荐</button>
+      <label for="k">推荐条数</label>
+      <select id="k" onchange="selectionChanged()"><option>5</option><option selected>10</option><option>20</option></select>
+      <button id="recBtn" onclick="rec()">刷新推荐</button>
       <span class="muted">每条推荐都附带可核验的理由</span>
     </div>
-    <div class="cards" id="recs"></div>
+    <div id="recStatus" class="feedback" role="status" aria-live="polite"></div>
+    <div class="cards" id="recs" aria-busy="false"></div>
   </section>
 
   <section>
     <h2>审核记录</h2>
+    <button class="ghost" id="logsBtn" onclick="logs()">刷新记录</button>
+    <div id="logsStatus" class="feedback" role="status" aria-live="polite"></div>
     <table><thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th><th>审核来源</th></tr></thead>
-    <tbody id="logs"></tbody></table>
+    <tbody id="logs"><tr><td colspan="5" class="muted">审核记录尚未加载</td></tr></tbody></table>
   </section>
 </main>
 <script>
 const $=s=>document.querySelector(s);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
-async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}
-async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
+const state={publishing:false,seq:{login:0,rec:0,stats:0,logs:0},statsBusy:false};
+function feedback(selector,text,kind=''){const node=$(selector);node.textContent=text;node.className=`feedback ${kind}`;}
+function button(selector,pending,label,rest){const node=$(selector);node.disabled=pending;node.textContent=pending?label:rest;}
+function currentUser(){return $('#uid').value.trim();}
+function validUser(uid){return Array.from(uid).length>=1&&Array.from(uid).length<=32;}
+async function api(u,o={}){
+  const controller=new AbortController(),write=o.method==='POST';
+  const timer=setTimeout(()=>controller.abort(),write?45000:15000);
+  try{
+    const r=await fetch(u,{...o,signal:controller.signal});
+    let data;try{data=await r.json();}catch{throw new Error('服务返回了无法识别的数据，请稍后重试。');}
+    if(!r.ok){
+      const messages={404:'用户不存在，请检查用户编号。',422:'输入校验未通过，请检查用户编号、正文长度和推荐条数。',502:'审核结果暂不可用，请稍后重试。',503:'服务或存储暂不可用，请稍后重试。'};
+      throw new Error(messages[r.status]||`请求失败（HTTP ${r.status}），请稍后重试。`);
+    }
+    return data;
+  }catch(e){
+    if(e.name==='AbortError')throw new Error('等待响应超时。');
+    if(e instanceof TypeError)throw new Error('网络连接失败，请检查服务是否运行。');
+    throw e;
+  }finally{clearTimeout(timer);}
+}
+function selectionChanged(){state.seq.rec++;button('#recBtn',false,'','刷新推荐');$('#recs').innerHTML='';$('#recs').setAttribute('aria-busy','false');feedback('#recStatus','选择已变化，请刷新推荐。');}
+function userChanged(){state.seq.login++;button('#loginBtn',false,'','进入社群');$('#who').textContent='用户编号已更改，尚未确认。';selectionChanged();}
+async function stats(){
+  const ticket=++state.seq.stats;state.statsBusy=true;button('#statsBtn',true,'加载中…','刷新统计');feedback('#statsStatus','正在加载统计…');
+  try{const s=await api('/api/stats');if(ticket!==state.seq.stats)return null;$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;feedback('#statsStatus','统计已更新。');return true;}
+  catch(e){if(ticket!==state.seq.stats)return null;feedback('#statsStatus',`统计刷新失败；显示上次成功结果（如有）。${e.message}`,'error');return false;}
+  finally{if(ticket===state.seq.stats){state.statsBusy=false;button('#statsBtn',false,'','刷新统计');}}
+}
+async function login(){
+  if($('#loginBtn').disabled)return;
+  const uid=currentUser();if(!validUser(uid)){$('#who').textContent='请输入1–32个码点的用户编号。';return;}
+  const ticket=++state.seq.login;button('#loginBtn',true,'确认中…','进入社群');$('#who').textContent='正在确认用户…';
+  try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});if(ticket!==state.seq.login||uid!==currentUser())return;$('#who').textContent='当前：'+r.name;await rec();}
+  catch(e){if(ticket===state.seq.login&&uid===currentUser())$('#who').textContent=e.message;}
+  finally{if(ticket===state.seq.login)button('#loginBtn',false,'','进入社群');}
+}
 const moderationText=m=>`${({remote:'模型审核',mock:'离线规则',fallback_mock:'离线降级参考，未发布，请稍后重试'})[m.source]||'未知来源'} · 尝试${m.attempts}次`;
 function evidenceSource(text,audit){const quote=audit.label==='normal'?'':audit.evidence;const start=typeof quote==='string'&&quote?text.indexOf(quote):-1;const body=start<0?esc(text):`${esc(text.slice(0,start))}<mark>${esc(quote)}</mark>${esc(text.slice(start+quote.length))}`;const caption=audit.label==='normal'?'原文（无引用）':start<0?'原文（引用未定位）':'原文首处引用（仅核对字面，不代表判断正确）';return `<details><summary>${caption}</summary><div class="source">${body}</div></details>`;}
-async function publish(){const t=$('#txt').value.trim(),uid=$('#uid').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${esc(r.audit.label)}">${esc(r.audit.label)}</span> 置信度 ${esc(r.audit.confidence)} · 证据「${esc(r.audit.evidence)}」 · ${esc(moderationText(r.moderation))} · ${r.published?'已发布':r.moderation.status==='review_required'?'尚未完成审核':'已拦截'}${evidenceSource(t,r.audit)}`;if(r.moderation.status!=='review_required')$('#txt').value='';await Promise.all([logs(),stats(),rec()]);}catch(e){alert(e.message);}}
-async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${encodeURIComponent(k)}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${esc(x.title)}</div><div class="m">${esc(x.category)} · 分数 ${esc(x.score)}</div><div class="r">${esc(x.reason)}</div></div>`).join(''):'<div class="muted">暂无未读推荐，可尝试 u0100</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${esc(e.message)}</div>`;}}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${esc(x.text.slice(0,26))}${evidenceSource(x.text,x)}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span></td><td>${esc(x.confidence)}</td><td class="muted">${esc(x.evidence)}</td><td>${esc(moderationText(x.moderation))}</td></tr>`).join('');}
-stats();logs();setInterval(stats,15000);
+async function publish(){
+  if(state.publishing)return;
+  const raw=$('#txt').value,t=raw.trim(),uid=currentUser(),length=Array.from(t).length;
+  if(!validUser(uid)||length<4||length>2000){feedback('#publishStatus','请检查用户编号；正文去除首尾空白后需4–2000个Unicode码点。原文已保留。','error');return;}
+  state.publishing=true;button('#publishBtn',true,'审核并提交中…','发布');feedback('#publishStatus',`正在为${uid}提交，请勿重复点击；等待期间可以继续编辑下一份草稿。`);
+  try{
+    const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,text:t})});
+    const result=r.published?'已发布':r.moderation.status==='review_required'?'尚未完成审核':'已拦截';
+    $('#auditBox').innerHTML=`${esc(uid)} 审核结果 <span class="tag ${esc(r.audit.label)}">${esc(r.audit.label)}</span> 置信度 ${esc(r.audit.confidence)} · 证据「${esc(r.audit.evidence)}」 · ${esc(moderationText(r.moderation))} · ${result}${evidenceSource(t,r.audit)}`;
+    if(r.published&&$('#txt').value===raw&&currentUser()===uid)$('#txt').value='';
+    const message=r.published?`${uid}已发布（${r.item_id}）。`:`${uid}${result}；原文已保留，可修改或稍后手动重试。`;
+    feedback('#publishStatus',message,r.published?'success':'');
+    button('#publishBtn',true,'刷新列表中…','发布');
+    const refreshed=await Promise.all([logs(),stats(),rec()]);
+    if(refreshed.some(ok=>ok===false))feedback('#publishStatus',`${message}部分列表刷新失败，请使用各区刷新按钮；不要因此再次发布。`,r.published?'success':'');
+  }catch(e){feedback('#publishStatus',`提交结果未确认：${e.message}原文已保留。不会自动重发；请先刷新审核记录和推荐确认，避免重复发布。`,'error');}
+  finally{state.publishing=false;button('#publishBtn',false,'','发布');}
+}
+async function rec(){
+  const uid=currentUser(),k=$('#k').value,ticket=++state.seq.rec;
+  if(!validUser(uid)){button('#recBtn',false,'','刷新推荐');$('#recs').setAttribute('aria-busy','false');$('#recs').innerHTML='';feedback('#recStatus','请输入1–32个码点的用户编号。','error');return false;}
+  const relevant=()=>ticket===state.seq.rec&&uid===currentUser()&&k===$('#k').value;
+  button('#recBtn',true,'加载中…','刷新推荐');$('#recs').setAttribute('aria-busy','true');$('#recs').innerHTML='';feedback('#recStatus',`正在加载${uid}的${k}条推荐…`);
+  try{const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${encodeURIComponent(k)}`);if(!relevant())return null;if(!Array.isArray(list))throw new Error('推荐数据格式异常。');$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${esc(x.title)}</div><div class="m">${esc(x.category)} · 分数 ${esc(x.score)}</div><div class="r">${esc(x.reason)}</div></div>`).join(''):'<div class="muted">暂无未读推荐，可尝试 u0100</div>';feedback('#recStatus',`${uid} · 请求${k}条，返回${list.length}条未读推荐。`);return true;}
+  catch(e){if(!relevant())return null;feedback('#recStatus',`推荐加载失败：${e.message}请点击刷新推荐重试。`,'error');$('#recs').innerHTML='<div class="muted">推荐尚未加载成功。</div>';return false;}
+  finally{if(ticket===state.seq.rec){button('#recBtn',false,'','刷新推荐');$('#recs').setAttribute('aria-busy','false');}}
+}
+async function logs(){
+  const ticket=++state.seq.logs;button('#logsBtn',true,'加载中…','刷新记录');feedback('#logsStatus','正在加载审核记录…');
+  try{const l=await api('/api/audit?limit=15');if(ticket!==state.seq.logs)return null;if(!Array.isArray(l))throw new Error('审核记录格式异常。');$('#logs').innerHTML=l.length?l.slice().reverse().map(x=>`<tr><td>${esc(x.text.slice(0,26))}${evidenceSource(x.text,x)}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span></td><td>${esc(x.confidence)}</td><td class="muted">${esc(x.evidence)}</td><td>${esc(moderationText(x.moderation))}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">暂无审核记录</td></tr>';feedback('#logsStatus',`已加载${l.length}条记录（仅当前进程最近记录）。`);return true;}
+  catch(e){if(ticket!==state.seq.logs)return null;feedback('#logsStatus',`审核记录刷新失败；显示上次成功结果（如有）。${e.message}请点击刷新记录重试。`,'error');return false;}
+  finally{if(ticket===state.seq.logs)button('#logsBtn',false,'','刷新记录');}
+}
+stats();logs();setInterval(()=>{if(!state.statsBusy)stats();},15000);
 </script>
 </body>
 </html>

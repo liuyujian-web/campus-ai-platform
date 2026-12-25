@@ -91,6 +91,10 @@ class BaselineSmokeTests(unittest.TestCase):
         status, page = self.request("/")
         self.assertEqual(status, 200)
         self.assertIn("<html", page.lower())
+        for control in ('publishBtn','recBtn','statsBtn','logsBtn','publishStatus','recStatus','logsStatus'):
+            self.assertIn(f'id="{control}"',page)
+        self.assertIn('<textarea id="txt"',page)
+        self.assertIn('不会自动重发',page)
 
     def test_a_fresh_database_has_no_unread_for_fully_read_user(self):
         status, items = self.request("/api/recommend?user_id=u0001&k=10")

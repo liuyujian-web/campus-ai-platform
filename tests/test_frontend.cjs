@@ -8,7 +8,8 @@ const html = fs.readFileSync(path.join(__dirname, "../app/static/index.html"), "
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const elements = new Map();
 const element = selector => {
-  if (!elements.has(selector)) elements.set(selector, {value: "", innerHTML: "", textContent: ""});
+  if (!elements.has(selector)) elements.set(selector, {value: "", innerHTML: "", textContent: "",disabled:false,
+    setAttribute(name,value){this[name]=value;}});
   return elements.get(selector);
 };
 element("#uid").value = "u0100";
@@ -24,6 +25,7 @@ const moderation = () => ({source: review ? 'fallback_mock' : 'mock', status: re
 const context = vm.createContext({
   document: {querySelector: element},
   setInterval: () => {},
+  setTimeout, clearTimeout, AbortController, TypeError,
   alert: message => alerts.push(message),
   fetch: async (url, options) => {
     requests.push({url, options});
@@ -64,7 +66,7 @@ const context = vm.createContext({
   blocked = true;
   element('#txt').value = blockedText;
   await vm.runInContext('publish()', context);
-  assert.equal(element('#txt').value, '');
+  assert.equal(element('#txt').value, blockedText);
   assert.ok(element('#auditBox').innerHTML.includes('已拦截'));
   for (const selector of ['#auditBox', '#logs']) {
     assert.ok(element(selector).innerHTML.includes('<mark>&lt;img'));
