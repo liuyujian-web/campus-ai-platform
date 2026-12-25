@@ -97,6 +97,10 @@ class BaselineSmokeTests(unittest.TestCase):
         self.assertIn('不会自动重发',page)
         self.assertIn('src="/static/recommendation_view.js"',page)
         self.assertLess(page.index('src="/static/recommendation_view.js"'),page.index('<script>'))
+        self.assertIn('href="#mainContent"',page)
+        self.assertIn('id="uidError"',page)
+        self.assertIn('class="table-scroll" role="region"',page)
+        self.assertIn('<th scope="col">',page)
 
     def test_a_fresh_database_has_no_unread_for_fully_read_user(self):
         status, items = self.request("/api/recommend?user_id=u0001&k=10")
@@ -114,6 +118,8 @@ class BaselineSmokeTests(unittest.TestCase):
         self.assertIn('const RecommendationView=',script)
         self.assertIn('查看评分依据',script)
         self.assertIn('解释明细不可用',script)
+        self.assertIn('查看接口原始数值',script)
+        self.assertIn('<h3 class="t">',script)
 
     def test_stats(self):
         status, stats = self.request("/api/stats")

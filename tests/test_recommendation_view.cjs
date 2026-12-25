@@ -88,7 +88,7 @@ test('all external text including attribute-breaking IDs is escaped without link
   const html=view.card(item);
   assert.ok(html.includes('&lt;img'));assert.ok(html.includes('&quot; onclick=&quot;'));
   assert.ok(!html.includes('<img'));assert.ok(!html.includes('<a '));assert.ok(!html.includes(' onclick="'));
-  assert.equal((html.match(/<summary>/g)||[]).length,1);
+  assert.equal((html.match(/<summary>/g)||[]).length,2);
 });
 test('render keeps server ranking unchanged and does not mutate frozen input',()=>{
   const items=[{...row(evidence('no_history')),title:'先返回',item_id:'i0060'},
@@ -98,6 +98,16 @@ test('render keeps server ranking unchanged and does not mutate frozen input',()
   freeze(items);const output=view.render(items);
   assert.ok(output.indexOf('先返回')<output.indexOf('后返回'));assert.equal(JSON.stringify(items),before);
   assert.equal(view.render([]),'');
+});
+test('raw numeric text is available without hover or extra numeric tab stops',()=>{
+  const e=evidence();e.sources=[source('i<raw>',.123456789012345)];e.positive_contribution_count=1;
+  e.raw_score=e.reconstructed_score=e.displayed_contribution_sum=e.sources[0].contribution;e.omitted_contribution_sum=0;
+  const output=view.card(row(e)),raw=output.split('<details class="evidence-raw">')[1];
+  assert.ok(raw.includes('查看接口原始数值（i0060）'));assert.ok(raw.includes('<dd>0.123456789012345</dd>'));
+  assert.ok(raw.includes('0.123456789012345 / 0.123456789012345'));
+  assert.ok(raw.includes('来源 i&lt;raw&gt;'));assert.ok(!raw.includes('<raw>'));
+  assert.ok(output.includes('<h3 class="t">推荐资料</h3>'));assert.ok(!output.includes('tabindex'));
+  assert.ok(!output.includes('悬停可查看'));
 });
 test('native details contain explicit candidate identifier and no default expansion',()=>{
   const output=view.card(row(evidence()));

@@ -13,11 +13,11 @@ const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
 async function harness(initialRoute=null,loadView=true){
-  const nodes=new Map(),requests=[],timers=new Map();let timerId=0;
+  const nodes=new Map(),requests=[],timers=new Map();let timerId=0,focused=null;
   const element=selector=>{if(!nodes.has(selector))nodes.set(selector,{value:'',innerHTML:'',textContent:'',disabled:false,
-    setAttribute(name,value){this[name]=value;}});return nodes.get(selector);};
+    setAttribute(name,value){this[name]=value;},focus(){focused=selector;}});return nodes.get(selector);};
   element('#uid').value='u0100';element('#k').value='10';element('#txt').value='今晚图书馆一起学习';
-  const h={nodes,requests,timers,element,route:initialRoute};
+  const h={nodes,requests,timers,element,route:initialRoute,get focused(){return focused;}};
   const defaults=url=>url==='/api/stats'?{users:320,items:60,interactions:5290,llm_model:'mock'}:
     url.startsWith('/api/audit')?[]:url.startsWith('/api/recommend')?[card('初始推荐')]:
     url==='/api/login'?{user_id:'u0100',name:'用户0100'}:published();
@@ -157,6 +157,39 @@ test('superseding a post-publish refresh is not reported as a refresh failure',a
   assert.match(h.element('#publishStatus').textContent,/已发布/);
   assert.doesNotMatch(h.element('#publishStatus').textContent,/刷新失败/);
   assert.match(h.element('#recStatus').textContent,/请求20条/);
+});
+test('invalid fields are described and first invalid field receives focus without a POST',async()=>{
+  const h=await harness();h.element('#uid').value='';h.element('#txt').value='短文';await h.run('publish()');
+  assert.equal(h.focused,'#uid');assert.equal(h.element('#uid')['aria-invalid'],'true');
+  assert.equal(h.element('#txt')['aria-invalid'],'true');assert.match(h.element('#textError').textContent,/4–2000/);
+  assert.equal(h.requests.filter(x=>x.url==='/api/publish').length,0);assert.equal(h.element('#txt').value,'短文');
+  h.element('#uid').value='u0100';h.run('userChanged()');assert.equal(h.element('#uid')['aria-invalid'],'false');
+  assert.equal(h.element('#uidError').textContent,'');await h.run('publish()');assert.equal(h.focused,'#txt');
+  h.element('#txt').value='修改后的草稿';h.run("clearFieldError('#txt','#textError')");
+  assert.equal(h.element('#txt')['aria-invalid'],'false');assert.equal(h.element('#textError').textContent,'');
+});
+test('invalid login and manual recommendation focus user but background recommendation does not',async()=>{
+  const h=await harness();h.element('#uid').value='';h.element('#txt').focus();await h.run('rec(false)');
+  assert.equal(h.focused,'#txt');await h.run('rec()');assert.equal(h.focused,'#uid');
+  h.element('#txt').focus();await h.run('login()');assert.equal(h.focused,'#uid');
+  assert.equal(h.element('#uid')['aria-invalid'],'true');
+});
+test('network failures and background stats never move focus; manual stats restores announcements',async()=>{
+  const h=await harness();h.element('#txt').focus();h.route=()=>Promise.reject(new TypeError('offline'));
+  await h.run('Promise.all([stats(false),logs(),rec(false)])');assert.equal(h.focused,'#txt');
+  assert.equal(h.element('#statsStatus')['aria-live'],'off');assert.match(h.element('#statsStatus').textContent,/失败/);
+  h.route=null;await h.run('stats()');assert.equal(h.element('#statsStatus')['aria-live'],'polite');
+  assert.equal(h.focused,'#txt');await h.run('stats(false)');assert.equal(h.element('#statsStatus')['aria-live'],'off');
+  const pending=deferred();h.route=()=>pending.promise;h.element('#statsBtn').focus();
+  const task=h.run('stats(false)');assert.equal(h.element('#statsBtn').disabled,false);
+  pending.resolve(ok(h.defaults('/api/stats')));await task;assert.equal(h.focused,'#statsBtn');
+});
+test('forms use native submit while multiline text has no custom Enter interception',async()=>{
+  assert.match(html,/<form id="identityForm" onsubmit="event.preventDefault\(\);login\(\);" novalidate>/);
+  assert.match(html,/<form id="publishForm" onsubmit="event.preventDefault\(\);publish\(\);" novalidate>/);
+  assert.match(html,/<button type="submit" id="loginBtn">/);assert.match(html,/<button type="submit" id="publishBtn">/);
+  const textarea=html.match(/<textarea[^>]*>/)[0];assert.doesNotMatch(textarea,/onkey/);
+  assert.match(script,/setInterval\(\(\)=>\{if\(!state.statsBusy\)stats\(false\)/);
 });
 test('missing recommendation renderer gives a recoverable message instead of a raw ReferenceError',async()=>{
   const h=await harness(null,false);await h.run('rec()');

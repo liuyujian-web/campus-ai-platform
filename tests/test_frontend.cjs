@@ -9,7 +9,7 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const elements = new Map();
 const element = selector => {
   if (!elements.has(selector)) elements.set(selector, {value: "", innerHTML: "", textContent: "",disabled:false,
-    setAttribute(name,value){this[name]=value;}});
+    setAttribute(name,value){this[name]=value;},focus(){}});
   return elements.get(selector);
 };
 element("#uid").value = "u0100";

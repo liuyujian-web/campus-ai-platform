@@ -58,11 +58,17 @@ const RecommendationView=(()=>{
       +field('完整贡献重建分数',number(e.reconstructed_score))
       +field('接口原始协同分数',number(e.raw_score))
       +field('重建残差（原始 − 重建）',number(e.score_residual));
-    return `${heading}<details class="recommendation-evidence"><summary>查看评分依据（${escape(itemId||'未提供编号')}）</summary><p>${description}</p><dl class="evidence-totals">${field('模型',model)}${field('历史交互条目数',String(e.history_count))}${field('全部正贡献来源数',String(e.positive_contribution_count))}</dl><p>展示${e.sources.length}项来源（最多3项，按贡献降序），不是全部历史：</p>${sources}<dl class="evidence-totals">${totals}</dl><p class="muted">卡片显示分数由接口按4位小数舍入，不是喜好概率。已展示贡献 + 未展示贡献 = 完整重建分数；残差保留正负号，不是误差率。明细数值为6位有效数字，悬停可查看接口原值；舍入后视觉合计可能略有差异。</p><p class="muted">同分规则：同为零分时新内容优先；新内容按发布编号倒序，基础内容按原始物品索引升序。排序与来源均来自接口，不由页面重新计算。</p></details>`;
+    const rawTotals=[['已展示来源贡献合计','displayed_contribution_sum'],['未展示来源贡献合计','omitted_contribution_sum'],
+      ['完整贡献重建分数','reconstructed_score'],['接口原始协同分数','raw_score'],['重建残差','score_residual']]
+      .map(([label,key])=>field(label,escape(String(e[key])))).join('');
+    const rawSources=e.sources.map(source=>field(`来源 ${escape(source.item_id)}：交互值 / 相似度 / 贡献`,
+      [source.interaction,source.similarity,source.contribution].map(value=>escape(String(value))).join(' / '))).join('');
+    const raw=`<details class="evidence-raw"><summary>查看接口原始数值（${escape(itemId||'未提供编号')}）</summary><p class="muted">下列为接口数值转成文本后的原值，不额外舍入；不是原始JSON字节。</p><dl class="evidence-totals">${rawTotals}${rawSources}</dl></details>`;
+    return `${heading}<details class="recommendation-evidence"><summary>查看评分依据（${escape(itemId||'未提供编号')}）</summary><p>${description}</p><dl class="evidence-totals">${field('模型',model)}${field('历史交互条目数',String(e.history_count))}${field('全部正贡献来源数',String(e.positive_contribution_count))}</dl><p>展示${e.sources.length}项来源（最多3项，按贡献降序），不是全部历史：</p>${sources}<dl class="evidence-totals">${totals}</dl><p class="muted">卡片显示分数由接口按4位小数舍入，不是喜好概率。已展示贡献 + 未展示贡献 = 完整重建分数；残差保留正负号，不是误差率。明细数值为6位有效数字，可展开下方接口原始数值；舍入后视觉合计可能略有差异。</p>${raw}<p class="muted">同分规则：同为零分时新内容优先；新内容按发布编号倒序，基础内容按原始物品索引升序。排序与来源均来自接口，不由页面重新计算。</p></details>`;
   }
   function card(item){
     const row=item&&typeof item==='object'?item:{};
-    return `<article class="card"><div class="t">${escape(row.title)}</div><div class="m">${escape(row.item_id||'未提供编号')} · ${escape(row.category)} · 显示分数 ${number(row.score)}</div><div class="r">${escape(row.reason)}</div>${evidence(row.evidence,row.item_id)}</article>`;
+    return `<article class="card"><h3 class="t">${escape(row.title)}</h3><div class="m">${escape(row.item_id||'未提供编号')} · ${escape(row.category)} · 显示分数 ${number(row.score)}</div><div class="r">${escape(row.reason)}</div>${evidence(row.evidence,row.item_id)}</article>`;
   }
   function render(list){return list.map(card).join('');}
   return Object.freeze({render,card,evidence,number});
