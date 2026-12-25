@@ -40,6 +40,7 @@ const context = vm.createContext({
 });
 
 (async () => {
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../app/static/recommendation_view.js'),'utf8'),context);
   vm.runInContext(script, context);
   await vm.runInContext("publish()", context);
   const publication = requests.find(request => request.url === "/api/publish");

@@ -28,6 +28,15 @@ button:disabled{opacity:.55;cursor:wait}
 .card .t{font-weight:600;margin-bottom:4px}
 .card .m{font-size:12px;color:var(--dim)}
 .card .r{font-size:13px;margin-top:8px;color:#cfd6e2;border-left:2px solid var(--acc);padding-left:8px}
+.card{min-width:0;overflow-wrap:anywhere}
+.evidence-status{font-size:13px;color:var(--dim);margin:10px 0 4px}
+.evidence-status.supported{color:var(--ok)}.evidence-status.unavailable{color:var(--warn)}
+.recommendation-evidence{font-size:13px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+summary{cursor:pointer}
+.evidence-sources{padding-left:22px}.evidence-sources li{margin:10px 0}
+.evidence-totals{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin:10px 0}
+.evidence-totals dt{color:var(--dim)}.evidence-totals dd{margin:0 0 7px;font-variant-numeric:tabular-nums}
+.evidence-number{font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
 th{color:var(--dim);font-weight:600}
@@ -91,6 +100,7 @@ mark{background:#f5a524;color:#171b21;border-radius:2px}
     <tbody id="logs"><tr><td colspan="5" class="muted">审核记录尚未加载</td></tr></tbody></table>
   </section>
 </main>
+<script src="/static/recommendation_view.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -157,7 +167,7 @@ async function rec(){
   if(!validUser(uid)){button('#recBtn',false,'','刷新推荐');$('#recs').setAttribute('aria-busy','false');$('#recs').innerHTML='';feedback('#recStatus','请输入1–32个码点的用户编号。','error');return false;}
   const relevant=()=>ticket===state.seq.rec&&uid===currentUser()&&k===$('#k').value;
   button('#recBtn',true,'加载中…','刷新推荐');$('#recs').setAttribute('aria-busy','true');$('#recs').innerHTML='';feedback('#recStatus',`正在加载${uid}的${k}条推荐…`);
-  try{const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${encodeURIComponent(k)}`);if(!relevant())return null;if(!Array.isArray(list))throw new Error('推荐数据格式异常。');$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${esc(x.title)}</div><div class="m">${esc(x.category)} · 分数 ${esc(x.score)}</div><div class="r">${esc(x.reason)}</div></div>`).join(''):'<div class="muted">暂无未读推荐，可尝试 u0100</div>';feedback('#recStatus',`${uid} · 请求${k}条，返回${list.length}条未读推荐。`);return true;}
+  try{const list=await api(`/api/recommend?user_id=${encodeURIComponent(uid)}&k=${encodeURIComponent(k)}`);if(!relevant())return null;if(!Array.isArray(list))throw new Error('推荐数据格式异常。');if(list.length&&typeof RecommendationView==='undefined')throw new Error('推荐显示组件未加载，请刷新页面重试。');$('#recs').innerHTML=list.length?RecommendationView.render(list):'<div class="muted">暂无未读推荐，可尝试 u0100</div>';feedback('#recStatus',`${uid} · 请求${k}条，返回${list.length}条未读推荐。`);return true;}
   catch(e){if(!relevant())return null;feedback('#recStatus',`推荐加载失败：${e.message}请点击刷新推荐重试。`,'error');$('#recs').innerHTML='<div class="muted">推荐尚未加载成功。</div>';return false;}
   finally{if(ticket===state.seq.rec){button('#recBtn',false,'','刷新推荐');$('#recs').setAttribute('aria-busy','false');}}
 }

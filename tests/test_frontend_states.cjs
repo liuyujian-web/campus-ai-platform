@@ -12,7 +12,7 @@ const card=title=>({title,category:'课程资料',score:0,reason:'暂无依据'}
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 
-async function harness(initialRoute=null){
+async function harness(initialRoute=null,loadView=true){
   const nodes=new Map(),requests=[],timers=new Map();let timerId=0;
   const element=selector=>{if(!nodes.has(selector))nodes.set(selector,{value:'',innerHTML:'',textContent:'',disabled:false,
     setAttribute(name,value){this[name]=value;}});return nodes.get(selector);};
@@ -28,6 +28,7 @@ async function harness(initialRoute=null){
     alert:()=>{throw Error('Blocking alerts must not be used');}});
   h.run=code=>vm.runInContext(code,h.context);
   h.defaults=defaults;
+  if(loadView)h.run(fs.readFileSync(path.join(__dirname,'../app/static/recommendation_view.js'),'utf8'));
   h.run(script);await flush();
   return h;
 }
@@ -156,6 +157,12 @@ test('superseding a post-publish refresh is not reported as a refresh failure',a
   assert.match(h.element('#publishStatus').textContent,/已发布/);
   assert.doesNotMatch(h.element('#publishStatus').textContent,/刷新失败/);
   assert.match(h.element('#recStatus').textContent,/请求20条/);
+});
+test('missing recommendation renderer gives a recoverable message instead of a raw ReferenceError',async()=>{
+  const h=await harness(null,false);await h.run('rec()');
+  assert.match(h.element('#recStatus').textContent,/推荐显示组件未加载/);
+  assert.doesNotMatch(h.element('#recStatus').textContent,/ReferenceError|not defined/);
+  assert.equal(h.element('#recBtn').disabled,false);
 });
 (async()=>{for(const [name,call] of tests){await call();console.log('OK '+name);}console.log(`${tests.length} frontend state scenarios passed`);})()
   .catch(error=>{console.error(error);process.exitCode=1;});
